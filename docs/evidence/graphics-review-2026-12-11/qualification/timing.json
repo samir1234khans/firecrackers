@@ -1,0 +1,1182 @@
+{
+  "chrome": "159.0.8154.58",
+  "cases": [
+    {
+      "label": "baseline",
+      "backend": "webgl",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 9829.5,
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-10-12.1",
+        "svgDescendants": 2156,
+        "resources": [
+          {
+            "path": "/assets/index-eiglTc8h.js",
+            "bytes": 1399,
+            "end": 170.09999999403954
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 165.19999998807907
+          },
+          {
+            "path": "/assets/main-CgsPmWLv.js",
+            "bytes": 61592,
+            "end": 286.7999999821186
+          },
+          {
+            "path": "/assets/main-CJmsUmpZ.css",
+            "bytes": 1389,
+            "end": 197.5
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 505,
+            "end": 215.7999999821186
+          },
+          {
+            "path": "/assets/App-BlVUk_GM.js",
+            "bytes": 110559,
+            "end": 361
+          },
+          {
+            "path": "/assets/App-BBLLKdwT.css",
+            "bytes": 20285,
+            "end": 327.59999999403954
+          },
+          {
+            "path": "/assets/Renderer-CXJxXwcB.js",
+            "bytes": 286397,
+            "end": 829.5
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 724.6999999880791
+          },
+          {
+            "path": "/scene/sea-boat-hulls-v002.glb",
+            "bytes": 37644,
+            "end": 1836.199999988079
+          },
+          {
+            "path": "/art/rocket.glb",
+            "bytes": 240240,
+            "end": 5950.5
+          },
+          {
+            "path": "/art/terrace-v008.glb",
+            "bytes": 2229768,
+            "end": 8061.199999988079
+          },
+          {
+            "path": "/art/river-life-v008.glb",
+            "bytes": 8006212,
+            "end": 8113.5
+          },
+          {
+            "path": "/art/smoke-density-light-v005.png",
+            "bytes": 555389,
+            "end": 5954
+          },
+          {
+            "path": "/art/paper-color.png",
+            "bytes": 188989,
+            "end": 5949.699999988079
+          },
+          {
+            "path": "/art/water-normal-v005.png",
+            "bytes": 230518,
+            "end": 5953.199999988079
+          },
+          {
+            "path": "/art/ignition-flame.png",
+            "bytes": 42893,
+            "end": 5956.5999999940395
+          },
+          {
+            "path": "/art/waterfront-night-v005.webp",
+            "bytes": 36060,
+            "end": 5965
+          }
+        ],
+        "tip": [
+          952,
+          70,
+          310,
+          71.796875
+        ],
+        "waterfront": [
+          73,
+          17,
+          196.5,
+          44
+        ]
+      },
+      "idle": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 121,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 120,
+          "p50": 33.30000000000109,
+          "p95": 33.400000000001455,
+          "max": 33.5
+        },
+        "callbacks": {
+          "count": 959,
+          "p50": 4.199999999998909,
+          "p95": 4.299999999999272,
+          "max": 8.299999999999272
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 121,
+            "p50": 4.200000017881393,
+            "p95": 6.0999999940395355,
+            "max": 8.599999994039536
+          },
+          "particleSubmitMs": {
+            "count": 121,
+            "p50": 0,
+            "p95": 0.09999999403953552,
+            "max": 0.10000002384185791
+          },
+          "environmentSubmitMs": {
+            "count": 121,
+            "p50": 0.4000000059604645,
+            "p95": 0.5999999940395355,
+            "max": 1.0999999940395355
+          },
+          "depthSubmitMs": {
+            "count": 121,
+            "p50": 0.09999999403953552,
+            "p95": 0.19999998807907104,
+            "max": 0.20000001788139343
+          },
+          "waterSubmitMs": {
+            "count": 121,
+            "p50": 0,
+            "p95": 1.5999999940395355,
+            "max": 2.300000011920929
+          },
+          "postSubmitMs": {
+            "count": 121,
+            "p50": 3,
+            "p95": 4.4000000059604645,
+            "max": 5.9000000059604645
+          }
+        }
+      },
+      "dense": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 242,
+        "launched": 3,
+        "bursts": 5,
+        "intervals": {
+          "count": 241,
+          "p50": 16.700000000000728,
+          "p95": 16.799999999999272,
+          "max": 17.5
+        },
+        "callbacks": {
+          "count": 934,
+          "p50": 4.200000000000728,
+          "p95": 4.299999999999272,
+          "max": 15.5
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 242,
+            "p50": 5.699999988079071,
+            "p95": 7.700000017881393,
+            "max": 9.800000011920929
+          },
+          "particleSubmitMs": {
+            "count": 242,
+            "p50": 2.199999988079071,
+            "p95": 2.5,
+            "max": 3.5999999940395355
+          },
+          "environmentSubmitMs": {
+            "count": 242,
+            "p50": 0.3999999761581421,
+            "p95": 0.7000000178813934,
+            "max": 1.5
+          },
+          "depthSubmitMs": {
+            "count": 242,
+            "p50": 0.09999999403953552,
+            "p95": 0.19999998807907104,
+            "max": 0.29999998211860657
+          },
+          "waterSubmitMs": {
+            "count": 242,
+            "p50": 0,
+            "p95": 1.300000011920929,
+            "max": 2
+          },
+          "postSubmitMs": {
+            "count": 242,
+            "p50": 2.800000011920929,
+            "p95": 3.5,
+            "max": 5.300000011920929
+          }
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "backend": "webgl",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 4554.0999999940395,
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-12-11.1",
+        "svgDescendants": 51,
+        "resources": [
+          {
+            "path": "/assets/index-BQcH7A_G.js",
+            "bytes": 1402,
+            "end": 17.599999994039536
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 18.400000005960464
+          },
+          {
+            "path": "/assets/main-DnLBnH4M.js",
+            "bytes": 61593,
+            "end": 40.30000001192093
+          },
+          {
+            "path": "/assets/main-hux15uvt.css",
+            "bytes": 1421,
+            "end": 36.400000005960464
+          },
+          {
+            "path": "/assets/App-4naTtxDJ.js",
+            "bytes": 112965,
+            "end": 66.5
+          },
+          {
+            "path": "/assets/App-DK6_F0XZ.css",
+            "bytes": 20317,
+            "end": 59.5
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 506,
+            "end": 59.19999998807907
+          },
+          {
+            "path": "/assets/collection-art-D4TxQcen.svg",
+            "bytes": 17708,
+            "end": 130.5
+          },
+          {
+            "path": "/assets/Renderer-Bs6w4sGs.js",
+            "bytes": 288282,
+            "end": 395.90000000596046
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 377.40000000596046
+          },
+          {
+            "path": "/scene/sea-boat-hulls-v002.glb",
+            "bytes": 37644,
+            "end": 1087.199999988079
+          },
+          {
+            "path": "/art/smoke-density-light-v005.png",
+            "bytes": 555389,
+            "end": 1134.0999999940395
+          },
+          {
+            "path": "/art/paper-color.png",
+            "bytes": 188989,
+            "end": 1132.800000011921
+          },
+          {
+            "path": "/art/rocket.glb",
+            "bytes": 240240,
+            "end": 1133.800000011921
+          },
+          {
+            "path": "/art/water-normal-v005.png",
+            "bytes": 230518,
+            "end": 1133.199999988079
+          },
+          {
+            "path": "/art/ignition-flame.png",
+            "bytes": 42893,
+            "end": 1132
+          },
+          {
+            "path": "/art/waterfront-night-v005.webp",
+            "bytes": 36060,
+            "end": 1132.5999999940395
+          },
+          {
+            "path": "/art/terrace-v008.glb",
+            "bytes": 2229768,
+            "end": 4543.199999988079
+          },
+          {
+            "path": "/art/river-life-v009-wide.glb",
+            "bytes": 1580944,
+            "end": 4534.300000011921
+          }
+        ],
+        "tip": [
+          485,
+          68,
+          310,
+          79.796875
+        ],
+        "waterfront": [
+          73,
+          17,
+          196.5,
+          44
+        ]
+      },
+      "idle": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 120,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 119,
+          "p50": 33.30000000000109,
+          "p95": 33.400000000001455,
+          "max": 33.5
+        },
+        "callbacks": {
+          "count": 958,
+          "p50": 4.199999999998909,
+          "p95": 4.299999999999272,
+          "max": 8.399999999999636
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 120,
+            "p50": 3.9000000059604645,
+            "p95": 6,
+            "max": 8.199999988079071
+          },
+          "particleSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 0.10000002384185791,
+            "max": 0.10000002384185791
+          },
+          "environmentSubmitMs": {
+            "count": 120,
+            "p50": 0.4000000059604645,
+            "p95": 0.5,
+            "max": 1
+          },
+          "depthSubmitMs": {
+            "count": 120,
+            "p50": 0.09999999403953552,
+            "p95": 0.20000001788139343,
+            "max": 0.30000001192092896
+          },
+          "waterSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 1.699999988079071,
+            "max": 3.199999988079071
+          },
+          "postSubmitMs": {
+            "count": 120,
+            "p50": 2.9000000059604645,
+            "p95": 3.9000000059604645,
+            "max": 5.799999982118607
+          }
+        }
+      },
+      "dense": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 241,
+        "launched": 3,
+        "bursts": 5,
+        "intervals": {
+          "count": 240,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "max": 19.599999999998545
+        },
+        "callbacks": {
+          "count": 937,
+          "p50": 4.199999999998909,
+          "p95": 4.300000000001091,
+          "max": 12.600000000000364
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 241,
+            "p50": 5.699999988079071,
+            "p95": 7.5,
+            "max": 13.199999988079071
+          },
+          "particleSubmitMs": {
+            "count": 241,
+            "p50": 1.9000000059604645,
+            "p95": 2.0999999940395355,
+            "max": 3.2000000178813934
+          },
+          "environmentSubmitMs": {
+            "count": 241,
+            "p50": 0.3999999761581421,
+            "p95": 0.7000000178813934,
+            "max": 1.2000000178813934
+          },
+          "depthSubmitMs": {
+            "count": 241,
+            "p50": 0.10000002384185791,
+            "p95": 0.30000001192092896,
+            "max": 0.4000000059604645
+          },
+          "waterSubmitMs": {
+            "count": 241,
+            "p50": 0,
+            "p95": 1.2000000178813934,
+            "max": 2.300000011920929
+          },
+          "postSubmitMs": {
+            "count": 241,
+            "p50": 3,
+            "p95": 4.4000000059604645,
+            "max": 7
+          }
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "backend": "canvas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 2105.5,
+        "backend": "Canvas 2D · compatibility",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-10-12.1",
+        "svgDescendants": 2155,
+        "resources": [
+          {
+            "path": "/assets/index-eiglTc8h.js",
+            "bytes": 1399,
+            "end": 15
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 16.099999994039536
+          },
+          {
+            "path": "/assets/main-CgsPmWLv.js",
+            "bytes": 61592,
+            "end": 35.69999998807907
+          },
+          {
+            "path": "/assets/main-CJmsUmpZ.css",
+            "bytes": 1389,
+            "end": 31.599999994039536
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 505,
+            "end": 40.69999998807907
+          },
+          {
+            "path": "/assets/App-BlVUk_GM.js",
+            "bytes": 110559,
+            "end": 60.5
+          },
+          {
+            "path": "/assets/App-BBLLKdwT.css",
+            "bytes": 20285,
+            "end": 56.099999994039536
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 924.0999999940395
+          }
+        ],
+        "tip": [
+          100,
+          62,
+          280,
+          71.796875
+        ],
+        "waterfront": [
+          59,
+          73,
+          154.125,
+          44
+        ]
+      },
+      "closeup": {
+        "backend": "Canvas 2D · compatibility",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 120,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 119,
+          "p50": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "max": 33.5
+        },
+        "callbacks": {
+          "count": 960,
+          "p50": 4.199999999999818,
+          "p95": 4.300000000000182,
+          "max": 4.5
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 120,
+            "p50": 0.5999999940395355,
+            "p95": 1,
+            "max": 1.4000000059604645
+          },
+          "particleSubmitMs": null,
+          "environmentSubmitMs": null,
+          "depthSubmitMs": null,
+          "waterSubmitMs": null,
+          "postSubmitMs": null
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "backend": "canvas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 1902.699999988079,
+        "backend": "Canvas 2D · compatibility",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-12-11.1",
+        "svgDescendants": 52,
+        "resources": [
+          {
+            "path": "/assets/index-BQcH7A_G.js",
+            "bytes": 1402,
+            "end": 11.5
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 12
+          },
+          {
+            "path": "/assets/main-DnLBnH4M.js",
+            "bytes": 61593,
+            "end": 33.30000001192093
+          },
+          {
+            "path": "/assets/main-hux15uvt.css",
+            "bytes": 1421,
+            "end": 28.5
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 506,
+            "end": 38.5
+          },
+          {
+            "path": "/assets/App-4naTtxDJ.js",
+            "bytes": 112965,
+            "end": 58.599999994039536
+          },
+          {
+            "path": "/assets/App-DK6_F0XZ.css",
+            "bytes": 20317,
+            "end": 52.400000005960464
+          },
+          {
+            "path": "/assets/collection-art-D4TxQcen.svg",
+            "bytes": 17708,
+            "end": 115.90000000596046
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 862.3000000119209
+          }
+        ],
+        "tip": [
+          90,
+          168,
+          288,
+          79.796875
+        ],
+        "waterfront": [
+          59,
+          73,
+          154.125,
+          44
+        ]
+      },
+      "closeup": {
+        "backend": "Canvas 2D · compatibility",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 120,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 119,
+          "p50": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "max": 33.5
+        },
+        "callbacks": {
+          "count": 960,
+          "p50": 4.199999999999818,
+          "p95": 4.300000000000182,
+          "max": 5.899999999999636
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 120,
+            "p50": 0.4000000059604645,
+            "p95": 0.5999999940395355,
+            "max": 0.800000011920929
+          },
+          "particleSubmitMs": null,
+          "environmentSubmitMs": null,
+          "depthSubmitMs": null,
+          "waterSubmitMs": null,
+          "postSubmitMs": null
+        }
+      }
+    },
+    {
+      "label": "baseline",
+      "backend": "webgpu",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 5672.0999999940395,
+        "backend": "WebGPU",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-10-12.1",
+        "svgDescendants": 2156,
+        "resources": [
+          {
+            "path": "/assets/index-eiglTc8h.js",
+            "bytes": 1399,
+            "end": 13.099999994039536
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 13.599999994039536
+          },
+          {
+            "path": "/assets/main-CgsPmWLv.js",
+            "bytes": 61592,
+            "end": 37.30000001192093
+          },
+          {
+            "path": "/assets/main-CJmsUmpZ.css",
+            "bytes": 1389,
+            "end": 31.5
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 505,
+            "end": 41.30000001192093
+          },
+          {
+            "path": "/assets/App-BlVUk_GM.js",
+            "bytes": 110559,
+            "end": 61.900000005960464
+          },
+          {
+            "path": "/assets/App-BBLLKdwT.css",
+            "bytes": 20285,
+            "end": 56.599999994039536
+          },
+          {
+            "path": "/assets/Renderer-CXJxXwcB.js",
+            "bytes": 286397,
+            "end": 405.09999999403954
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 382.30000001192093
+          },
+          {
+            "path": "/scene/sea-boat-hulls-v002.glb",
+            "bytes": 37644,
+            "end": 1208.300000011921
+          },
+          {
+            "path": "/art/rocket.glb",
+            "bytes": 240240,
+            "end": 2288.0999999940395
+          },
+          {
+            "path": "/art/smoke-density-light-v005.png",
+            "bytes": 555389,
+            "end": 2293.9000000059605
+          },
+          {
+            "path": "/art/terrace-v008.glb",
+            "bytes": 2229768,
+            "end": 2304.0999999940395
+          },
+          {
+            "path": "/art/river-life-v008.glb",
+            "bytes": 8006212,
+            "end": 3914.0999999940395
+          },
+          {
+            "path": "/art/paper-color.png",
+            "bytes": 188989,
+            "end": 2290.300000011921
+          },
+          {
+            "path": "/art/water-normal-v005.png",
+            "bytes": 230518,
+            "end": 2291.9000000059605
+          },
+          {
+            "path": "/art/ignition-flame.png",
+            "bytes": 42893,
+            "end": 2291.699999988079
+          },
+          {
+            "path": "/art/waterfront-night-v005.webp",
+            "bytes": 36060,
+            "end": 2294.4000000059605
+          }
+        ],
+        "tip": [
+          952,
+          70,
+          310,
+          71.796875
+        ],
+        "waterfront": [
+          73,
+          17,
+          196.5,
+          44
+        ]
+      },
+      "idle": {
+        "backend": "WebGPU",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 120,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 119,
+          "p50": 33.30000000000109,
+          "p95": 33.400000000001455,
+          "max": 36.20000000000073
+        },
+        "callbacks": {
+          "count": 933,
+          "p50": 4.199999999998909,
+          "p95": 4.399999999999636,
+          "max": 19.399999999999636
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 120,
+            "p50": 5.5999999940395355,
+            "p95": 8.900000005960464,
+            "max": 10.099999994039536
+          },
+          "particleSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 0.10000002384185791,
+            "max": 0.20000001788139343
+          },
+          "environmentSubmitMs": {
+            "count": 120,
+            "p50": 0.5,
+            "p95": 0.7000000178813934,
+            "max": 1.0999999940395355
+          },
+          "depthSubmitMs": {
+            "count": 120,
+            "p50": 0.09999999403953552,
+            "p95": 0.20000001788139343,
+            "max": 0.29999998211860657
+          },
+          "waterSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 2.5,
+            "max": 3.5
+          },
+          "postSubmitMs": {
+            "count": 120,
+            "p50": 4.4000000059604645,
+            "p95": 5.700000017881393,
+            "max": 6.799999982118607
+          }
+        }
+      },
+      "dense": {
+        "backend": "WebGPU",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 240,
+        "launched": 3,
+        "bursts": 5,
+        "intervals": {
+          "count": 239,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "max": 20.799999999999272
+        },
+        "callbacks": {
+          "count": 891,
+          "p50": 4.199999999998909,
+          "p95": 8.299999999999272,
+          "max": 12.600000000000364
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 240,
+            "p50": 6.800000011920929,
+            "p95": 9.599999994039536,
+            "max": 12.900000005960464
+          },
+          "particleSubmitMs": {
+            "count": 240,
+            "p50": 2.2999999821186066,
+            "p95": 2.699999988079071,
+            "max": 7.300000011920929
+          },
+          "environmentSubmitMs": {
+            "count": 240,
+            "p50": 0.5,
+            "p95": 0.800000011920929,
+            "max": 1.2999999821186066
+          },
+          "depthSubmitMs": {
+            "count": 240,
+            "p50": 0.09999999403953552,
+            "p95": 0.20000001788139343,
+            "max": 0.4000000059604645
+          },
+          "waterSubmitMs": {
+            "count": 240,
+            "p50": 0,
+            "p95": 1.800000011920929,
+            "max": 2.7999999821186066
+          },
+          "postSubmitMs": {
+            "count": 240,
+            "p50": 3.5,
+            "p95": 5.0999999940395355,
+            "max": 6.4000000059604645
+          }
+        }
+      }
+    },
+    {
+      "label": "candidate",
+      "backend": "webgpu",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "errors": [],
+      "startup": {
+        "readyMs": 3811.199999988079,
+        "backend": "WebGPU",
+        "quality": "standard",
+        "boats": 10,
+        "people": 33,
+        "version": "2026-12-11.1",
+        "svgDescendants": 52,
+        "resources": [
+          {
+            "path": "/assets/index-BQcH7A_G.js",
+            "bytes": 1402,
+            "end": 15.5
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "bytes": 319502,
+            "end": 16.400000005960464
+          },
+          {
+            "path": "/assets/main-DnLBnH4M.js",
+            "bytes": 61593,
+            "end": 34.400000005960464
+          },
+          {
+            "path": "/assets/main-hux15uvt.css",
+            "bytes": 1421,
+            "end": 30.400000005960464
+          },
+          {
+            "path": "/icon.svg",
+            "bytes": 506,
+            "end": 38
+          },
+          {
+            "path": "/assets/App-4naTtxDJ.js",
+            "bytes": 112965,
+            "end": 55.80000001192093
+          },
+          {
+            "path": "/assets/App-DK6_F0XZ.css",
+            "bytes": 20317,
+            "end": 51.69999998807907
+          },
+          {
+            "path": "/assets/collection-art-D4TxQcen.svg",
+            "bytes": 17708,
+            "end": 112.59999999403954
+          },
+          {
+            "path": "/assets/Renderer-Bs6w4sGs.js",
+            "bytes": 288282,
+            "end": 386.90000000596046
+          },
+          {
+            "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+            "bytes": 2358,
+            "end": 369.90000000596046
+          },
+          {
+            "path": "/scene/sea-boat-hulls-v002.glb",
+            "bytes": 37644,
+            "end": 1127
+          },
+          {
+            "path": "/art/rocket.glb",
+            "bytes": 240240,
+            "end": 1293.5
+          },
+          {
+            "path": "/art/smoke-density-light-v005.png",
+            "bytes": 555389,
+            "end": 1299.0999999940395
+          },
+          {
+            "path": "/art/paper-color.png",
+            "bytes": 188989,
+            "end": 1297.5
+          },
+          {
+            "path": "/art/water-normal-v005.png",
+            "bytes": 230518,
+            "end": 1298.5
+          },
+          {
+            "path": "/art/waterfront-night-v005.webp",
+            "bytes": 36060,
+            "end": 1298
+          },
+          {
+            "path": "/art/ignition-flame.png",
+            "bytes": 42893,
+            "end": 1298.9000000059605
+          },
+          {
+            "path": "/art/terrace-v008.glb",
+            "bytes": 2229768,
+            "end": 3668.5999999940395
+          },
+          {
+            "path": "/art/river-life-v009-wide.glb",
+            "bytes": 1580944,
+            "end": 3665.5
+          }
+        ],
+        "tip": [
+          485,
+          68,
+          310,
+          79.796875
+        ],
+        "waterfront": [
+          73,
+          17,
+          196.5,
+          44
+        ]
+      },
+      "idle": {
+        "backend": "WebGPU",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 120,
+        "launched": 0,
+        "bursts": 0,
+        "intervals": {
+          "count": 119,
+          "p50": 33.30000000000109,
+          "p95": 33.5,
+          "max": 33.5
+        },
+        "callbacks": {
+          "count": 958,
+          "p50": 4.199999999998909,
+          "p95": 4.300000000001091,
+          "max": 11.299999999999272
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 120,
+            "p50": 4.5,
+            "p95": 7,
+            "max": 7.4000000059604645
+          },
+          "particleSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 0.09999999403953552,
+            "max": 0.10000002384185791
+          },
+          "environmentSubmitMs": {
+            "count": 120,
+            "p50": 0.4000000059604645,
+            "p95": 0.5,
+            "max": 0.6000000238418579
+          },
+          "depthSubmitMs": {
+            "count": 120,
+            "p50": 0.09999999403953552,
+            "p95": 0.20000001788139343,
+            "max": 0.20000001788139343
+          },
+          "waterSubmitMs": {
+            "count": 120,
+            "p50": 0,
+            "p95": 2.2000000178813934,
+            "max": 2.4000000059604645
+          },
+          "postSubmitMs": {
+            "count": 120,
+            "p50": 3.600000023841858,
+            "p95": 4.299999982118607,
+            "max": 4.5999999940395355
+          }
+        }
+      },
+      "dense": {
+        "backend": "WebGPU",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "submitted": 240,
+        "launched": 3,
+        "bursts": 5,
+        "intervals": {
+          "count": 239,
+          "p50": 16.69999999999891,
+          "p95": 16.799999999999272,
+          "max": 33.399999999999636
+        },
+        "callbacks": {
+          "count": 880,
+          "p50": 4.199999999998909,
+          "p95": 8.300000000001091,
+          "max": 33.399999999999636
+        },
+        "cpu": {
+          "submitMs": {
+            "count": 240,
+            "p50": 6.4000000059604645,
+            "p95": 9.400000005960464,
+            "max": 33.79999998211861
+          },
+          "particleSubmitMs": {
+            "count": 240,
+            "p50": 2,
+            "p95": 2.4000000059604645,
+            "max": 4.9000000059604645
+          },
+          "environmentSubmitMs": {
+            "count": 240,
+            "p50": 0.4000000059604645,
+            "p95": 0.7999999821186066,
+            "max": 1.300000011920929
+          },
+          "depthSubmitMs": {
+            "count": 240,
+            "p50": 0.19999998807907104,
+            "p95": 0.30000001192092896,
+            "max": 0.5
+          },
+          "waterSubmitMs": {
+            "count": 240,
+            "p50": 0,
+            "p95": 1.9000000059604645,
+            "max": 2.5
+          },
+          "postSubmitMs": {
+            "count": 240,
+            "p50": 3.5999999940395355,
+            "p95": 4.9000000059604645,
+            "max": 31.299999982118607
+          }
+        }
+      }
+    }
+  ]
+}

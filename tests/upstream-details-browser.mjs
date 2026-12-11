@@ -51,9 +51,12 @@ try{
  await page.getByRole('button',{name:'Enable sound',exact:true}).click();await page.waitForFunction(()=>window.__firecrackersQA.snapshot().ambientMusicVoices===1,undefined,{timeout:30000});
  await openPanel(page,'settings');assert.equal((await snap()).ambientMusicHeld,false,'Settings may retain opted-in ambience');
  await page.getByRole('button',{name:'Close panel',exact:true}).click();
- await page.getByRole('button',{name:'Pause scene',exact:true}).first().click();assert.equal((await snap()).ambientMusicHeld,true);
- await page.getByRole('button',{name:'Resume scene',exact:true}).first().click();assert.equal((await snap()).ambientMusicHeld,false);
- await page.getByLabel('Fireworks sound',{exact:true}).uncheck();assert.equal((await snap()).effectsSoundEnabled,false);
+ await page.getByRole('button',{name:'Pause scene',exact:true}).first().click();
+ await page.waitForFunction(()=>window.__firecrackersQA.snapshot().ambientMusicHeld===true,null,{timeout:5000});
+ await page.getByRole('button',{name:'Resume scene',exact:true}).first().click();
+ await page.waitForFunction(()=>window.__firecrackersQA.snapshot().ambientMusicHeld===false,null,{timeout:5000});
+ await page.getByLabel('Fireworks sound',{exact:true}).uncheck();
+ await page.waitForFunction(()=>window.__firecrackersQA.snapshot().effectsSoundEnabled===false,null,{timeout:5000});
  await page.getByRole('button',{name:'Mute sound',exact:true}).click();assert.equal((await snap()).ambientMusicHeld,true);assert.ok((await snap()).ambientMusicBytes<=24*1024*1024);
  report.cases.push('No pre-consent audio requests, one ambient voice, settings continuity, global pause, independent effects and master mute');await page.close();
  await enter('canvas',{reducedMotion:'reduce',forcedColors:'active'});assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('.world-tools')).backdropFilter),'none');
