@@ -16,16 +16,10 @@ try {
   await context.route('**/art/rocket.glb', async route => { await shellsHeld; await route.continue(); });
   await context.route('**/art/terrace-v008.glb', route => route.abort());
   await context.route('**/art/waterfront-night-v005.webp', route => route.abort());
-  await context.route('**/art/river-life-v008.glb', route => route.abort());
+  await context.route('**/art/river-life-v009-wide.glb', route => route.abort());
   await page.goto(new URL('?backend=webgl&qa=1', base).href, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('main[data-ready="true"]', { timeout: 60000 });
-  await page.getByRole('button', { name: 'Enter with available detail', exact: true }).click();
-  await page.waitForSelector('main[data-presented="true"]');
-  await page.evaluate(() => window.__firecrackersQA.freeze(true));
-  await selectedLaunch(page).click();
-  assert.ok((await page.evaluate(() => window.__firecrackersQA.snapshot())).committedId,
-    'The rocket should already be in flight while shell assets remain held');
-
+  await page.waitForSelector('main[data-presented="true"]', { timeout: 30000 });
   await page.waitForFunction(() => {
     const state = window.__firecrackersQA.snapshot().authoredAssetStates;
     return state.smoke === 'active' && state.normal === 'active' && state.flame === 'active' && state.terrace === 'failed' && state.sky === 'failed' && state.river === 'failed';
@@ -40,6 +34,11 @@ try {
   assert.equal(snapshot.riverBoats, 10);
   assert.equal(snapshot.riverLampAnchors, 13);
   assert.ok(snapshot.authoredAssets.includes('smoke'), 'Ready assets must not wait for the failed terrace');
+
+  await page.evaluate(() => window.__firecrackersQA.freeze(true));
+  await selectedLaunch(page).click();
+  assert.ok((await page.evaluate(() => window.__firecrackersQA.snapshot())).committedId,
+    'The rocket should already be in flight while shell assets remain held');
 
   releaseShells();
   await page.waitForFunction(() => {
@@ -61,7 +60,7 @@ try {
   assert.equal(snapshot.authoredAssetStates.smoke, 'active');
   assert.equal(snapshot.authoredAssetStates.river, 'failed');
   assert.deepEqual(pageErrors, []);
-  console.log('PASS independent assets activate during flight; shell assets wait for body clearance; failed terrace, sky and river keep procedural fallbacks');
+  console.log('PASS first play remains available during held shell assets; late shell artwork waits for a quiet frame; failed scenery keeps procedural fallbacks');
 } finally {
   releaseShells();
   await browser.close();

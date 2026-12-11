@@ -149,6 +149,10 @@ test('adaptive resolution protects counts/pace and uses slow asymmetric recovery
   for(let i=0;i<60;i++)b.evaluate(80,true);assert.equal(b.scale,.65);
   for(let i=0;i<11;i++)assert.equal(b.evaluate(25,true),.65);assert.equal(b.evaluate(25,true),.7);
   assert.equal(b.evaluate(NaN,true),.7);assert.equal(b.evaluate(80,false),1);assert.equal(b.scale,1);
+  for (let i = 0; i < 12; i++) b.evaluate(33.4, true, 30);
+  assert.equal(b.scale, 1, 'normal 30 Hz scene cadence is not overload');
+  for (let i = 0; i < 3; i++) b.evaluate(33.4, true, 60);
+  assert.equal(b.scale, .9, 'the same interval is slow during a 60 Hz show');
 });
 test('capture sizes are bounded without inventing resolution and encoder choice is detected',()=>{
   assert.deepEqual(captureSize(393,851),[393,851]);assert.deepEqual(captureSize(3840,2160),[1280,720]);assert.deepEqual(captureSize(2160,3840),[720,1280]);

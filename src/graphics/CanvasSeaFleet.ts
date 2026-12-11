@@ -1,10 +1,15 @@
 import { SEA_FLEET, SEA_WAVE_GAINS, SeaWakePool } from './SeaFleetState';
 import { SeaAudienceSession } from './SeaAudienceSession';
 import { PASSENGERS_BY_BOAT, SEA_PASSENGERS } from './SeaPassengers';
+import { CanvasWaterView } from './CanvasWaterView';
 import type { WaterFrame } from './WaterWaves';
+
+const HULL_SIZES = [.20, .20, .09, .075, .025, .16, .16, .035, .027, .04];
 
 /** Cached original fallback art, projected from the same persistent world routes. */
 export class CanvasSeaFleet {
+  readonly view = new CanvasWaterView();
+  get viewActive() { return this.view.strength > 0; }
   private readonly sprites = SEA_FLEET.map((boat, index) => {
     const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 144;
     const c = canvas.getContext('2d')!;
@@ -29,61 +34,86 @@ export class CanvasSeaFleet {
   });
   private session = new SeaAudienceSession();
   private readonly wakes = new SeaWakePool();
-  private sceneClock = 0;
-  private readonly screen = { x: 0, y: 0 };
-  private positions: { id: string; x: number; y: number; yaw: number }[] = [];
+  private readonly ordered = SEA_FLEET.map((_, index) => index);
+  private readonly positions = SEA_FLEET.map(boat => ({ id: boat.id, x: 0, y: 0, yaw: 0, visible: false }));
   setSession(session: SeaAudienceSession) { this.session = session; }
-  update(clock: number, _moving: boolean) { this.sceneClock = clock; }
-  draw(c: CanvasRenderingContext2D, width: number, height: number, horizon: number, frame: Readonly<WaterFrame>, moving: boolean,
+  update(width: number, height: number, horizon: number, clock: number, frame: Readonly<WaterFrame>, moving: boolean, immediate: boolean) {
+    this.session.advance(clock, moving, width < 680, frame);
+    const focus = this.session.focus, pose = focus === null ? null : this.session.poses[focus];
+    this.view.update(width, height, horizon, frame, clock, focus, pose, focus === null ? 1 : .66 / HULL_SIZES[focus], immediate);
+  }
+  draw(c: CanvasRenderingContext2D, width: number, height: number, moving: boolean,
     projectBurst: (x: number, y: number, z: number) => { x: number; y: number }) {
-    const phone = width < 680, span = phone ? 144 : 670, waterHeight = height * .92 - horizon;
-    this.session.advance(this.sceneClock, moving, phone, frame);
-    const sizes = [.20, .20, .09, .075, .025, .16, .16, .035, .027, .04];
-    const focus = this.session.focus, focused = focus === null ? null : this.session.poses[focus];
-    const zoom = focus === null ? 1 : .74 / sizes[focus];
-    const baseX = focused ? width * (.5 + .42 * focused.x / (phone ? 46 : 165)) : 0;
-    const baseY = focused ? horizon + waterHeight * (.83 - .77 * (-focused.z - 25) / span) : 0;
-    const project = (x: number, z: number) => {
-      const v = (-z - 25) / span;
-      this.screen.x = width * (.5 + .42 * x / (phone ? 46 : 165));
-      this.screen.y = horizon + waterHeight * (.83 - .77 * v);
-      if (focused) { this.screen.x = width * .5 + (this.screen.x - baseX) * zoom; this.screen.y = height * .78 + (this.screen.y - baseY) * zoom; }
-      return this.screen;
-    };
-    c.save(); this.positions = [];
+    const view = this.view, { horizon, terrace } = view;
+    const focus = this.session.focus, time = this.session.clock.time;
+    c.save();
     for (let i = 0; i < SEA_FLEET.length; i++) {
       const pose = this.session.poses[i];
       if (moving) this.wakes.emit(i, this.session.clock.time, pose);
     }
-    // World-space wakes are painted first and never drag along with the boats.
+    // Draw wakes only on the visible water plane. Their origins remain in world space.
+    c.save(); c.beginPath(); c.rect(0, horizon, width, Math.min(height, terrace) - horizon); c.clip();
+    c.strokeStyle = '#7194aa'; c.lineWidth = .65;
     for (const wake of this.wakes.marks) {
-      const age = this.session.clock.time - wake.born; if (age < 0 || age > wake.life) continue;
-      const point = project(wake.x, wake.z); c.strokeStyle = '#7194aa'; c.lineWidth = .65;
-      c.globalAlpha = (1 - age / wake.life) ** 2 * wake.power * .22;
-      const spread = wake.width * (.5 + age * .12) / (phone ? 46 : 165) * width * .42 * zoom;
-      c.beginPath(); c.moveTo(point.x - spread, point.y + age * .15); c.lineTo(point.x, point.y); c.lineTo(point.x + spread, point.y + age * .15); c.stroke();
+      const age = time - wake.born;
+      if (age < 0 || age > wake.life) continue;
+      const x = view.xAt(wake.x, wake.z), y = view.yAt(wake.z);
+      if (y <= horizon || y >= height) continue;
+      const spread = wake.width * (.5 + age * .12) * view.xScaleAt(wake.z);
+      if (x + spread < 0 || x - spread > width) continue;
+      const opacity = view.opacityAt(wake.z);
+      if (opacity <= .01) continue;
+      c.globalAlpha = (1 - age / wake.life) ** 2 * wake.power * .22 * opacity;
+      c.beginPath(); c.moveTo(x - spread, y + age * .15); c.lineTo(x, y); c.lineTo(x + spread, y + age * .15); c.stroke();
     }
-    const ordered = SEA_FLEET.map((_, index) => index).sort((a, b) => this.session.poses[a].z - this.session.poses[b].z);
-    for (const i of ordered) {
-      const pose = this.session.poses[i], point = project(pose.x, pose.z), x = point.x, baseY = point.y;
+    c.restore();
+    this.ordered.sort((a, b) => this.session.poses[a].z - this.session.poses[b].z);
+    for (const i of this.ordered) {
+      const pose = this.session.poses[i], x = view.xAt(pose.x, pose.z), baseY = view.yAt(pose.z);
       const sample = this.session.floats[i];
-      const y = baseY - sample.height * (3 + (1 - SEA_FLEET[i].v) * 9);
-      const apparent = Math.max(.40, Math.abs(Math.cos(pose.yaw))), hullWidth = Math.min(width, phone ? width : 850) * sizes[i] * zoom;
+      const y = Math.max(horizon + 1, baseY - sample.height * (3 + (1 - SEA_FLEET[i].v) * 9));
+      const apparent = Math.max(.40, Math.abs(Math.cos(pose.yaw)));
+      const hullWidth = Math.min(width, 850) * HULL_SIZES[i] * view.scaleAt(pose.z);
+      const opacity = (i === 4 ? .70 : 1) * view.opacityAt(pose.z);
+      const visible = opacity > .01 && x + hullWidth * .65 >= 0 && x - hullWidth * .65 <= width && y - hullWidth * .42 < height;
+      const position = this.positions[i];
+      position.x = x; position.y = y; position.yaw = pose.yaw; position.visible = visible;
+      if (!visible) continue;
       const scale = hullWidth / 256, roll = sample.roll * Math.cos(pose.yaw) + sample.pitch * Math.sin(pose.yaw);
-      this.positions.push({ id: SEA_FLEET[i].id, x, y, yaw: pose.yaw });
-      c.save(); c.translate(x, y); c.rotate(roll);
-      c.globalAlpha = .6; c.fillStyle = '#030b12'; c.beginPath(); c.ellipse(0, 1, hullWidth * apparent * .43, Math.max(1, hullWidth * .017), 0, 0, Math.PI * 2); c.fill();
+      // Keep the contact and mirror below the hull, even while the camera moves.
+      c.save(); c.beginPath(); c.rect(0, horizon, width, Math.min(height, terrace) - horizon); c.clip();
+      c.translate(x, y); c.rotate(roll);
+      c.globalAlpha = .72 * opacity; c.fillStyle = '#030b12'; c.beginPath(); c.ellipse(0, 1, hullWidth * apparent * .43, Math.max(1, hullWidth * .017), 0, 0, Math.PI * 2); c.fill();
       c.scale(apparent, 1);
-      // A narrow broken hull reflection follows the current pose.
-      c.globalAlpha = .11; c.save(); c.scale(1, -1); c.drawImage(this.sprites[i], -hullWidth / 2, -116 * scale - 2, hullWidth, 144 * scale); c.restore();
-      c.globalAlpha = i === 4 ? .70 : 1; c.drawImage(this.sprites[i], -hullWidth / 2, -116 * scale, hullWidth, 144 * scale);
+      c.save(); c.scale(1, -1);
+      for (let band = 0; band < 3; band++) {
+        const shift = Math.sin(time * .66 + band * 2.399 + i) * (.4 + band * .7);
+        c.globalAlpha = (.14 - band * .035) * opacity;
+        c.drawImage(this.sprites[i], 0, 116 - (band + 1) * 14, 256, 14,
+          -hullWidth / 2 + shift, -(band + 1) * 8 * scale, hullWidth, 7 * scale);
+      }
+      c.restore();
+      c.fillStyle = '#bd8c4e';
+      for (let lamp = 0; lamp < SEA_FLEET[i].lamps; lamp++) {
+        const lx = (i === 1 ? 87 + lamp * 87 : 176) * scale - hullWidth / 2;
+        for (let fragment = 0; fragment < 7; fragment++) {
+          const depth = (fragment + .5) / 7, ripple = Math.sin(time * .6 + fragment * 2.39);
+          c.globalAlpha = .26 * (1 - depth) ** 1.25 * opacity;
+          c.fillRect(lx + ripple * (1 + depth * hullWidth * .014), 2 + depth * Math.max(5, hullWidth * .13),
+            Math.max(.7, hullWidth * (.012 + depth * .036)), .55 + depth * .32);
+        }
+      }
+      c.restore();
+      c.save(); c.translate(x, y); c.rotate(roll); c.scale(apparent, 1);
+      c.globalAlpha = opacity; c.drawImage(this.sprites[i], -hullWidth / 2, -116 * scale, hullWidth, 144 * scale);
       for (const spec of PASSENGERS_BY_BOAT[i]) {
         const state = this.session.audience.poses[SEA_PASSENGERS.indexOf(spec)];
         const size = hullWidth / 6 * spec.size, px = spec.x / 6 * hullWidth + spec.z * hullWidth * .03, py = -hullWidth * .105 + spec.z * hullWidth * .06;
-        const attended = this.session.audience.feed.targets.find(event => event.id === state.target);
+        const attended = state.target < 0 ? undefined : this.session.audience.feed.targets.find(event => event.id === state.target);
         const glance = attended && !['notice', 'share', 'recover'].includes(state.stage) ? projectBurst(attended.x, attended.y, attended.z) : null;
         const eyeSide = glance ? Math.sign(glance.x - x - px * apparent) : Math.sin(pose.yaw + spec.facing + state.bodyYaw + state.headYaw);
         c.save(); c.translate(px, py);
+        c.fillStyle = '#171b20'; c.beginPath(); c.ellipse(0, size * .045, size * .23, size * .06, 0, 0, Math.PI * 2); c.fill();
         c.strokeStyle = spec.trousers; c.lineWidth = Math.max(.8, size * .10); c.lineCap = 'round';
         for (const side of [-1, 1]) { c.beginPath(); c.moveTo(side * size * .06, -size * .17); c.lineTo(side * size * .16, -size * .06); c.lineTo(side * size * .17, size * .07); c.stroke(); }
         c.fillStyle = spec.cloth; c.beginPath(); c.moveTo(-size * .09, -size * .66); c.quadraticCurveTo(-size * .22, -size * .57, -size * .15, -size * .20); c.lineTo(size * .15, -size * .20); c.quadraticCurveTo(size * .22, -size * .57, size * .09, -size * .66); c.closePath(); c.fill();
@@ -101,9 +131,8 @@ export class CanvasSeaFleet {
           let hx = side * size * .13, hy = -size * .17;
           if (state.performance === 'clap' && state.stage === 'react') { hx = side * size * (.03 + (1 - state.clap) * .16); hy -= size * .30 * state.gesture; }
           if (state.performance === 'raised-arm' && state.stage === 'react') { hx += side * size * .10 * state.gesture; hy -= size * .72 * state.gesture; }
-          const target = this.session.audience.feed.targets.find(event => event.id === state.target);
-          if (state.performance === 'point' && side === 1 && target) {
-            const burst = projectBurst(target.x, target.y, target.z), dx = (burst.x - x) / apparent - px, dy = burst.y - y - py + size * .52, length = Math.hypot(dx, dy) || 1;
+          if (state.performance === 'point' && side === 1 && attended) {
+            const burst = projectBurst(attended.x, attended.y, attended.z), dx = (burst.x - x) / apparent - px, dy = burst.y - y - py + size * .52, length = Math.hypot(dx, dy) || 1;
             hx = (hx * (1 - state.gesture)) + dx / length * size * .53 * state.gesture; hy = -size * .52 + dy / length * size * .53 * state.gesture;
           }
           if (spec.rower) { hx = -hullWidth * .24 + (moving ? pose.row : 0) * hullWidth * .02 - px; hy = -hullWidth * .11 + side * hullWidth * .025 - py; }
@@ -122,16 +151,12 @@ export class CanvasSeaFleet {
       }
       for (let lamp = 0; lamp < SEA_FLEET[i].lamps; lamp++) {
         const lx = (i === 1 ? 87 + lamp * 87 : 176) * scale - hullWidth / 2, ly = -42 * scale;
-        c.globalAlpha = .55; c.fillStyle = '#edbf82'; c.beginPath(); c.ellipse(lx, ly, Math.max(.6, hullWidth * .012), Math.max(.8, hullWidth * .014), 0, 0, Math.PI * 2); c.fill();
-        for (let fragment = 0; fragment < 7; fragment++) {
-          c.globalAlpha = .23 * (1 - fragment / 7); c.fillStyle = '#bd8c4e';
-          c.fillRect(lx + Math.sin(this.session.clock.time * .6 + fragment * 2.39) * (1 + fragment * .15), 2 + fragment * 2, 1.5 + fragment * .25, .65);
-        }
+        c.globalAlpha = .55 * opacity; c.fillStyle = '#edbf82'; c.beginPath(); c.ellipse(lx, ly, Math.max(.6, hullWidth * .012), Math.max(.8, hullWidth * .014), 0, 0, Math.PI * 2); c.fill();
       }
       c.restore();
     }
     c.restore();
   }
-  diagnostics() { return { seaFleet: 'spark-ten-boat-audience-v002', riverBoats: 10, riverLampAnchors: 13, riverSeatedFigures: 33, seaFleetTime: this.session.clock.time, seaWakeCount: this.wakes.active(this.session.clock.time), seaWakeCapacity: 384, seaPositions: this.positions, riverHullSampleCount: 40, riverPositions: this.positions, riverMotionTime: this.session.clock.time, riverHullSamples: this.session.floats.map(f => ({ height: f.height, pitch: f.pitch, roll: f.roll, centerDeviation: 0 })), waterGains: SEA_WAVE_GAINS, ...this.session.diagnostics() }; }
+  diagnostics() { return { seaFleet: 'spark-ten-boat-audience-v002', riverBoats: 10, riverLampAnchors: 13, riverSeatedFigures: 33, seaFleetTime: this.session.clock.time, seaWakeCount: this.wakes.active(this.session.clock.time), seaWakeCapacity: 384, seaPositions: this.positions, riverHullSampleCount: 40, riverPositions: this.positions, riverMotionTime: this.session.clock.time, riverHullSamples: this.session.floats.map(f => ({ height: f.height, pitch: f.pitch, roll: f.roll, centerDeviation: 0 })), seaWaterline: this.view.horizon, seaTerrace: this.view.terrace, seaViewStrength: this.view.strength, waterGains: SEA_WAVE_GAINS, ...this.session.diagnostics() }; }
   dispose() { for (const sprite of this.sprites) sprite.width = sprite.height = 1; this.wakes.reset(); }
 }

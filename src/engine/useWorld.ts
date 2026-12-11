@@ -1,5 +1,5 @@
 import { restoreSkyView } from './SceneSession';
-import { emitSkyArt, skyTextPaths } from '../experience/SkyArt';
+import { emitSkyArt, skyArtFrame, skyTextPaths } from '../experience/SkyArt';
 import { CelebrationRun } from './CelebrationRun';
 import { SeaAudienceSession } from '../graphics/SeaAudienceSession';
 import { SEA_NEAR_BOATS } from '../graphics/SeaFleetState';
@@ -146,7 +146,28 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
         intent.current.block('hidden', document.hidden);
         const state = new Simulation(presentation.seed);
         sim.current = state;
-        state.artProjection = (x,y) => { const rect=host.current!.getBoundingClientRect(); return renderer.current?.projectBurst(rect.x+x*rect.width,rect.y+y*rect.height) ?? null; };
+        state.artProjection = (x, y) => {
+            const viewport = stageLayout?.viewport;
+            return viewport ? renderer.current?.projectBurst(viewport.x + x * viewport.width, viewport.y + y * viewport.height) ?? null : null;
+        };
+        state.artFrame = () => {
+            const surface = host.current, layout = stageLayout;
+            if (!surface?.parentElement || !layout) return;
+            const { viewport, burstCanopy } = layout;
+            const border = 8;
+            const area = { x: burstCanopy.x + border, y: burstCanopy.y + border,
+                width: Math.max(1, burstCanopy.width - 2 * border), height: Math.max(1, burstCanopy.height - 2 * border) };
+            const obstacles = [...surface.parentElement.querySelectorAll<HTMLElement>(
+                '.show-progress,.world-tools,.experience-actions,.startup-ready-note,.bottom-collection,.recording-control,.immersive-toggle',
+            )].filter(element => !element.closest('[inert]') && element.getClientRects().length > 0).map(element => {
+                const r = element.getBoundingClientRect();
+                return { x: r.x - viewport.x - border, y: r.y - viewport.y - border,
+                    width: r.width + 2 * border, height: r.height + 2 * border };
+            });
+            const frame = skyArtFrame(area, obstacles);
+            return { x: frame.x / viewport.width, y: frame.y / viewport.height,
+                width: frame.width / viewport.width, height: frame.height / viewport.height };
+        };
         state.setLaunchProfileResolver((id, placement) => renderer.current?.resolveLaunchProfile(id, placement));
         state.always.setPace(display.current.mode === 'interactive' ? prefs.current.alwaysPace : display.current.pace);
         state.setShowThemes(display.current.mode === 'interactive' ? prefs.current.finaleTheme : display.current.theme ?? prefs.current.finaleTheme,
@@ -176,10 +197,10 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
             if (cancelled || !runtimeReady || !graphics || startupSettled) return;
             const assets = graphics.readiness();
             const value = preparation.update(assets, performance.now());
-            startupSettled = !assets.pending;
+            startupSettled = !assets.pending && !assets.enhancementPending;
             setStartupState(previous => previous.phase === value.phase && previous.completed === value.completed &&
                 previous.total === value.total && previous.detail === value.detail && previous.pending === value.pending &&
-                previous.degraded === value.degraded ? previous : value);
+                previous.degraded === value.degraded && previous.enhancementPending === value.enhancementPending ? previous : value);
             if (startupPending !== value.pending) {
                 startupPending = value.pending;
                 intent.current.block('startup', value.pending);
@@ -346,9 +367,10 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
                     const cadence = lastRender ? now - lastRender : 1000 / targetFps;
                     lastRender = now;
                     let rendered = false;
+                    const before = graphics?.metrics.frames;
                     try {
                         presented();
-                        rendered = true;
+                        rendered = graphics?.metrics.frames !== before;
                         lastSkyRender = now;
                         skyLastRenderedTime = sky.state.time;
                         skyDirty = false;
@@ -358,8 +380,8 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
                     }
                     if (rendered && continuous) session.frame(now, graphics?.backend ?? 'Unknown', state.quality, budget.scale);
                     else session.pause();
-                    if (++warmFrames > 60 && continuous && cadence < 500)
-                        governor.add(cadence);
+                    if (rendered && ++warmFrames > 60 && continuous && cadence < 500)
+                        governor.add(cadence, targetFps);
                     let observedMs = Math.max(cadence, graphics?.metrics.submitMs || 0);
                     if (continuous && qaStallSamplesRemaining > 0) {
                         observedMs = Math.max(observedMs, qaStallMs);
@@ -392,7 +414,7 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
                     lastQuality = now;
                     const next = governor.evaluate(state.quality, targetFps, prefs.current.quality === 'auto');
                     const oldScale = budget.scale;
-                    const scale = budget.evaluate(governor.p95, prefs.current.adaptiveResolution);
+                    const scale = budget.evaluate(governor.p95, prefs.current.adaptiveResolution, targetFps);
                     if (scale !== oldScale) { graphics?.setResolutionScale?.(scale); setResolutionScale(scale); skyDirty = true; }
                     if (next !== state.quality) {
                         state.quality = next;
@@ -471,7 +493,7 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
             layoutFrame = requestAnimationFrame(updateLayout);
         };
         const layoutChanges = new MutationObserver(updateLayout);
-        if (host.current?.parentElement) layoutChanges.observe(host.current.parentElement, { attributes: true, attributeFilter: ['data-overlay', 'data-drag-active'] });
+        if (host.current?.parentElement) layoutChanges.observe(host.current.parentElement, { attributes: true, attributeFilter: ['data-overlay', 'data-drag-active', 'data-immersive'] });
         for (const dock of host.current?.parentElement?.querySelectorAll('[data-family-dock]') || [])
             layoutChanges.observe(dock, { attributes: true, attributeFilter: ['data-open'] });
         // CSS hover/focus reveals quick actions without changing the edge group
@@ -856,7 +878,15 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
     };
     const startDiagnostics = () => { diagnostics.current?.start(); setDiagnosticsActive(true); };
     const stopDiagnostics = () => { diagnostics.current?.stop(); setDiagnosticsActive(false); };
-    const continueStartup = () => { const complete=()=>{startupControl.current.continue();updateStartupRef.current?.();}; const warm=renderer.current?.warmAvailableDetail?.(); if(warm)void warm.then(complete).catch(()=>notice('Available graphics could not prepare. Try compatibility graphics.'));else complete(); };
+    const continueStartup = () => {
+        const candidate = renderer.current;
+        if (candidate?.warmAvailableDetail) {
+            void candidate.warmAvailableDetail();
+            return;
+        }
+        startupControl.current.continue();
+        updateStartupRef.current?.();
+    };
     const toggleLively = () => {
         const run = lively.current; if (!run || !status.current.ready || status.current.error) return;
         if(sim.current.reducedMotion){notice('Continuous choreography is off in reduced-motion mode. Individual fireworks remain available.');return;}

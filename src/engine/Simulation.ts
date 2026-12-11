@@ -116,6 +116,7 @@ export class Simulation {
     /** Optional invitation conductor. It uses this fixed step and these same pools. */
     get reservedHeads() { return this.futureHeads; }
     artProjection?: (x: number, y: number) => [number, number, number] | null;
+    artFrame?: () => { x: number; y: number; width: number; height: number } | undefined;
     sceneDirector: { tick(dt: number): void; constrain?(): void; onPrimary?(event: SimEvent): void } | null = null;
     finaleTheme: ShowTheme = 'prismatic';
     endlessTheme: EndlessTheme = 'cycle';

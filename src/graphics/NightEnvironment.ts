@@ -32,6 +32,8 @@ export class NightEnvironment {
     color: '#15212b', roughness: .26, metalness: 0, transparent: true,
     opacity: .38, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
   });
+  private readonly copingLight = uniform(new THREE.Vector3());
+  private readonly copingHue = uniform(new THREE.Vector3());
   private readonly wetEdge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 1), this.wetEdgeMaterial);
   readonly probe: THREE.DataTexture;
   private terrace: THREE.Group | null = null;
@@ -230,8 +232,14 @@ export class NightEnvironment {
     this.wetEdge.rotation.x = -Math.PI / 2;
     this.wetEdgeMaterial.envMapIntensity = .16;
     this.wetEdgeMaterial.opacityNode = Fn(() => {
-      const uneven = sin(positionWorld.x.mul(.43)).mul(sin(positionWorld.x.mul(.13))).mul(.12).add(.34);
-      return uneven;
+      const width = sin(positionWorld.x.mul(.37)).mul(sin(positionWorld.x.mul(.11))).mul(.12).add(.36);
+      const fromEdge = positionWorld.z.add(14.48).abs();
+      return smoothstep(width.mul(.35), width.add(.13), fromEdge).oneMinus().mul(.45);
+    })();
+    this.wetEdgeMaterial.emissiveNode = Fn(() => {
+      const offset = positionWorld.x.sub(this.copingLight.x).mul(this.copingLight.y);
+      const glint = smoothstep(0, 1, offset.abs()).oneMinus();
+      return vec3(.006, .010, .016).add(this.copingHue.mul(glint.mul(glint).mul(this.copingLight.z)));
     })();
     this.group.add(this.wetEdge);
   }
@@ -351,7 +359,7 @@ export class NightEnvironment {
       this.city.frame(this.framingCamera, waterline, aspect * 1000, 1000);
     }
   }
-  update(sim: Simulation, visible: boolean, motionAllowed = true) {
+  update(sim: Simulation, visible: boolean, motionAllowed = true, foreground = true) {
     this.group.visible = visible;
     if (sim.time < this.moonPulseAt) this.moonPulseAt = -Infinity;
     if (sim.time < this.starPulseAt) this.starPulseAt = -Infinity;
@@ -384,17 +392,25 @@ export class NightEnvironment {
     this.waterInteraction.update(sim.time, this.waterFrame.motionAllowed);
     this.waterFrame.impulses = this.waterInteraction.impulses;
     this.river.update(sim, visible, motionAllowed, this.waterFrame);
-    this.wetEdge.visible = visible && Boolean(this.terrace);
-    if (this.terrace) this.terrace.visible = visible;
-    let energy = 0, r = 0, g = 0, b = 0;
+    this.floor.visible = visible && foreground;
+    this.wetEdge.visible = visible && foreground && Boolean(this.terrace);
+    if (this.terrace) this.terrace.visible = visible && foreground;
+    let energy = 0, r = 0, g = 0, b = 0, copingEnergy = 0;
     for (const light of sim.lights) {
       const e = burstLightEnergy(light, sim.reducedFlashes);
       energy += e; r += light.r * e; g += light.g * e; b += light.b * e;
+      const dy = light.y - 5, dz = light.z + 14.48;
+      const local = e / (1 + (dy * dy + dz * dz) / 8_000);
+      if (local > copingEnergy) {
+        copingEnergy = local;
+        this.copingLight.value.set(light.x, 1 / (12 + Math.max(0, dy) * .48), local * .28 / (1 + local));
+        this.copingHue.value.set(light.r, light.g, light.b);
+      }
     }
+    if (!copingEnergy) this.copingLight.value.z = 0;
     if (energy > .001) this.washMaterial.color.setRGB(r / energy, g / energy, b / energy);
     this.city?.update(r, g, b, energy, sim.time, motionAllowed && !sim.paused && !sim.reducedMotion && !this.reducedSkyMotion?.matches);
     this.washMaterial.opacity = .32 * energy / (1 + energy);
-    this.wetEdgeMaterial.emissive.setRGB(.006 + r * .045 / (1 + energy), .010 + g * .045 / (1 + energy), .016 + b * .045 / (1 + energy));
   }
 
   private makeSky() {

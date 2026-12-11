@@ -1,0 +1,79 @@
+{
+  "method": "Local shared candidate source in Chrome headless, Standard, seed 42; all four family views sampled at approximately 200/600/1400 ms per choice.",
+  "cases": [
+    {
+      "backend": "Canvas 2D compatibility",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "verified": [
+        "ten identities, 33 passengers",
+        "all four family views and return",
+        "Gold Willow admitted after return",
+        "no page errors"
+      ],
+      "views": [
+        {
+          "focus": 0,
+          "visibleHulls": 6,
+          "visibleHullBasesBelowHorizon": true
+        },
+        {
+          "focus": 1,
+          "visibleHulls": 5,
+          "visibleHullBasesBelowHorizon": true
+        },
+        {
+          "focus": 5,
+          "visibleHulls": 5,
+          "visibleHullBasesBelowHorizon": true
+        },
+        {
+          "focus": 6,
+          "visibleHulls": 4,
+          "visibleHullBasesBelowHorizon": true
+        }
+      ]
+    },
+    {
+      "backend": "WebGL 2",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "verified": [
+        "ten identities, 33 passengers",
+        "all four family views and return",
+        "Gold Willow admitted after return",
+        "no page errors"
+      ],
+      "views": [
+        {
+          "focus": 0,
+          "fleetDraws": 105,
+          "fleetTriangles": 36774,
+          "backgroundHz": 30
+        },
+        {
+          "focus": 1,
+          "fleetDraws": 105,
+          "fleetTriangles": 38510,
+          "backgroundHz": 30
+        },
+        {
+          "focus": 5,
+          "fleetDraws": 105,
+          "fleetTriangles": 35027,
+          "backgroundHz": 30
+        },
+        {
+          "focus": 6,
+          "fleetDraws": 105,
+          "fleetTriangles": 35971,
+          "backgroundHz": 30
+        }
+      ]
+    }
+  ]
+}

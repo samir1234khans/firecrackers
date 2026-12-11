@@ -6,6 +6,7 @@ import { sampleWater, sampleWaterHeight, waterDisplacementBound } from '../.test
 import { SeaBuoyancy } from '../.test-build/graphics/SeaBuoyancy.js';
 import { WaterReflection } from '../.test-build/graphics/WaterReflection.js';
 import { SeaBoatModels } from '../.test-build/graphics/SeaBoatModels.js';
+import { CanvasWaterView } from '../.test-build/graphics/CanvasWaterView.js';
 
 test('ten distinct identities and thirty-three anonymous occupants', () => {
   assert.equal(SEA_FLEET.length, 10); assert.equal(new Set(SEA_FLEET.map(b => b.id)).size, 10);
@@ -53,6 +54,38 @@ test('wake marks stay behind the stern, bounded, age out and reject same-clock e
   for(let t=.3;t<120;t+=.3) for(let i=0;i<10;i++) pool.emit(i,t,sampleSeaRoute(i,t,true,createSeaPose()));
   assert.equal(pool.marks.length,SEA_WAKE_CAPACITY);assert.ok(pool.active(120)<=SEA_WAKE_CAPACITY);
   assert.equal(pool.active(140),0);pool.reset();assert.equal(pool.active(0),0);
+});
+test('Canvas family framing keeps every hull on the invertible water plane throughout a blend', () => {
+  for (const [width, height] of [[390, 844], [1280, 800]]) {
+    const phone = width < 680;
+    const frame = { farZ: phone ? -180 : -1000, nearZ: -14.75, phase: 0, waveCount: 2, motionAllowed: true };
+    const poses = SEA_FLEET.map((_, i) => sampleSeaRoute(i, 25, phone, createSeaPose()));
+    const view = new CanvasWaterView();
+    let frameNumber = 0;
+    const run = (focus, steps = 45, immediate = false) => {
+      const pose = focus === null ? null : poses[focus];
+      for (let index = 0; index < steps; index++) {
+        view.update(width, height, phone ? .72 : .48, frame, frameNumber++ / 30, focus, pose, focus === null ? 1 : 4, immediate);
+        for (const { x, z } of poses) {
+          const y = view.yAt(z);
+          assert.ok(y > view.horizon && y < view.terrace);
+          assert.ok(Math.abs(z - view.zAt(y)) < 1e-9, 'surface and hull use the same depth');
+          assert.ok(Math.abs(x - view.xFromScreen(view.xAt(x, z), z)) < 1e-9);
+        }
+      }
+      if (pose) assert.ok(Math.abs(view.xAt(pose.x, pose.z) - width / 2) < 1e-8);
+    };
+    run(null, 1);
+    for (const focus of [0, 1, 5, 6]) run(focus);
+    assert.equal(view.strength, 1);
+    run(null);
+    assert.equal(view.strength, 0);
+    run(0, 1, true);
+    assert.equal(view.strength, 1);
+    view.reset();
+    run(null, 1, true);
+    assert.equal(view.strength, 0);
+  }
 });
 test('Spark gained water shares exact height and derivatives; legacy values remain unchanged', () => {
   const normal={farZ:-180,nearZ:-14.75,waveCount:4},sea={...normal,gains:SEA_WAVE_GAINS};

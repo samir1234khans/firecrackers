@@ -41,9 +41,16 @@ function srgbLinear(v: number) { return v <= .04045 ? v / 12.92 : ((v + .055) / 
 export function makeTerrain(): TerrainSurface[] {
   const surfaces: TerrainSurface[] = [];
   const cols = 144, rows = 14;
+  const air = [.091, .133, .196];
+  const grades = [
+    { ambient: [.079, .111, .156], contrast: .29, rock: .13, haze: .072, depthHaze: .11 },
+    { ambient: [.053, .104, .126], contrast: .46, rock: .20, haze: .037, depthHaze: .07 },
+    { ambient: [.036, .091, .075], contrast: .56, rock: .23, haze: .019, depthHaze: .03 },
+  ];
   for (let layer = 0; layer < 3; layer++) {
     const positions: number[] = [], colors: number[] = [], indices: number[] = [];
     const front = [-220,-125,-34][layer], depth = [290,220,150][layer];
+    const grade = grades[layer];
     const heightAt = (x: number, t: number) => {
       const envelope = Math.sin(Math.max(.001,Math.min(.999,t)) * Math.PI * .94) ** .86;
       const folds = fractal(x * .035 + t * 3, t * 8 + layer * 23);
@@ -55,12 +62,15 @@ export function makeTerrain(): TerrainSurface[] {
       const dx = (heightAt(x+3,t)-heightAt(x-3,t))/6;
       const dz = (heightAt(x,Math.min(1,t+.015))-heightAt(x,Math.max(0,t-.015)))/(-depth*.03);
       const len = Math.hypot(dx,1,dz), facing = Math.max(0,(-dx*.62+.58-dz*.53)/len);
-      const grain = fractal(x*.085,t*35+layer), shade = .50 + facing * .50 + (grain-.5)*.12;
-      const rock = Math.max(0,y/ridge(x,layer)-.59)*.23;
-      const ambient = [[.095,.13,.18],[.06,.115,.13],[.049,.103,.087]][layer];
-      const haze = [1.0,.89,.85][layer];
+      const grain = fractal(x*.085,t*35+layer);
+      const shade = .68 + ((facing - .36) + (grain - .5) * .19) * grade.contrast;
+      const rock = Math.max(0, y / ridge(x, layer) - .59) * grade.rock;
+      const haze = grade.haze + t * grade.depthHaze;
       positions.push(x,y,z);
-      for (let channel = 0; channel < 3; channel++) colors.push(srgbLinear(Math.min(1,(ambient[channel]*shade + rock*(channel===2?.52:.58))*haze)));
+      for (let channel = 0; channel < 3; channel++) {
+        const ground = grade.ambient[channel] * shade + rock * (channel === 2 ? .52 : .58);
+        colors.push(srgbLinear(mix(ground, air[channel], haze)));
+      }
       if (row < rows && col < cols) { const a=row*(cols+1)+col,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1); }
     }
     surfaces.push({ positions,colors,indices,name: ['Distant asymmetric mountain massif','Middle ravines and saddle','Wooded overlapping foothills'][layer] });
@@ -68,9 +78,14 @@ export function makeTerrain(): TerrainSurface[] {
   // A physical bank beneath the houses, and a sloped shoreline face down to water contact.
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], bankRows=4;
   for (let row=0;row<=bankRows;row++) for(let col=0;col<=cols;col++){
-    const x=-800+col/cols*1600,z=shoreZ(x)-row/bankRows*112,y=bankHeight(x,z);
-    positions.push(x,y,z);const grain=landNoise(x*.06,z*.07);
-    colors.push(srgbLinear(.039+grain*.024),srgbLinear(.073+grain*.034),srgbLinear(.071+grain*.029));
+    const x = -800 + col / cols * 1600, shore = shoreZ(x), inland = row / bankRows;
+    const z = shore - inland * 112, y = bankHeight(x, z);
+    positions.push(x,y,z);
+    const grain = landNoise(x * .06, z * .07);
+    const cove = Math.min(1, Math.max(0, -(shore + 5) / 25));
+    const facing = (.85 + .15 * grain) * (1 - cove * .25 * (1 - inland));
+    colors.push(srgbLinear((.045 + inland * .013) * facing), srgbLinear((.092 + inland * .010) * facing),
+      srgbLinear((.080 + inland * .027) * facing));
     if(row<bankRows&&col<cols){const a=row*(cols+1)+col,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1);}
   }
   const edgeStart=positions.length/3;
@@ -105,5 +120,11 @@ export function makeTown(seed = SHORELINE_SEED) {
 }
 export const SHORELINE_TOWN = makeTown(), SHORELINE_TERRAIN=makeTerrain();
 export const townExposure=(x:number)=>.62+.38*Math.min(1,Math.abs(x)/240);
+export function townDepth(x: number, z: number) {
+  return Math.min(1, Math.max(0, (shoreZ(x) - z - 9) / 82));
+}
+export function townWindowStrength(x: number, z: number) {
+  return townExposure(x) * mix(.78, .36, townDepth(x, z));
+}
 export function shorelineBand(horizon:number,width:number,height:number){const span=(width/height<.72?.135:.17)*SHORELINE_HEIGHT_SCALE;return{top:horizon-span,bottom:horizon+.014,horizon,span};}
 export function inShoreline(x:number,y:number,horizon:number,width:number,height:number){const band=shorelineBand(horizon,width,height);return Number.isFinite(x+y)&&x>=.018&&x<=.982&&y>=band.top&&y<=band.bottom;}

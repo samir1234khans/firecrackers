@@ -40,6 +40,7 @@
     "src/engine/SmokeOcclusion.ts",
     "src/engine/ShowMusic.ts",
     "src/graphics/SeaAudienceSession.ts",
+    "src/graphics/CanvasWaterView.ts",
     "src/graphics/SeaPassengerRig.ts",
     "src/graphics/OpaqueDepth.ts",
     "src/graphics/SeaBoatModels.ts",

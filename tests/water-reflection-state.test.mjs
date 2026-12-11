@@ -67,6 +67,25 @@ test('throwing planar pass restores every saved renderer state and main orientat
     f.restored(); assert.equal(f.water.diagnostics().reflectionFrames, 0);
   } finally { f.dispose(); }
 });
+test('water keeps the live burst budget and drops invalid or expired anchors', () => {
+  const f = fixture();
+  try {
+    const light = { x: 12, y: 75, z: -8, age: .3, strength: .8, r: .9, g: .5, b: .1 };
+    f.sim.lights = [{ ...light, x: NaN }, { ...light, age: 5 },
+      ...Array.from({ length: 13 }, (_, i) => ({ ...light, x: 12 + i }))];
+    f.sim.reducedFlashes = false;
+    const update = (visible = true) => f.water.update(f.renderer, f.scene, f.camera, f.sim, visible, true, f.orient);
+    update();
+    const first = f.water.diagnostics();
+    assert.equal(first.waterBurstLightCount, first.waterBurstLightCapacity);
+    assert.deepEqual(first.waterBurstLights.map(l => l.x), Array.from({ length: 12 }, (_, i) => 12 + i));
+    f.sim.reducedFlashes = true;
+    update();
+    assert.ok(f.water.diagnostics().waterBurstLights[0].energy < first.waterBurstLights[0].energy);
+    update(false);
+    assert.deepEqual(f.water.diagnostics().waterBurstLights, []);
+  } finally { f.dispose(); }
+});
 test('explicit paused scene invalidation refreshes once then resumes throttling', () => {
   const f = fixture();
   try {

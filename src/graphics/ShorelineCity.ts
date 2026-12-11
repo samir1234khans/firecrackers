@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { SHORELINE_TOWN, SHORELINE_TERRAIN, SHORE_WATER_Y, TOWN_HEIGHT, TOWN_WIDTH, SHORELINE_HEIGHT_SCALE, shorelineBand, townExposure, bankHeight, shoreZ, roadPoint, roadLife } from './ShorelineModel.js';
+import { SHORELINE_TOWN, SHORELINE_TERRAIN, SHORE_WATER_Y, TOWN_HEIGHT, TOWN_WIDTH, SHORELINE_HEIGHT_SCALE, TOWN_PALETTE, WINDOW_PALETTE, shorelineBand, townDepth, townExposure, townWindowStrength, bankHeight, shoreZ, roadPoint, roadLife } from './ShorelineModel.js';
 
 /** Bounded native relief and shallow architecture; no imported city assets or PBR room lights. */
 export class ShorelineCity {
@@ -13,7 +13,7 @@ export class ShorelineCity {
   private readonly ray = new THREE.Raycaster();
   private readonly plane = new THREE.Plane(new THREE.Vector3(0, 0, 1));
   private readonly ndc = new THREE.Vector2();
-  private sceneTime = 0;
+  private sceneTime = -1;
   private far = -1000;
   constructor() {
     this.group.name = 'Spark | natural mountain cove and inhabited far shore';
@@ -47,16 +47,24 @@ export class ShorelineCity {
     }
     const town=SHORELINE_TOWN, bodies=instances('Mostly low houses with a few apartments and harbour forms',cube,this.walls,town.buildings.length);
     const pitched=town.buildings.filter(b=>b.roof), roofs=instances('Original gabled house and boathouse roofs',roof,roofMaterial,pitched.length);
+    const townHaze = new THREE.Color('#293745');
+    const roofTints = ['#bdc9c8', '#d0bdae', '#b4bfca'];
     let ri=0;
-    const palette=['#42423b','#35434a','#463b34','#35433d','#4a433b','#384454'];
     for(const [i,b] of town.buildings.entries()){
-      put(bodies,i,b.x,b.y+b.height/2,b.z,b.width,b.height,b.depth,palette[b.tone]);
-      bodies.setColorAt(i,color.set(b.kind==='boathouse'?'#56616a':palette[b.tone]).multiplyScalar(townExposure(b.x)*(b.z>-35?1.14:1)));
-      if(b.roof)put(roofs,ri++,b.x,b.y+b.height,b.z,b.width*1.08,Math.min(6,b.width*.33),b.depth*1.08);
+      const depth = townDepth(b.x, b.z);
+      put(bodies,i,b.x,b.y+b.height/2,b.z,b.width,b.height,b.depth);
+      bodies.setColorAt(i, color.set(b.kind === 'boathouse' ? '#56616a' : TOWN_PALETTE[b.tone])
+        .lerp(townHaze, depth * .38).multiplyScalar(townExposure(b.x) * (1.19 - depth * .44)));
+      if (b.roof) {
+        put(roofs,ri,b.x,b.y+b.height,b.z,b.width*1.08,Math.min(6,b.width*.33),b.depth*1.08);
+        roofs.setColorAt(ri++, color.set(roofTints[b.tone % roofTints.length]).multiplyScalar(1.18 - depth * .32));
+      }
     }
     const lit=town.windows.filter(w=>w.lit), windows=instances('Sparse occupied rooms on front and side faces',window,warm,lit.length);
-    const windowPalette=['#d9ae79','#e0be8d','#c0cbd0','#a8bbb6','#ebcfa3'];
-    lit.forEach((w,i)=>{put(windows,i,w.x,w.y,w.z,w.width,w.height,1,windowPalette[w.tone],w.side);windows.setColorAt(i,color.set(windowPalette[w.tone]).multiplyScalar(townExposure(w.x)*.72));});
+    lit.forEach((w,i)=>{
+      put(windows,i,w.x,w.y,w.z,w.width,w.height,1,undefined,w.side);
+      windows.setColorAt(i,color.set(WINDOW_PALETTE[w.tone]).multiplyScalar(townWindowStrength(w.x, town.buildings[w.building].z)));
+    });
     const flat=town.buildings.filter(b=>!b.roof), porches=town.buildings.filter((b,i)=>b.kind==='house'&&i%3===0);
     const eaves=town.buildings.filter((b,i)=>b.kind==='house'&&b.z>-35&&i%4===0);
     const details=instances('Porches, moonlit eaves, quay steps and a small shelter',cube,detailMaterial,flat.length*2+porches.length+24+eaves.length);
@@ -119,7 +127,9 @@ export class ShorelineCity {
   }
   update(r:number,g:number,b:number,energy:number,time:number,motion:boolean){
     this.walls.color.setRGB(1+r*.045/(1+energy),1+g*.045/(1+energy),1+b*.045/(1+energy));
-    if(motion)this.sceneTime=time;
+    const nextTime = motion ? time : Math.max(0, this.sceneTime);
+    if (nextTime === this.sceneTime) return;
+    this.sceneTime = nextTime;
     roadLife(this.sceneTime).forEach((p,i)=>{for(let side=0;side<2;side++){
       this.matrix.makeScale(.8,.6,1).setPosition(p.x+side*1.0,p.y+.85,p.z+.1);this.traffic.setMatrixAt(i*2+side,this.matrix);
     }});this.traffic.instanceMatrix.needsUpdate=true;

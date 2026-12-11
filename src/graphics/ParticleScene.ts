@@ -181,6 +181,12 @@ export class ParticleScene {
         for (const group of [this.heads, this.trails, this.smoke]) for (const batch of group) {
             batch.count = 0; batch.reflectionBounds.reset();
         }
+        const eye = camera.position;
+        const distance = (x: number, y: number, z: number) => {
+            // Scene coordinates are bounded, so direct squared distance is safe.
+            const dx = eye.x - x, dy = eye.y - y, dz = eye.z - z;
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        };
         const pixelFactor = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, height);
         this.occlusion.update(sim.smoke, camera.position.x, camera.position.y, camera.position.z);
         const p = sim.heads;
@@ -193,7 +199,7 @@ export class ParticleScene {
             b.reflectionBounds.include(p.x[i], p.y[i], p.z[i], size * 1.2);
             const fade = Math.pow(Math.max(0, 1 - t), .72);
             starColor(p.family[i], p.age[i], p.life[i], p.r[i], p.g[i], p.b[i], this.starTone);
-            const air = aerialTransmission(Math.hypot(camera.position.x-p.x[i], camera.position.y-p.y[i], camera.position.z-p.z[i]));
+            const air = aerialTransmission(distance(p.x[i], p.y[i], p.z[i]));
             const smokeTransmission = this.occlusion.transmission(p.x[i], p.y[i], p.z[i]);
             a.iPosition.setXYZ(n, p.x[i], p.y[i], p.z[i]);
             a.iScale.setXY(n, size, size);
@@ -210,7 +216,7 @@ export class ParticleScene {
             b.reflectionBounds.include(embers.x[i], embers.y[i], embers.z[i], size * 1.2);
             a.iPosition.setXYZ(n, embers.x[i], embers.y[i], embers.z[i]);
             a.iScale.setXY(n, size, size * 1.35);
-            a.iAlpha.setX(n, Math.pow(1 - age, 1.35) * .75 * aerialTransmission(Math.hypot(camera.position.x-embers.x[i],camera.position.y-embers.y[i],camera.position.z-embers.z[i])));
+            a.iAlpha.setX(n, Math.pow(1 - age, 1.35) * .75 * aerialTransmission(distance(embers.x[i], embers.y[i], embers.z[i])));
             a.iColor.setXYZ(n, embers.r[i] * 4, embers.g[i] * 3.4, embers.b[i] * 2.4);
         }
         const addHead = (x: number, y: number, z: number, size: number, r: number, g: number, blue: number) => {
@@ -236,23 +242,30 @@ export class ParticleScene {
         }
         const t = sim.trails;
         const addTrail = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, physicalWidth: number,
-            age: number, owner: number, red: number, green: number, blue: number, brightness = 1) => {
+            age: number, owner: number, red: number, green: number, blue: number, brightness = 1, anchored = false) => {
             const z = (az + bz) * .5, b = this.trails[bucketFor(z)], n = b.count++, a = b.attrs;
+            const x = (ax + bx) * .5, y = (ay + by) * .5;
+            const variation = hash01(owner, 81);
+            const cooling = anchored ? 0 : Math.max(0, age - .42) / .58;
             const pixel = Math.max(.026, (camera.position.z - z) * pixelFactor);
             // At full heat the Gaussian core covers a pixel, avoiding stippled diagonal lines.
             // Older sections taper to a dim, fine ember rather than retaining a thick neon line.
-            const width = Math.max(physicalWidth * (1 - age * .72), pixel*(.90-age*.55)) * 4.5;
+            const taper = 1 - cooling * (.15 + .34 * variation);
+            const width = Math.max(physicalWidth * (1 - age * .72) * taper, pixel * (.90 - age * .55)) * 4.5;
             b.reflectionBounds.includeSegment(ax, ay, az, bx, by, bz, width);
             a.iA.setXYZ(n, ax, ay, az);
             a.iB.setXYZ(n, bx, by, bz);
             a.iWidth.setX(n, width);
-            a.iAlpha.setX(n, Math.pow(Math.max(0, 1 - age), 1.3) * (.58 + hash01(owner, 81) * .28) *brightness*aerialTransmission(Math.hypot(u.camera.value.x-(ax+bx)*.5,u.camera.value.y-(ay+by)*.5,u.camera.value.z-z))*this.occlusion.transmission((ax+bx)*.5, (ay+by)*.5, z));
-            a.iColor.setXYZ(n, red * 2.55 * (1 + age * .09), green * 2.55 * (1 - age * .15), blue * 2.55 * (1 - age * .34));
+            const breakup = 1 - cooling * cooling * (.12 + .45 * variation);
+            const alpha = Math.pow(Math.max(0, 1 - age), 1.3) * (.58 + variation * .28) * brightness * breakup;
+            a.iAlpha.setX(n, alpha * aerialTransmission(distance(x, y, z)) * this.occlusion.transmission(x, y, z));
+            a.iColor.setXYZ(n, red * 2.55 * (1 + age * .09), green * 2.55 * (1 - age * .15 - cooling * .06),
+                blue * 2.55 * (1 - age * .34 - cooling * .09));
         };
         for (let i = 0; i < t.count; i++) {
             if(t.age[i]<0)continue;
             addTrail(t.ax[i], t.ay[i], t.az[i], t.bx[i], t.by[i], t.bz[i], t.width[i], t.age[i] / t.life[i],
-                t.owner[i], t.r[i], t.g[i], t.b[i]);
+                t.owner[i], t.r[i], t.g[i], t.b[i], 1, Boolean(t.anchored[i]));
         }
         // Bridge the unsampled fraction of a moving head to its retained trace, without
         // adding simulation particles or exceeding the chosen trail admission budget.
@@ -279,7 +292,8 @@ export class ParticleScene {
             a.iPosition.setXYZ(n, smoke.x[i], smoke.y[i], smoke.z[i]);
             a.iScale.setXY(n, smoke.size[i] * 2.8 * stretch, smoke.size[i] * 2.1 / stretch);
             a.iRotation.setX(n, smoke.angle[i]);
-            a.iAlpha.setX(n, canopyAlpha(smoke.age[i], smoke.life[i], smoke.gravity[i], smoke.family[i])*aerialTransmission(Math.hypot(u.camera.value.x-smoke.x[i],u.camera.value.y-smoke.y[i],u.camera.value.z-smoke.z[i])));
+            a.iAlpha.setX(n, canopyAlpha(smoke.age[i], smoke.life[i], smoke.gravity[i], smoke.family[i]) *
+                aerialTransmission(distance(smoke.x[i], smoke.y[i], smoke.z[i])));
             a.iColor.setXYZ(n, light[0], light[1], light[2]);
             const lightLength = Math.max(.001, Math.hypot(dx, dy, dz));
             a.iLightDir.setXYZ(n, dx / lightLength, dy / lightLength, dz / lightLength);

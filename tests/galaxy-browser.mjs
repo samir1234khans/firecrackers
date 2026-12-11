@@ -182,7 +182,7 @@ try {
     else { assert.ok(project.hardware.webgl); assert.doesNotMatch(project.hardware.webgl.renderer, /SwiftShader|llvmpipe|software/i); }
     await page.evaluate(() => window.__firecrackersQA.render());
     const initial = await snap(page); assert.equal(initial.quality, 'ultra');
-    assert.equal(initial.riverScenery, 'Blender river-life-v008');
+    assert.equal(initial.riverScenery, 'Blender river-life-v009-wide');
     assert.match(initial.riverBoatSource, /Wooden Canoe by OuterSpaceSimon.*CC0/);
     assert.equal(initial.riverBoats, 10); assert.equal(initial.riverLampAnchors, 13);
     assert.ok(initial.riverReflectionFragments <= 80);
@@ -258,8 +258,8 @@ try {
       await fallback.screenshot({ path: path.join(output, 'portrait-webgl-missing-sky.png') });
       check('Missing authored sky retains a playable original procedural/celestial fallback', { error: state.authoredAssetErrors.sky });
       await context.unroute('**/art/waterfront-night-v005.webp');
-      await context.route('**/art/river-life-v008.glb', route => route.abort());
-      const riverFallback = current = await context.newPage(); instrument(riverFallback, 'missing-river', 'river-life-v008.glb');
+      await context.route('**/art/river-life-v009-wide.glb', route => route.abort());
+      const riverFallback = current = await context.newPage(); instrument(riverFallback, 'missing-river', 'river-life-v009-wide.glb');
       await enter(riverFallback, 'webgl');
       await riverFallback.waitForFunction(() => {
         const states = window.__firecrackersQA.snapshot().authoredAssetStates;
