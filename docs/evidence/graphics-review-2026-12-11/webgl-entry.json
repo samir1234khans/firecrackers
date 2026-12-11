@@ -1,0 +1,310 @@
+{
+  "first": {
+    "time": 24665,
+    "main": "true",
+    "presented": "false",
+    "backend": "WebGL 2",
+    "quality": "standard",
+    "startup": {
+      "phase": "scene",
+      "completed": 2,
+      "total": 12,
+      "pending": true,
+      "degraded": false,
+      "detail": "Loading smoke"
+    },
+    "warm": false,
+    "readyFrames": 0,
+    "frames": 4,
+    "host": [
+      {
+        "assets": "rocket,moon",
+        "failed": ""
+      }
+    ],
+    "resources": [
+      {
+        "path": "/art/moon-lro-v001.png",
+        "encoded": 319502,
+        "decoded": 319502,
+        "ms": 5210
+      },
+      {
+        "path": "/assets/Renderer-CXJxXwcB.js",
+        "encoded": 292584,
+        "decoded": 1014964,
+        "ms": 10081
+      },
+      {
+        "path": "/art/rocket.glb",
+        "encoded": 240240,
+        "decoded": 240240,
+        "ms": 19941
+      },
+      {
+        "path": "/assets/App-BlVUk_GM.js",
+        "encoded": 114065,
+        "decoded": 337838,
+        "ms": 7356
+      },
+      {
+        "path": "/assets/main-CgsPmWLv.js",
+        "encoded": 63387,
+        "decoded": 194344,
+        "ms": 4850
+      },
+      {
+        "path": "/scene/sea-boat-hulls-v002.glb",
+        "encoded": 37644,
+        "decoded": 37644,
+        "ms": 12429
+      },
+      {
+        "path": "/assets/App-BBLLKdwT.css",
+        "encoded": 23228,
+        "decoded": 98895,
+        "ms": 5550
+      },
+      {
+        "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+        "encoded": 2466,
+        "decoded": 5748,
+        "ms": 8193
+      },
+      {
+        "path": "/assets/main-CJmsUmpZ.css",
+        "encoded": 1452,
+        "decoded": 3523,
+        "ms": 4152
+      },
+      {
+        "path": "/assets/index-eiglTc8h.js",
+        "encoded": 1450,
+        "decoded": 2770,
+        "ms": 3132
+      },
+      {
+        "path": "/icon.svg",
+        "encoded": 298,
+        "decoded": 505,
+        "ms": 7358
+      },
+      {
+        "path": "/cdn-cgi/rum",
+        "encoded": 0,
+        "decoded": 0,
+        "ms": 5869
+      }
+    ],
+    "body": "Firecrackers\nPaused. Tap a firework to launch it.\nPreparing the waterfront\n\nLoading smoke\n\nGraphics\nScene\n2 / 12\nReady\nEnter with available detail\nUse compatibility graphics\n\nNext: tap a firework to launch. Drag it into the sky for an immediate burst."
+  },
+  "second": {
+    "time": 24721,
+    "main": "true",
+    "presented": "false",
+    "backend": "WebGL 2",
+    "quality": "standard",
+    "startup": {
+      "phase": "scene",
+      "completed": 2,
+      "total": 12,
+      "pending": true,
+      "degraded": false,
+      "detail": "Loading smoke"
+    },
+    "warm": false,
+    "readyFrames": 0,
+    "frames": 4,
+    "host": [
+      {
+        "assets": "rocket,moon",
+        "failed": ""
+      }
+    ],
+    "resources": [
+      {
+        "path": "/art/moon-lro-v001.png",
+        "encoded": 319502,
+        "decoded": 319502,
+        "ms": 5210
+      },
+      {
+        "path": "/assets/Renderer-CXJxXwcB.js",
+        "encoded": 292584,
+        "decoded": 1014964,
+        "ms": 10081
+      },
+      {
+        "path": "/art/rocket.glb",
+        "encoded": 240240,
+        "decoded": 240240,
+        "ms": 19941
+      },
+      {
+        "path": "/assets/App-BlVUk_GM.js",
+        "encoded": 114065,
+        "decoded": 337838,
+        "ms": 7356
+      },
+      {
+        "path": "/assets/main-CgsPmWLv.js",
+        "encoded": 63387,
+        "decoded": 194344,
+        "ms": 4850
+      },
+      {
+        "path": "/scene/sea-boat-hulls-v002.glb",
+        "encoded": 37644,
+        "decoded": 37644,
+        "ms": 12429
+      },
+      {
+        "path": "/assets/App-BBLLKdwT.css",
+        "encoded": 23228,
+        "decoded": 98895,
+        "ms": 5550
+      },
+      {
+        "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+        "encoded": 2466,
+        "decoded": 5748,
+        "ms": 8193
+      },
+      {
+        "path": "/assets/main-CJmsUmpZ.css",
+        "encoded": 1452,
+        "decoded": 3523,
+        "ms": 4152
+      },
+      {
+        "path": "/assets/index-eiglTc8h.js",
+        "encoded": 1450,
+        "decoded": 2770,
+        "ms": 3132
+      },
+      {
+        "path": "/icon.svg",
+        "encoded": 298,
+        "decoded": 505,
+        "ms": 7358
+      },
+      {
+        "path": "/cdn-cgi/rum",
+        "encoded": 0,
+        "decoded": 0,
+        "ms": 5869
+      }
+    ],
+    "body": "Firecrackers\nPaused. Tap a firework to launch it.\nPreparing the waterfront\n\nLoading smoke\n\nGraphics\nScene\n2 / 12\nReady\nEnter with available detail\nUse compatibility graphics\n\nNext: tap a firework to launch. Drag it into the sky for an immediate burst."
+  },
+  "third": {
+    "time": 28591,
+    "main": "true",
+    "presented": "true",
+    "backend": "WebGL 2",
+    "quality": "standard",
+    "startup": {
+      "phase": "ready",
+      "completed": 6,
+      "total": 12,
+      "pending": false,
+      "degraded": true,
+      "detail": "Continuing with reduced scene detail."
+    },
+    "warm": true,
+    "readyFrames": 2,
+    "frames": 73,
+    "host": [
+      {
+        "assets": "rocket,terrace,moon",
+        "failed": ""
+      }
+    ],
+    "resources": [
+      {
+        "path": "/art/terrace-v008.glb",
+        "encoded": 2229768,
+        "decoded": 2229768,
+        "ms": 24894
+      },
+      {
+        "path": "/art/moon-lro-v001.png",
+        "encoded": 319502,
+        "decoded": 319502,
+        "ms": 5210
+      },
+      {
+        "path": "/assets/Renderer-CXJxXwcB.js",
+        "encoded": 292584,
+        "decoded": 1014964,
+        "ms": 10081
+      },
+      {
+        "path": "/art/rocket.glb",
+        "encoded": 240240,
+        "decoded": 240240,
+        "ms": 19941
+      },
+      {
+        "path": "/assets/App-BlVUk_GM.js",
+        "encoded": 114065,
+        "decoded": 337838,
+        "ms": 7356
+      },
+      {
+        "path": "/assets/main-CgsPmWLv.js",
+        "encoded": 63387,
+        "decoded": 194344,
+        "ms": 4850
+      },
+      {
+        "path": "/scene/sea-boat-hulls-v002.glb",
+        "encoded": 37644,
+        "decoded": 37644,
+        "ms": 12429
+      },
+      {
+        "path": "/assets/App-BBLLKdwT.css",
+        "encoded": 23228,
+        "decoded": 98895,
+        "ms": 5550
+      },
+      {
+        "path": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+        "encoded": 2466,
+        "decoded": 5748,
+        "ms": 8193
+      },
+      {
+        "path": "/assets/main-CJmsUmpZ.css",
+        "encoded": 1452,
+        "decoded": 3523,
+        "ms": 4152
+      },
+      {
+        "path": "/assets/index-eiglTc8h.js",
+        "encoded": 1450,
+        "decoded": 2770,
+        "ms": 3132
+      },
+      {
+        "path": "/icon.svg",
+        "encoded": 298,
+        "decoded": 505,
+        "ms": 7358
+      },
+      {
+        "path": "/cdn-cgi/rum",
+        "encoded": 0,
+        "decoded": 0,
+        "ms": 5869
+      }
+    ],
+    "body": "Explore the waterfront ⌄\nBrowse\nStudio\nCapture\nFirecrackers\nGOLD\nWILLOW\n01\nMULTICOLOR\nPEONY\n02\nCHRYSAN-\nTHEMUM\n03\nSILVER\nCROSSETTE\nCRACKLE\n04\nGRAND\nFINALE\n05\nAURORA\nCROWN\n06\nRUBY\nDAHLIA\n07\nSAPPHIRE\nSATURN\n08\nPHOENIX\nPALM\n09\nOPAL\nSUPERNOVA\n10\nIMPERIAL\nCROWN\n11\nCELESTIAL\nAURORA\n12\nROYAL\nPHOENIX\n13\nReady. Tap a firework to launch it.\n\nReady with available detai"
+  },
+  "tried": true,
+  "messages": [
+    "THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+  ],
+  "requests": []
+}
