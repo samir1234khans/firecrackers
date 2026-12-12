@@ -1,4 +1,6 @@
-**Production runs `2026-12-11.1` from main application merge `166ea51`.** The December release brings earlier play, localized water lighting, improved family views and lighter launch controls. [Release record, public checks and rollback](docs/evidence/graphics-review-2026-12-11/PRODUCTION-2026-12-12.md) · [October release](docs/evidence/spark-upstream-2026-10-12/PRODUCTION-2026-10-13.md). Earlier entries below are historical.
+**[Firecrackers](https://firecrackers.mainandmany.com/) runs `2026-12-12.1` from main application merge `498ee55`.** Firework trails taper into the haze, moonlight and pier lamps reflect on the water, and the launch controls stay clear on compact screens. [Release checks and rollback](docs/evidence/waterfront-light-2026-12-12/PRODUCTION.md) · [Visual changes](docs/evidence/waterfront-light-2026-12-12/REVIEW.md) · [PR #53](https://github.com/samir1234khans/firecrackers/pull/53)
+
+**Previous release `2026-12-11.1` from main application merge `166ea51`.** The December release brings earlier play, localized water lighting, improved family views and lighter launch controls. [Release record, public checks and rollback](docs/evidence/graphics-review-2026-12-11/PRODUCTION-2026-12-12.md) · [October release](docs/evidence/spark-upstream-2026-10-12/PRODUCTION-2026-10-13.md). Earlier entries below are historical.
 
 **Current main and production: `2026-10-04.1`.** [Verified legacy realism release](docs/evidence/legacy-realism-2026-10-04/PRODUCTION.md). The historical checkpoints below retain their original state.
 
