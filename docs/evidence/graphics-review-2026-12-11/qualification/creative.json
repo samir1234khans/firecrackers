@@ -1,0 +1,11 @@
+{
+  "base": "http://127.0.0.1:4293/",
+  "cases": [
+    "Pointer/keyboard drawing, Undo, schema-2 save/export/import, formed lettering, complete cooling",
+    "Four 1.2-second boat blends, return, Escape and restored focus",
+    "No pre-consent audio requests, one ambient voice, settings continuity, global pause, independent effects and master mute",
+    "Forced colours glass fallback and reduced-motion boat selection"
+  ],
+  "errors": [],
+  "failed": null
+}

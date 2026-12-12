@@ -27,9 +27,12 @@ await page.addInitScript(() => {
     }
     return nativeFetch(...args);
   };
+  // Identify canoe PNGs by their pinned byte counts. The canopy and terrace
+  // also contain 512px textures, and neither belongs to this fault injection.
+  const canoeWide = new Set([184970, 303950, 160951]);
   window.createImageBitmap = async (...args) => {
     const source = args[0];
-    if (source instanceof Blob && source.size > 1_000_000) {
+    if (source instanceof Blob && canoeWide.has(source.size)) {
       if (params.has('holdDecode')) {
         state.pending++;
         await new Promise(() => {}); // Navigation destroys this deliberately held old scene.
@@ -43,7 +46,7 @@ await page.addInitScript(() => {
   };
   const close = ImageBitmap.prototype.close;
   ImageBitmap.prototype.close = function () {
-    if (this.width === 2048 && this.height === 2048) state.closedLargeBitmaps++;
+    if (this.width === 512 && this.height === 512) state.closedLargeBitmaps++;
     return close.call(this);
   };
   if (params.has('legacyImages')) {
@@ -54,7 +57,7 @@ await page.addInitScript(() => {
     });
     const createURL = URL.createObjectURL.bind(URL), revokeURL = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = source => {
-      if (params.has('failDecode') && source.size > 1_000_000 && state.injectedFailures === 0) {
+      if (params.has('failDecode') && canoeWide.has(source.size) && state.injectedFailures === 0) {
         state.injectedFailures++;
         state.failedBlobURL = createURL(new Blob(['controlled corrupt embedded image'], { type: source.type }));
         return state.failedBlobURL;
@@ -112,8 +115,8 @@ try {
   assert.equal(frame.riverScenery, 'procedural river fallback'); assert.equal(frame.riverPbrTextures, 0);
   assert.equal(frame.riverBoats, 10); assert.equal(frame.riverLampAnchors, 13);
   const lifecycle = await page.evaluate(() => window.__assetLifecycle);
-  assert.equal(lifecycle.injectedFailures, 1); assert.equal(lifecycle.closedLargeBitmaps, 2);
-  pass('One failed embedded map rejects the whole river enhancement and closes the other two decoded 2K maps', { lifecycle });
+  assert.equal(lifecycle.injectedFailures, 1); assert.equal(lifecycle.closedLargeBitmaps, 5);
+  pass('One failed embedded map rejects the whole wide river enhancement and closes all five remaining decoded maps', { lifecycle });
   assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.pageErrors, []); assert.deepEqual(report.blobRequests, []);
   pass('Strict console and page-error gates remain clear');
 

@@ -1,0 +1,131 @@
+{
+  "origin": "https://firecrackers.mainandmany.com/",
+  "browser": "159.0.8154.58",
+  "date": "2026-12-11T15:48:11.880Z",
+  "cases": [
+    {
+      "label": "desktop-standard",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "backendRequested": "webgl",
+      "prefs": true,
+      "errors": [],
+      "failure": "TimeoutError: page.waitForFunction: Timeout 95000ms exceeded."
+    },
+    {
+      "label": "phone-viewport",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "backendRequested": "",
+      "prefs": false,
+      "errors": [],
+      "startup": {
+        "backend": "Canvas 2D · compatibility",
+        "quality": "ultra",
+        "release": "2026-10-12.1",
+        "readyMs": 18567,
+        "dom": 2302,
+        "svgDescendants": 2155,
+        "boats": 10,
+        "passengers": 33,
+        "cssViewport": [
+          390,
+          844
+        ],
+        "coach": [
+          100,
+          62,
+          280,
+          72
+        ],
+        "tools": [
+          59,
+          73,
+          154,
+          44
+        ],
+        "navTTFBMs": 1711,
+        "resources": 6,
+        "encodedResourceBodyBytes": 523088,
+        "resourcesBySize": [
+          {
+            "path": "/art/moon-lro-v001.png",
+            "encoded": 319502,
+            "decoded": 319502,
+            "endMs": 5765
+          },
+          {
+            "path": "/assets/App-BlVUk_GM.js",
+            "encoded": 114069,
+            "decoded": 337838,
+            "endMs": 5129
+          },
+          {
+            "path": "/assets/main-CgsPmWLv.js",
+            "encoded": 63387,
+            "decoded": 194344,
+            "endMs": 3621
+          },
+          {
+            "path": "/assets/App-BBLLKdwT.css",
+            "encoded": 23228,
+            "decoded": 98895,
+            "endMs": 5429
+          },
+          {
+            "path": "/assets/main-CJmsUmpZ.css",
+            "encoded": 1452,
+            "decoded": 3523,
+            "endMs": 2734
+          },
+          {
+            "path": "/assets/index-eiglTc8h.js",
+            "encoded": 1450,
+            "decoded": 2770,
+            "endMs": 2068
+          }
+        ]
+      },
+      "closeup": {
+        "backend": "Canvas 2D · compatibility",
+        "quality": "ultra",
+        "resolutionScale": 1,
+        "frames": 114,
+        "launched": 0,
+        "bursts": 0,
+        "seaFocus": 0,
+        "renderPixels": 329160,
+        "missedObservations": 0,
+        "renderTickIntervals": {
+          "n": 113,
+          "p50": 33.4,
+          "p95": 54.2,
+          "max": 66.8
+        },
+        "rAF": {
+          "n": 852,
+          "p50": 4.2,
+          "p95": 4.4,
+          "max": 46
+        },
+        "cpuMs": {
+          "submitMs": {
+            "n": 114,
+            "p50": 1.1,
+            "p95": 1.5,
+            "max": 28.6
+          },
+          "environmentSubmitMs": null,
+          "waterSubmitMs": null,
+          "postSubmitMs": null,
+          "depthSubmitMs": null,
+          "particleSubmitMs": null
+        }
+      }
+    }
+  ]
+}

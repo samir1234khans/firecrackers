@@ -1,0 +1,9 @@
+{
+  "base": "http://127.0.0.1:4293/",
+  "cases": [
+    "Pointer/keyboard drawing, Undo, schema-2 save/export/import, formed lettering, complete cooling",
+    "Four 1.2-second boat blends, return, Escape and restored focus"
+  ],
+  "errors": [],
+  "failed": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///C:/Users/samir/.codex/worktrees/firecrackers-graphics-review/firecrackers/tests/upstream-details-browser.mjs:55:89"
+}

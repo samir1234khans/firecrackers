@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSkyText, validateLightStrokes, skyTextPaths, emitSkyArt, SKY_GLYPHS } from '../.test-build/experience/SkyArt.js';
+import { validateSkyText, validateLightStrokes, skyTextPaths, skyArtFrame, emitSkyArt, SKY_GLYPHS } from '../.test-build/experience/SkyArt.js';
 import { Simulation } from '../.test-build/engine/Simulation.js';
 import { CONFIG_VERSION } from '../.test-build/engine/catalog.js';
 import { parseRecipe, recipeFromHash, recipeLink, newRecipe } from '../.test-build/experience/ShowRecipe.js';
@@ -33,4 +33,22 @@ test('schema one stays strict, schema two creative content round-trips without c
  assert.throws(()=>parseRecipe({...recipe,cues:[{...cues[0],volume:1}]}));
  assert.throws(()=>parseRecipe({...recipe,cues:[{...cues[0],type:'group',text:undefined,group:['unknown','gold-willow']}]}));
  assert.throws(()=>parseRecipe({...recipe,engine:'2020-01-01.1'}));
+});
+test('lettering and drawing fit a single unobstructed sky rectangle at cue time', () => {
+ const canopy = { x: .02, y: .06, width: .96, height: .60 };
+ const obstacles = [{ x: .4, y: 0, width: .6, height: .25 }, { x: 0, y: .45, width: .2, height: .55 }];
+ const frame = skyArtFrame(canopy, obstacles);
+ assert.deepEqual(skyArtFrame(canopy, []), canopy);
+ for (const block of obstacles) assert.ok(frame.x + frame.width <= block.x + 1e-9 || frame.x >= block.x + block.width - 1e-9 ||
+   frame.y + frame.height <= block.y + 1e-9 || frame.y >= block.y + block.height - 1e-9);
+ for (const paths of [skyTextPaths('HELLO SKY\nGOOD NIGHT'), [[[0, 0], [1, 1]]]]) {
+  const sim = new Simulation(42);
+  sim.artFrame = () => frame;
+  sim.artProjection = (x, y) => {
+   assert.ok(x >= frame.x - 1e-9 && x <= frame.x + frame.width + 1e-9);
+   assert.ok(y >= frame.y - 1e-9 && y <= frame.y + frame.height + 1e-9);
+   return [x * 100, y * 100, 0];
+  };
+  assert.equal(emitSkyArt(sim, paths), true);
+ }
 });

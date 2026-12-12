@@ -158,7 +158,10 @@ export class CelebrationRun {
   }
   private loadWave(first = false) {
     const cues = this.waves[this.waveIndex], lead = maxLead(cues);
-    const baseAt = Math.max(this.glareClearance(), this.sim.time + lead);
+    // Give a featured signature a brief dark beat after the previous round.
+    // The reservation, launch lead and four Always Play quantities are independent.
+    const featureLead = !first && this.recipe?.lively && cues.some(cue => familyIndex(cue.family) >= 10) ? .55 : 0;
+    const baseAt = Math.max(this.glareClearance() + featureLead, this.sim.time + lead);
     this.wave = { cues, baseAt, burstAt: baseAt + (first ? 0 : CADENCES[this.cadence].gap), claimed: false, first };
     if (this.paused) this.pausedAt = this.sim.time;
   }

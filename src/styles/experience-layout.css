@@ -1,7 +1,28 @@
 /* Reserve the same corner before, during and after a show. */
 .fireworks-app .experience-actions{right:calc(76px + var(--safe-right,0px));}
-.fireworks-app .startup-ready-note{top:calc(70px + env(safe-area-inset-top));left:auto;right:calc(18px + env(safe-area-inset-right));transform:none;max-width:min(310px,calc(100vw - 100px));pointer-events:none;}
-@media(max-width:680px){.fireworks-app .startup-ready-note{top:calc(62px + env(safe-area-inset-top));right:10px;max-width:calc(100vw - 110px);}}
+.fireworks-app .startup-ready-note {
+  top: calc(68px + env(safe-area-inset-top));
+  left: 50%;
+  max-width: min(310px, calc(100vw - 100px));
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .fireworks-app .startup-ready-note {
+    top: calc(168px + env(safe-area-inset-top));
+    left: auto;
+    right: calc(12px + env(safe-area-inset-right));
+    transform: none;
+    max-width: min(18rem, calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  /* Three 48 px launch columns can reach this high on short phones. */
+  .fireworks-app .startup-ready-note {
+    top: calc(124px + env(safe-area-inset-top));
+    box-sizing: border-box;
+    max-width: min(18rem, calc(100vw - 172px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
 .fireworks-app:has(.recording-control) .show-progress,
 .fireworks-app:has(.recording-control) .startup-ready-note,
 .fireworks-app:has(.show-progress) .startup-ready-note{display:none;}
@@ -16,5 +37,5 @@
 .fireworks-app .mode-selector .mode-selector-close{align-self:center;justify-self:center;}
 
 /* The short ready hint keeps the persistent Controls entry as its alternative. */
-.fireworks-app .startup-ready-note .watch-now { pointer-events: auto; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; margin: 3px 0 0; }
+.fireworks-app .startup-ready-note .watch-now { pointer-events: auto; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; margin: 3px 0 0; }
 .saved-night .recipe-version-note { font-size: .75rem; line-height: 1.5; opacity: .8; }

@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SimplifyModifier } from 'three/addons/modifiers/SimplifyModifier.js';
 import { SEA_FLEET } from './SeaFleetState.js';
 import { PASSENGERS_BY_BOAT } from './SeaPassengers.js';
+import { loadCanoeDetailMaps } from './WaterfrontAssets.js';
+import type { CanoeDetailMaps } from './WaterfrontAssets.js';
 
 export type SeaBoatModel = { root: THREE.Group; hull: THREE.Group; people: THREE.Group[]; heads: THREE.Group[]; rowingArms: THREE.Group[]; oars: THREE.Group[]; lamps: THREE.Object3D[]; canopy?: THREE.Object3D };
 
@@ -10,21 +12,67 @@ export type SeaBoatModel = { root: THREE.Group; hull: THREE.Group; people: THREE
  * The CC0 canoe meshes are adopted separately after the existing waterfront loads.
  */
 export class SeaBoatModels {
-  private readonly levels: { boat: number; mesh: THREE.Mesh; original: THREE.BufferGeometry; low: THREE.BufferGeometry }[] = [];
-  setDetail(focus: number | null) { for (const level of this.levels) level.mesh.geometry = level.boat === focus ? level.original : level.low; }
+  private readonly levels: {
+    boat: number; mesh: THREE.Mesh; original: THREE.BufferGeometry; low: THREE.BufferGeometry;
+    material: THREE.MeshStandardMaterial; wideMaps: CanoeDetailMaps;
+  }[] = [];
+  private readonly detailLifetime = new AbortController();
+  private detailTimer: ReturnType<typeof setTimeout> | undefined;
+  private retryDetailOnReconnect = false;
+  private canoeDetailState: 'wide' | 'loading' | 'decoded' | 'ready' | 'unavailable' = 'wide';
+  private canoeDetailMaps: CanoeDetailMaps | null = null;
+  private detailBoat: number | null = null;
+  prepareCanoeDetail(focus: number | null, idle: boolean) {
+    if (focus === null || !this.levels.some(level => level.boat === focus)) return false;
+    if (this.canoeDetailState === 'wide' ||
+        (this.canoeDetailState === 'unavailable' && this.retryDetailOnReconnect && navigator.onLine)) {
+      this.canoeDetailState = 'loading';
+      const attemptedOnline = navigator.onLine;
+      this.detailTimer = setTimeout(() => this.detailLifetime.abort(), 15_000);
+      void loadCanoeDetailMaps(this.detailLifetime.signal).then(maps => {
+        if (this.detailLifetime.signal.aborted) {
+          for (const texture of new Set(Object.values(maps))) texture?.dispose();
+          this.canoeDetailState = 'unavailable';
+          return;
+        }
+        this.canoeDetailMaps = maps;
+        this.canoeDetailState = 'decoded';
+      }, () => {
+        this.canoeDetailState = 'unavailable';
+        this.retryDetailOnReconnect = !attemptedOnline && !this.detailLifetime.signal.aborted;
+      }).finally(() => clearTimeout(this.detailTimer));
+    }
+    if (!idle || this.canoeDetailState !== 'decoded') return false;
+    this.canoeDetailState = 'ready';
+    return true;
+  }
+  setDetail(focus: number | null) {
+    this.detailBoat = null;
+    for (const { boat, mesh, original, low, material, wideMaps } of this.levels) {
+      const selected = boat === focus;
+      mesh.geometry = selected ? original : low;
+      const useDetail = selected && this.canoeDetailState === 'ready' && this.canoeDetailMaps;
+      const maps = useDetail || wideMaps;
+      // Shader inputs remain the same across swaps. Only the images get larger.
+      Object.assign(material, maps);
+      if (useDetail) this.detailBoat = boat;
+    }
+  }
+  canoeDetailDiagnostics() { return { canoeDetailState: this.canoeDetailState, canoeDetailBoat: this.detailBoat }; }
   readonly geometries = new Set<THREE.BufferGeometry>();
   readonly materials = new Set<THREE.Material>();
   private readonly timber = this.material('#58412b', .88, '#111b26');
   private readonly rim = this.material('#907251', .75, '#14212c');
   private readonly blue = this.material('#294a58', .83, '#142333');
   private readonly cloth = this.material('#84714f', .98, '#111823');
+  private readonly hullTrim = this.material('#ffffff', .91, '#0c1520');
   private readonly clothes = [this.material('#506d79', .98, '#23343d'), this.material('#695548', .97, '#191e26'), this.material('#52666c', .98, '#101b25')];
   private readonly lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, .69, .29), toneMapped: false });
   private readonly hullGeometry = this.makeHull();
   private readonly box = this.geometry(new THREE.BoxGeometry(1, 1, 1));
   private readonly sphere = this.geometry(new THREE.SphereGeometry(1, 8, 6));
   private readonly cylinder = this.geometry(new THREE.CylinderGeometry(1, 1, 1, 8));
-  constructor() { this.materials.add(this.lamp); }
+  constructor() { this.materials.add(this.lamp); this.hullTrim.vertexColors = true; }
   private material(color: string, roughness: number, emissive: string) {
     const material = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, emissive, emissiveIntensity: .38, envMapIntensity: .30 });
     this.materials.add(material); return material;
@@ -76,15 +124,15 @@ export class SeaBoatModels {
       }
       this.part(profile, 'Original open planked hull', geometry, paint, [1, 1, 1], [0, 0, 0]);
     }
-    for (let i = 0; i < 5; i++) this.part(hull, `Timber seat ${i}`, this.box, this.rim, [.12, .10, 1.45 - Math.abs(i - 2) * .12], [(i - 2) * .83, .16, 0]);
-    this.part(hull, 'Interior foot-contact grating', this.box, this.rim, [4.3, .03, 1.3], [-.15, -.0225, 0]);
+    for (let i = 0; i < 5; i++) this.part(hull, `Timber seat ${i}`, this.box, this.hullTrim, [.12, .10, 1.45 - Math.abs(i - 2) * .12], [(i - 2) * .83, .16, 0]);
+    this.part(hull, 'Interior foot-contact grating', this.box, this.hullTrim, [4.3, .03, 1.3], [-.15, -.0225, 0]);
     for (const side of [-1, 1]) {
-      for (let plank = 0; plank < 3; plank++) this.part(hull, 'Fine longitudinal plank seam', this.box, this.rim, [4.3, .018, .020], [0, -.10 - plank * .10, side * (.77 - plank * .075)]);
+      for (let plank = 0; plank < 3; plank++) this.part(hull, 'Fine longitudinal plank seam', this.box, this.hullTrim, [4.3, .018, .020], [0, -.10 - plank * .10, side * (.77 - plank * .075)]);
     }
     const people: THREE.Group[] = [], heads: THREE.Group[] = [], rowingArms: THREE.Group[] = [], oars: THREE.Group[] = [], lamps: THREE.Object3D[] = [];
     for (let i = 0; i < config.people; i++) {
       const spec = PASSENGERS_BY_BOAT[index][i];
-      this.part(hull, `Named seating contact ${spec.id}`, this.box, this.rim, [.42, .10, .40], [spec.x, .16, spec.z]);
+      this.part(hull, `Named seating contact ${spec.id}`, this.box, this.hullTrim, [.42, .10, .40], [spec.x, .16, spec.z]);
       const person = new THREE.Group(); person.name = `Anonymous seated passenger ${i + 1}`;
       person.position.set(spec.x, .22, spec.z);
       root.add(person); people.push(person);
@@ -166,7 +214,24 @@ export class SeaBoatModels {
     }
     for (const [material, meshes] of batches) {
       if (meshes.length < 2) continue;
-      const copies = meshes.map(mesh => { mesh.updateMatrix(); const copy = mesh.geometry.clone(); copy.applyMatrix4(mesh.matrix); return copy; });
+      const copies = meshes.map(mesh => {
+        mesh.updateMatrix();
+        const copy = mesh.geometry.clone();
+        if (material === this.hullTrim) {
+          // Paint the underside and waterline into the rigid trim batch.
+          const tint = new THREE.Color(mesh.position.y < -.05 ? '#3f3328' : mesh.position.y < 0 ? '#504032' : '#765d42');
+          const points = copy.getAttribute('position'), colors = new Float32Array(points.count * 3);
+          for (let vertex = 0; vertex < points.count; vertex++) {
+            const shade = points.getY(vertex) < 0 ? .74 : 1;
+            colors[vertex * 3] = tint.r * shade;
+            colors[vertex * 3 + 1] = tint.g * shade;
+            colors[vertex * 3 + 2] = tint.b * shade;
+          }
+          copy.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        }
+        copy.applyMatrix4(mesh.matrix);
+        return copy;
+      });
       const merged = mergeGeometries(copies);
       for (const copy of copies) copy.dispose();
       if (!merged) continue;
@@ -206,7 +271,9 @@ export class SeaBoatModels {
           const material = object.material.clone() as THREE.MeshStandardMaterial;
           material.emissive.set('#2b2118'); material.emissiveIntensity = .28; material.envMapIntensity = .40;
           this.materials.add(material); object.material = material;
-          this.levels.push({ boat: index, mesh: object, original: object.geometry, low }); object.geometry = low;
+          const { map, normalMap, roughnessMap, metalnessMap } = material;
+          this.levels.push({ boat: index, mesh: object, original: object.geometry, low, material,
+            wideMaps: { map, normalMap, roughnessMap, metalnessMap } }); object.geometry = low;
         }
       });
       const holder = new THREE.Group(); holder.name = 'Licensed OuterSpaceSimon CC0 canoe';
@@ -231,5 +298,11 @@ export class SeaBoatModels {
     }
     return true;
   }
-  dispose() { for (const geometry of this.geometries) geometry.dispose(); for (const material of this.materials) material.dispose(); }
+  dispose() {
+    clearTimeout(this.detailTimer);
+    this.detailLifetime.abort();
+    if (this.canoeDetailMaps) for (const texture of new Set(Object.values(this.canoeDetailMaps))) texture?.dispose();
+    for (const geometry of this.geometries) geometry.dispose();
+    for (const material of this.materials) material.dispose();
+  }
 }

@@ -2,6 +2,7 @@ import type { Quality } from './catalog';
 /** Bounded samples and asymmetric hysteresis; decisions are based on actual render cadence. */
 export class QualityGovernor {
     private readonly samples = new Float32Array(180);
+    private cadence = 0;
     private count = 0;
     private cursor = 0;
     private bad = 0;
@@ -9,9 +10,14 @@ export class QualityGovernor {
     median = 0;
     p95 = 0;
     fps = 0;
-    add(ms: number) {
+    add(ms: number, targetFps = 0) {
         if (!Number.isFinite(ms) || ms <= 0 || ms > 300)
             return;
+        if (this.cadence !== targetFps) {
+            this.cadence = targetFps;
+            this.count = this.cursor = this.bad = this.good = 0;
+            this.median = this.p95 = this.fps = 0;
+        }
         this.samples[this.cursor++ % this.samples.length] = ms;
         this.count = Math.min(this.count + 1, this.samples.length);
     }

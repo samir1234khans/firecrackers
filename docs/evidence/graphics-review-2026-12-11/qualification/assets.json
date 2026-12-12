@@ -1,0 +1,70 @@
+{
+  "url": "http://127.0.0.1:4186/",
+  "method": "Headless Chromium / software WebGL 2; controlled decode and navigation timing",
+  "checks": [
+    {
+      "name": "All nine enhancements and six shared PBR maps load without a second embedded-image fetch"
+    },
+    {
+      "name": "Navigating while all three large maps are decoding leaves the next scene intact without aborted blob requests"
+    },
+    {
+      "name": "One failed embedded map rejects the whole wide river enhancement and closes all five remaining decoded maps",
+      "lifecycle": {
+        "pending": 0,
+        "blockedBlobFetches": 0,
+        "injectedFailures": 1,
+        "closedLargeBitmaps": 5,
+        "failedBlobURL": "",
+        "failedBlobRevoked": false
+      }
+    },
+    {
+      "name": "Strict console and page-error gates remain clear"
+    },
+    {
+      "name": "Native legacy ImageLoader retains all nine enhancements and six correctly configured PBR maps"
+    },
+    {
+      "name": "A corrupted legacy map rejects the whole enhancement and releases its failed object URL",
+      "lifecycle": {
+        "pending": 0,
+        "blockedBlobFetches": 0,
+        "injectedFailures": 1,
+        "closedLargeBitmaps": 0,
+        "failedBlobURL": "blob:http://127.0.0.1:4186/07b71d77-05e1-4e3d-af4b-f9ce9a5deb47",
+        "failedBlobRevoked": true
+      }
+    },
+    {
+      "name": "Legacy failure emits exactly its controlled native diagnostic without unexpected errors"
+    }
+  ],
+  "consoleErrors": [
+    "THREE.GLTFLoader: Couldn't load texture blob:http://127.0.0.1:4186/07b71d77-05e1-4e3d-af4b-f9ce9a5deb47"
+  ],
+  "pageErrors": [],
+  "blobRequests": [
+    "blob:http://127.0.0.1:4186/b99be1d4-e1de-41e4-97b7-f59e5af95eb7",
+    "blob:http://127.0.0.1:4186/e45a6889-943a-48b6-a1b6-932cfa71945a",
+    "blob:http://127.0.0.1:4186/201b4af9-d590-4c29-9736-74156f992cda",
+    "blob:http://127.0.0.1:4186/4bded3c6-19c6-464b-b161-ce7195f8d341",
+    "blob:http://127.0.0.1:4186/d1036e86-2d6f-45ca-a699-e9a9e8cdf799",
+    "blob:http://127.0.0.1:4186/35059581-2f32-4003-902c-227d7a355fa0",
+    "blob:http://127.0.0.1:4186/1a89a2fe-d033-4a5a-917a-61910b534e5e",
+    "blob:http://127.0.0.1:4186/31e65a72-681a-4683-bda8-ad6bfbc8cf58",
+    "blob:http://127.0.0.1:4186/cc7cfd5e-c7c6-4749-881f-ec3174513c1a",
+    "blob:http://127.0.0.1:4186/b38c4324-415c-426b-9155-7af392b064db",
+    "blob:http://127.0.0.1:4186/87200135-40fb-4f03-ad1e-6a822071c398",
+    "blob:http://127.0.0.1:4186/7debbcdd-5aa5-4bb1-af23-01f682aefe27",
+    "blob:http://127.0.0.1:4186/9780ebb0-59f8-4617-a946-3a3fd23e1439",
+    "blob:http://127.0.0.1:4186/cbe9abcc-7e74-4586-ae2f-ff2216ee537d",
+    "blob:http://127.0.0.1:4186/07b71d77-05e1-4e3d-af4b-f9ce9a5deb47",
+    "blob:http://127.0.0.1:4186/ad879adc-4094-42bd-8b2c-3ae7f6941c82",
+    "blob:http://127.0.0.1:4186/a20473f3-80cb-413e-86f7-f6ce1015ecf5",
+    "blob:http://127.0.0.1:4186/8973b864-5346-4e72-a698-7159f6d71a4c",
+    "blob:http://127.0.0.1:4186/03ab2638-f1e5-4650-b40f-3c37b7b1f0df",
+    "blob:http://127.0.0.1:4186/00c54d96-9bb7-45c6-bb8b-2c09c4885095"
+  ],
+  "failed": null
+}

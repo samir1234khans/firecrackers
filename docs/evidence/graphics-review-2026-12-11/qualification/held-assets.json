@@ -1,0 +1,23 @@
+{
+  "canvas": {
+    "moonRequests": 1,
+    "firstPlay": {
+      "phase": "ready",
+      "completed": 0,
+      "total": 1,
+      "pending": false,
+      "degraded": true,
+      "detail": "Ready with reduced scene detail.",
+      "enhancementPending": true
+    },
+    "launch": 1
+  },
+  "canoe": {
+    "state": "active for selected canoe",
+    "requests": [
+      "/art/river-canoe-v008-color-2k.png",
+      "/art/river-canoe-v008-normal-2k.png",
+      "/art/river-canoe-v008-roughness-2k.png"
+    ]
+  }
+}

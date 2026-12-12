@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const url = process.env.VIEWABILITY_URL || 'http://127.0.0.1:4173/';
 const output = path.resolve(process.argv[2] || '/tmp/firecrackers-viewability');
-const version = (await readFile('src/engine/catalog.ts', 'utf8')).match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const version = (await readFile('src/engine/catalog.ts', 'utf8')).match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 await mkdir(output, { recursive: true });
 const report = { url, version, browser: 'Chromium / software graphics; no physical-device claim', checks: [], failures: [], screenshots: [] };
 const browser = await chromium.launch({ headless: true, args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

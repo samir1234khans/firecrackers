@@ -252,6 +252,12 @@ export class RiverLife {
   resize(phone: boolean) {
     this.phone = phone;
     this.sea?.resize(phone);
+    if (this.sea) {
+      for (const boat of this.boats) boat.object.visible = false;
+      for (const glow of this.candleGlows) glow.visible = false;
+      this.flames.visible = false; this.candleLight.intensity = 0;
+      this.waterContact.visible = false;
+    }
     for (const boat of this.boats) {
       boat.object.position.set(phone ? boat.foreground ? -34 : boat.x * .62 : boat.x, WATER_Y, boat.z);
       boat.object.scale.setScalar(phone && boat.foreground ? 3.1 : boat.scale);
@@ -276,6 +282,10 @@ export class RiverLife {
     this.lastWaterFrame = frame;
     const time = frame.phase; this.lastTime = time;
     this.sea?.update(sim, frame, visible);
+    if (this.sea) {
+      if (visible) this.updateLampFragments(sim, frame, time, 6);
+      return;
+    }
     for (const boat of this.boats) {
       const x = boat.object.position.x, z = boat.object.position.z, scale = boat.object.scale.x;
       const halfLength = (boat.foreground ? 4.75 : 2.75) * scale, halfBeam = (boat.foreground ? 1.5 : .875) * scale;
@@ -291,7 +301,6 @@ export class RiverLife {
       const acrossSlope = (this.hullSamples[2].height - this.hullSamples[3].height) / (halfBeam * 2);
       const steadiness = boat.foreground ? .72 : 1;
       boat.object.position.y = WATER_Y + height;
-      if (this.sea) boat.object.visible = false;
       // Local X is the hull's longitudinal axis. Euler YXZ keeps yaw fixed:
       // positive local pitch around Z raises the bow, negative X raises port.
       boat.object.rotation.set(-Math.atan(acrossSlope) * steadiness, boat.yaw, Math.atan(alongSlope) * steadiness, 'YXZ');
@@ -338,7 +347,6 @@ export class RiverLife {
       }
     }
     this.waterContact.count = contacts; this.waterContact.instanceMatrix.needsUpdate = true;
-    if (this.sea) this.waterContact.visible = false;
     if (this.waterContact.instanceColor) this.waterContact.instanceColor.needsUpdate = true;
     this.candleCenter.set(0, 0, 0);
     for (let i = 0; i < this.candles.length; i++) {
@@ -353,14 +361,13 @@ export class RiverLife {
     if (this.candles.length) this.candleCenter.multiplyScalar(1 / this.candles.length);
     this.candleLight.position.copy(this.candleCenter);
     this.candleLight.intensity = (sim.reducedFlashes ? 10 : 13) * (moving && !sim.reducedFlashes ? 1 + Math.sin(time * 2.1) * .025 : 1);
-    if (this.sea) {
-      this.flames.visible = false; this.candleLight.intensity = 0;
-      for (const glow of this.candleGlows) glow.visible = false;
-    }
+    this.updateLampFragments(sim, frame, time);
+  }
+
+  private updateLampFragments(sim: Simulation, frame: Readonly<WaterFrame>, time: number, firstLamp = 0) {
     const segments = sim.quality === 'low' ? 4 : 8;
     let count = 0;
-    for (let i = 0; i < this.lamps.length; i++) {
-      if (this.sea && i < 6) continue;
+    for (let i = firstLamp; i < this.lamps.length; i++) {
       this.lamps[i].getWorldPosition(this.point);
       const x = this.point.x, z = this.point.z;
       for (let j = 0; j < segments && count < 80; j++) {
@@ -424,25 +431,29 @@ export class RiverLife {
   }
 
   private updateReflectionProxies(homes = false) {
-    let shelters = 0;
-    for (let i = 0; i < this.boats.length; i++) {
-      const boat = this.boats[i];
-      this.reflectionLocalMatrix.makeScale(boat.foreground ? 9.5 / 5.5 : 1, 1, boat.foreground ? 3 / 1.64 : 1.75 / 1.64);
-      this.reflectionWorldMatrix.multiplyMatrices(boat.object.matrixWorld, this.reflectionLocalMatrix);
-      this.reflectionHulls.setMatrixAt(i, this.reflectionWorldMatrix);
-      // Authored small canoes remain open. Only the covered nauka carries a
-      // shelter; procedural cabins retain their own fallback silhouettes.
-      if (!boat.foreground && this.authored) continue;
-      const covered = Boolean(boat.foreground);
-      this.reflectionLocalMatrix.makeScale(covered ? this.authored ? 5.3 : 4.2 : 1.55,
-        covered ? this.authored ? 1.19 : 1.4 : .66, covered ? this.authored ? 2.46 : 2.8 : 1.08)
-        .setPosition(covered ? 0 : -.3, covered ? this.authored ? 1.044 : .48 : .15, 0);
-      this.reflectionWorldMatrix.multiplyMatrices(boat.object.matrixWorld, this.reflectionLocalMatrix);
-      this.reflectionShelters.setMatrixAt(shelters++, this.reflectionWorldMatrix);
+    if (this.sea) {
+      this.reflectionHulls.count = 0;
+      this.reflectionShelters.count = 0;
+    } else {
+      let shelters = 0;
+      for (let i = 0; i < this.boats.length; i++) {
+        const boat = this.boats[i];
+        this.reflectionLocalMatrix.makeScale(boat.foreground ? 9.5 / 5.5 : 1, 1, boat.foreground ? 3 / 1.64 : 1.75 / 1.64);
+        this.reflectionWorldMatrix.multiplyMatrices(boat.object.matrixWorld, this.reflectionLocalMatrix);
+        this.reflectionHulls.setMatrixAt(i, this.reflectionWorldMatrix);
+        // Authored small canoes remain open. Only the covered nauka carries a
+        // shelter; procedural cabins retain their own fallback silhouettes.
+        if (!boat.foreground && this.authored) continue;
+        const covered = Boolean(boat.foreground);
+        this.reflectionLocalMatrix.makeScale(covered ? this.authored ? 5.3 : 4.2 : 1.55,
+          covered ? this.authored ? 1.19 : 1.4 : .66, covered ? this.authored ? 2.46 : 2.8 : 1.08)
+          .setPosition(covered ? 0 : -.3, covered ? this.authored ? 1.044 : .48 : .15, 0);
+        this.reflectionWorldMatrix.multiplyMatrices(boat.object.matrixWorld, this.reflectionLocalMatrix);
+        this.reflectionShelters.setMatrixAt(shelters++, this.reflectionWorldMatrix);
+      }
+      this.reflectionHulls.count = this.boats.length; this.reflectionShelters.count = shelters;
+      this.reflectionHulls.instanceMatrix.needsUpdate = true; this.reflectionShelters.instanceMatrix.needsUpdate = true;
     }
-    this.reflectionHulls.count = this.boats.length; this.reflectionShelters.count = shelters;
-    if (this.sea) { this.reflectionHulls.count = 0; this.reflectionShelters.count = 0; }
-    this.reflectionHulls.instanceMatrix.needsUpdate = true; this.reflectionShelters.instanceMatrix.needsUpdate = true;
     if (homes && this.reflectionHomeSource) {
       for (let i = 0; i < this.reflectionHomes.count; i++) {
         this.reflectionWorldMatrix.multiplyMatrices(this.reflectionHomeSource.matrixWorld, this.reflectionHomeMatrices[i]);
@@ -450,14 +461,15 @@ export class RiverLife {
       }
       this.reflectionHomes.instanceMatrix.needsUpdate = true;
     }
-    this.reflectionLamps.count = Math.min(10, this.lamps.length);
-    for (let i = 0; i < this.reflectionLamps.count; i++) {
+    const start = this.sea ? 6 : 0;
+    this.reflectionLamps.count = Math.min(10, this.lamps.length) - start;
+    for (let index = 0; index < this.reflectionLamps.count; index++) {
+      const i = start + index;
       this.lamps[i].getWorldPosition(this.point);
       const scale = i < 2 ? this.boats[i].object.scale.x : i < 6 ? this.boats[2].object.scale.x : this.village.scale.x;
       this.reflectionLocalMatrix.makeScale((i < 2 ? .05 : i < 6 ? .025 : .30) * scale,
         (i < 2 ? .075 : i < 6 ? .035 : .40) * scale, (i < 6 ? .05 : .025) * scale).setPosition(this.point);
-      if (this.sea && i < 6) this.reflectionLocalMatrix.makeScale(0, 0, 0);
-      this.reflectionLamps.setMatrixAt(i, this.reflectionLocalMatrix);
+      this.reflectionLamps.setMatrixAt(index, this.reflectionLocalMatrix);
     }
     this.reflectionLamps.instanceMatrix.needsUpdate = true;
   }
@@ -493,7 +505,7 @@ export class RiverLife {
       riverReflectionProxyTriangles += (mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count) / 3 * mesh.count;
     }
 
-    return { riverBankScreen, riverVillageScreenBounds, riverScenery: this.authored ? 'Blender river-life-v008' : 'procedural river fallback', riverBoats: this.boats.length,
+    return { riverBankScreen, riverVillageScreenBounds, riverScenery: this.authored ? 'Blender river-life-v009-wide' : 'procedural river fallback', riverBoats: this.boats.length,
       riverBoatSource: this.authored ? 'Wooden Canoe by OuterSpaceSimon, BlenderKit, CC0' : 'original procedural boats',
       riverPbrTextures: this.authoredTextureCount, riverTextureMemoryEstimateBytes: this.authoredTextureMemoryEstimateBytes,
       riverPbrColorMaps: this.authoredColorMapCount, riverPbrDataMaps: this.authoredDataMapCount,

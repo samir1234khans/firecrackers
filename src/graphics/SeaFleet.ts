@@ -37,6 +37,7 @@ export class SeaFleet {
   private readonly pitches = new Float64Array(SEA_FLEET.length);
   private readonly rolls = new Float64Array(SEA_FLEET.length);
   private readonly heights = new Float64Array(SEA_FLEET.length);
+  private readonly cabinSlots = new Int8Array(SEA_FLEET.length).fill(-1);
   private time = 0;
   private phone = false;
   private adopted = false;
@@ -45,7 +46,10 @@ export class SeaFleet {
   private readonly hullRequest = new AbortController();
   private hullAsset?: THREE.Group;
   private originalHulls = 0;
-  private lastVisualFrame = -1;
+  private lastWideFrame = -1;
+  private lastFocusFrame = -1;
+  private lastQuality?: Simulation['quality'];
+  private detailDirty = true;
   private lastVisualFocus: number | null | undefined;
   private lastVisualPhone = false;
   private lastVisualMoving = false;
@@ -66,6 +70,9 @@ export class SeaFleet {
     context.fillStyle = gradient; context.fillRect(0, 0, 32, 32); this.texture = new THREE.CanvasTexture(canvas);
     this.surface = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.texture, color: 0xffffff, transparent: true, opacity: .36, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }), 1024);
     this.surface.name = 'Finite world-space wakes, oar contact, footprints and lamp fragments'; this.surface.frustumCulled = false; this.surface.count = 0;
+    this.surface.setColorAt(0, this.color);
+    this.surface.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.surface.instanceColor!.setUsage(THREE.DynamicDrawUsage);
     this.group.add(this.surface);
     const proxy = new THREE.MeshBasicMaterial({ color: '#2a2520', toneMapped: false, fog: true });
     this.reflectionHulls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6), proxy, SEA_FLEET.length);
@@ -77,10 +84,16 @@ export class SeaFleet {
     void loadSeaHullAsset(this.hullRequest.signal).then(source => {
       if (this.disposed) { disposeSeaHullAsset(source); return; }
       this.hullAsset = source; this.originalHulls = this.factory.adoptOriginalHulls(source, this.boats);
+      this.detailDirty = true;
     }).catch(() => { /* Complete procedural alternatives remain attached to the live session. */ });
   }
-  adopt(source: THREE.Group) { if (!this.adopted) this.adopted = this.factory.adoptCanoe(source, this.boats); }
-  setSession(session: SeaAudienceSession) { this.session = session; }
+  adopt(source: THREE.Group) {
+    if (!this.adopted) {
+      this.adopted = this.factory.adoptCanoe(source, this.boats);
+      this.detailDirty = true;
+    }
+  }
+  setSession(session: SeaAudienceSession) { this.session = session; this.detailDirty = true; }
   resize(phone: boolean) { this.phone = phone; }
   update(sim: Simulation, frame: Readonly<WaterFrame>, visible: boolean) {
     if (this.disposed) return;
@@ -88,38 +101,42 @@ export class SeaFleet {
     const moving = visible && frame.motionAllowed && !sim.reducedMotion;
     const dt = this.session.advance(sim.time, moving, this.phone, frame);
     this.time = this.session.clock.time;
-    // Slow hulls and small surface marks share the rig's pose rate. The water shader
-    // and fixed-step audience keep their own clocks; repeated high-refresh frames
-    // need not rebuild hundreds of unchanged contact/reflection matrices.
-    const visualFrame = Math.floor(this.time * (this.session.focus === null ? 30 : 60) + 1e-8);
-    if (visualFrame === this.lastVisualFrame && this.session.focus === this.lastVisualFocus &&
-      this.phone === this.lastVisualPhone && moving === this.lastVisualMoving && visible === this.lastVisualVisible && frame.waveCount === this.lastVisualWaves) return;
-    this.lastVisualFrame = visualFrame; this.lastVisualFocus = this.session.focus;
+    const focus = this.session.focus;
+    const idle = !sim.committed && !sim.holding && !sim.rockets.length &&
+      !sim.heads.count && !sim.trails.count && !sim.smoke.count && !sim.embers.count;
+    const activatedDetail = this.factory.prepareCanoeDetail(focus, idle);
+    const wideFrame = Math.floor(this.time * 30 + 1e-8);
+    const focusFrame = Math.floor(this.time * 60 + 1e-8);
+    const changeDetail = this.detailDirty || activatedDetail || focus !== this.lastVisualFocus || sim.quality !== this.lastQuality;
+    const full = changeDetail || wideFrame !== this.lastWideFrame || this.phone !== this.lastVisualPhone ||
+      moving !== this.lastVisualMoving || visible !== this.lastVisualVisible || frame.waveCount !== this.lastVisualWaves;
+    if (!full && (focus === null || focusFrame === this.lastFocusFrame)) return;
+    this.lastWideFrame = wideFrame; this.lastFocusFrame = focusFrame; this.lastVisualFocus = focus; this.lastQuality = sim.quality;
     this.lastVisualPhone = this.phone; this.lastVisualMoving = moving; this.lastVisualVisible = visible; this.lastVisualWaves = frame.waveCount;
-    this.factory.setDetail(this.session.focus);
+    if (changeDetail) {
+      this.factory.setDetail(focus);
+      this.detailDirty = false;
+    }
+    if (!visible) return;
+    if (!full && focus !== null) {
+      this.updateBoat(focus, moving);
+      this.updateReflector(focus);
+      this.uploadSpan(this.reflectionHulls.instanceMatrix, focus, 1);
+      if (this.cabinSlots[focus] >= 0) this.uploadSpan(this.reflectionCabins.instanceMatrix, this.cabinSlots[focus], 1);
+      this.passengers.render(this.boats, this.session, true);
+      return;
+    }
+
+    // Wide boats and wake history are rebuilt at 30 Hz. The selected hull and
+    // passengers use the intervening frames while keeping the same instanced batches.
     this.activeSurface = 0; let lamps = 0, shelters = 0;
     for (let i = 0; i < this.boats.length; i++) {
       const boat = this.boats[i], pose = this.session.poses[i];
       const alongX = Math.cos(pose.yaw), alongZ = -Math.sin(pose.yaw), half = pose.length * .42;
-      const floating = this.session.floats[i];
-      const height = floating.height, pitch = floating.targetPitch;
-      this.heights[i] = height; this.pitches[i] = floating.pitch; this.rolls[i] = floating.roll;
-      boat.root.position.set(pose.x, WATER_Y + height, pose.z); boat.root.scale.set(pose.length / 6, pose.length / 6, pose.beam / 1.84);
-      boat.root.rotation.set(this.rolls[i], pose.yaw, this.pitches[i], 'YXZ');
-      boat.root.visible = visible;
-      for (let oar = 0; oar < boat.oars.length; oar++) {
-        const side = oar === 0 ? -1 : 1;
-        boat.oars[oar].rotation.y = moving ? pose.row * .34 * side : .08 * side;
-        boat.oars[oar].rotation.x = side * (moving ? Math.max(0, Math.cos(this.time * 1.55 + SEA_FLEET[i].phase)) * .17 : .03);
-      }
-      boat.root.updateMatrixWorld(true);
-      // Reflection proxies carry the same complete hull transform, including buoyancy.
-      this.matrix.makeScale(3, .34, .85); this.matrix.setPosition(0, -.12, 0); this.matrix.premultiply(boat.root.matrixWorld);
-      this.reflectionHulls.setMatrixAt(i, this.matrix);
-      if (boat.canopy) {
-        this.matrix.makeScale(i === 1 ? 3.6 : 2.15, i === 1 ? 1.05 : 1.25, i === 1 ? 1.84 : 1.4).setPosition(i === 1 ? -.15 : -.45, .92, 0);
-        this.matrix.premultiply(boat.root.matrixWorld); this.reflectionCabins.setMatrixAt(shelters++, this.matrix);
-      }
+      const pitch = this.session.floats[i].targetPitch;
+      this.updateBoat(i, moving);
+      this.cabinSlots[i] = boat.canopy ? shelters++ : -1;
+      this.updateReflector(i);
       this.mark(pose.x, pose.z, pose.yaw, pose.length * .84, pose.beam * .43, .014, '#030b12', frame);
       if (dt > 0) this.wakes.emit(i, this.time, pose);
       for (let lamp = 0; lamp < boat.lamps.length; lamp++) {
@@ -151,10 +168,44 @@ export class SeaFleet {
           mark.yaw + side * .34, .7 + age * .22, .16 + age * .035, fade * .21, '#7a9eae', frame);
       }
     }
-    this.surface.count = this.activeSurface; this.surface.instanceMatrix.needsUpdate = true;
-    if (this.surface.instanceColor) this.surface.instanceColor.needsUpdate = true;
+    this.surface.count = this.activeSurface;
+    this.uploadSpan(this.surface.instanceMatrix, 0, this.activeSurface);
+    if (this.surface.instanceColor) this.uploadSpan(this.surface.instanceColor, 0, this.activeSurface);
     this.glow.count = lamps; this.glow.instanceMatrix.needsUpdate = true;
-    this.reflectionHulls.instanceMatrix.needsUpdate = true; this.reflectionCabins.count = shelters; this.reflectionCabins.instanceMatrix.needsUpdate = true;
+    this.reflectionCabins.count = shelters;
+    this.uploadSpan(this.reflectionHulls.instanceMatrix, 0, this.boats.length);
+    this.uploadSpan(this.reflectionCabins.instanceMatrix, 0, shelters);
+  }
+  private uploadSpan(attribute: THREE.InstancedBufferAttribute, start: number, count: number) {
+    if (!count) return;
+    if (!start && count > 1) attribute.clearUpdateRanges();
+    attribute.addUpdateRange(start * attribute.itemSize, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+  }
+  private updateReflector(index: number) {
+    // The mirror uses the exact sampled hull pose, including between wide updates.
+    const world = this.boats[index].root.matrixWorld, cabin = this.cabinSlots[index];
+    this.matrix.makeScale(3, .34, .85).setPosition(0, -.12, 0).premultiply(world);
+    this.reflectionHulls.setMatrixAt(index, this.matrix);
+    if (cabin < 0) return;
+    this.matrix.makeScale(index === 1 ? 3.6 : 2.15, index === 1 ? 1.05 : 1.25, index === 1 ? 1.84 : 1.4)
+      .setPosition(index === 1 ? -.15 : -.45, .92, 0).premultiply(world);
+    this.reflectionCabins.setMatrixAt(cabin, this.matrix);
+  }
+  private updateBoat(index: number, moving: boolean) {
+    const boat = this.boats[index], pose = this.session.poses[index], floating = this.session.floats[index];
+    this.heights[index] = floating.height;
+    this.pitches[index] = floating.pitch;
+    this.rolls[index] = floating.roll;
+    boat.root.position.set(pose.x, WATER_Y + floating.height, pose.z);
+    boat.root.scale.set(pose.length / 6, pose.length / 6, pose.beam / 1.84);
+    boat.root.rotation.set(floating.roll, pose.yaw, floating.pitch, 'YXZ');
+    for (let oar = 0; oar < boat.oars.length; oar++) {
+      const side = oar === 0 ? -1 : 1;
+      boat.oars[oar].rotation.y = moving ? pose.row * .34 * side : .08 * side;
+      boat.oars[oar].rotation.x = side * (moving ? Math.max(0, Math.cos(this.time * 1.55 + SEA_FLEET[index].phase)) * .17 : .03);
+    }
+    boat.root.updateMatrixWorld(true);
   }
   private mark(x: number, z: number, yaw: number, length: number, width: number, energy: number, color: string, frame: Readonly<WaterFrame>) {
     if (this.activeSurface >= this.surface.instanceMatrix.count) return;
@@ -173,9 +224,10 @@ export class SeaFleet {
     const rig = this.passengers.diagnostics();
     return { seaFleet: 'spark-ten-boat-audience-v002', riverBoats: SEA_FLEET.length, riverLampAnchors: 13, riverSeatedFigures: SEA_PASSENGERS.length, seaFleetTime: this.time,
       seaOriginalBlenderHulls: this.originalHulls,
+      ...this.factory.canoeDetailDiagnostics(),
       seaCanoeSource: this.adopted ? 'OuterSpaceSimon CC0 original geometry and maps' : 'original procedural fallback',
       seaWakeCount: this.wakes.active(this.time), seaWakeCapacity: SEA_WAKE_CAPACITY, seaSurfaceCount: this.surface.count,
-      seaPointLights: 2, seaVisualPoseHz: this.session.focus === null ? 30 : 60, seaFleetTriangles: triangles + rig.triangles, seaFleetDraws: draws + rig.draws, seaPassengerContacts: rig.contacts, riverPointLights: 2,
+      seaPointLights: 2, seaVisualPoseHz: this.session.focus === null ? 30 : 60, seaBackgroundPoseHz: 30, seaSurfaceUploadBytes: this.surface.count * (16 + 3) * 4, seaFleetTriangles: triangles + rig.triangles, seaFleetDraws: draws + rig.draws, seaPassengerContacts: rig.contacts, riverPointLights: 2,
       riverMotionTime: this.time, riverHullSampleCount: SEA_FLEET.length * 4, riverCandleGlows: 13, riverCandleFlames: 0,
       riverWaterContactInstances: this.surface.count, riverContactCapacity: this.surface.instanceMatrix.count,
       riverReflectionProxyBoats: SEA_FLEET.length, riverReflectionProxyShelters: 3,

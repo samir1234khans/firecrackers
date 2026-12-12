@@ -1,0 +1,224 @@
+{
+  "origin": "http://127.0.0.1:62586/",
+  "browser": "159.0.8154.58",
+  "date": "2026-12-11T15:52:07.440Z",
+  "cases": [
+    {
+      "label": "desktop-standard",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "backendRequested": "webgl",
+      "prefs": true,
+      "errors": [],
+      "startup": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "release": "2026-10-12.1",
+        "readyMs": 16240,
+        "dom": 2301,
+        "svgDescendants": 2155,
+        "boats": 10,
+        "passengers": 33,
+        "cssViewport": [
+          1280,
+          800
+        ],
+        "coach": [
+          952,
+          70,
+          310,
+          72
+        ],
+        "tools": [
+          73,
+          17,
+          197,
+          44
+        ],
+        "navTTFBMs": 32,
+        "resources": 18,
+        "encodedResourceBodyBytes": 13545802,
+        "resourcesBySize": [
+          {
+            "path": "/art/river-life-v008.glb",
+            "encoded": 8006212,
+            "decoded": 8006212,
+            "endMs": 14534
+          },
+          {
+            "path": "/art/terrace-v008.glb",
+            "encoded": 2229768,
+            "decoded": 2229768,
+            "endMs": 13511
+          },
+          {
+            "path": "/assets/Renderer-CXJxXwcB.js",
+            "encoded": 1014964,
+            "decoded": 1014964,
+            "endMs": 655
+          },
+          {
+            "path": "/art/smoke-density-light-v005.png",
+            "encoded": 555389,
+            "decoded": 555389,
+            "endMs": 9372
+          },
+          {
+            "path": "/assets/App-BlVUk_GM.js",
+            "encoded": 337838,
+            "decoded": 337838,
+            "endMs": 190
+          },
+          {
+            "path": "/art/moon-lro-v001.png",
+            "encoded": 319502,
+            "decoded": 319502,
+            "endMs": 59
+          },
+          {
+            "path": "/art/rocket.glb",
+            "encoded": 240240,
+            "decoded": 240240,
+            "endMs": 9348
+          },
+          {
+            "path": "/art/water-normal-v005.png",
+            "encoded": 230518,
+            "decoded": 230518,
+            "endMs": 9452
+          },
+          {
+            "path": "/assets/main-CgsPmWLv.js",
+            "encoded": 194344,
+            "decoded": 194344,
+            "endMs": 119
+          }
+        ]
+      },
+      "idle": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "frames": 120,
+        "launched": 0,
+        "bursts": 0,
+        "seaFocus": null,
+        "renderPixels": 1024000,
+        "missedObservations": 0,
+        "renderTickIntervals": {
+          "n": 119,
+          "p50": 33.3,
+          "p95": 33.5,
+          "max": 40.5
+        },
+        "rAF": {
+          "n": 827,
+          "p50": 4.2,
+          "p95": 8.4,
+          "max": 13.9
+        },
+        "cpuMs": {
+          "submitMs": {
+            "n": 120,
+            "p50": 8.7,
+            "p95": 12.6,
+            "max": 16.6
+          },
+          "environmentSubmitMs": {
+            "n": 120,
+            "p50": 0.9,
+            "p95": 1.1,
+            "max": 1.1
+          },
+          "waterSubmitMs": {
+            "n": 120,
+            "p50": 0,
+            "p95": 3.3,
+            "max": 4.1
+          },
+          "postSubmitMs": {
+            "n": 120,
+            "p50": 7,
+            "p95": 7.9,
+            "max": 15.1
+          },
+          "depthSubmitMs": {
+            "n": 120,
+            "p50": 0.2,
+            "p95": 0.2,
+            "max": 0.3
+          },
+          "particleSubmitMs": {
+            "n": 120,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1
+          }
+        }
+      },
+      "active": {
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "resolutionScale": 1,
+        "frames": 235,
+        "launched": 1,
+        "bursts": 1,
+        "seaFocus": null,
+        "renderPixels": 1024000,
+        "missedObservations": 0,
+        "renderTickIntervals": {
+          "n": 234,
+          "p50": 16.7,
+          "p95": 20.8,
+          "max": 41.6
+        },
+        "rAF": {
+          "n": 423,
+          "p50": 12.4,
+          "p95": 16.7,
+          "max": 41.6
+        },
+        "cpuMs": {
+          "submitMs": {
+            "n": 235,
+            "p50": 14,
+            "p95": 16.7,
+            "max": 34.7
+          },
+          "environmentSubmitMs": {
+            "n": 235,
+            "p50": 0.9,
+            "p95": 1.2,
+            "max": 1.5
+          },
+          "waterSubmitMs": {
+            "n": 235,
+            "p50": 0,
+            "p95": 2.3,
+            "max": 3.4
+          },
+          "postSubmitMs": {
+            "n": 235,
+            "p50": 6.1,
+            "p95": 7.5,
+            "max": 27
+          },
+          "depthSubmitMs": {
+            "n": 235,
+            "p50": 0.2,
+            "p95": 0.3,
+            "max": 0.4
+          },
+          "particleSubmitMs": {
+            "n": 235,
+            "p50": 6.1,
+            "p95": 6.9,
+            "max": 7.7
+          }
+        }
+      }
+    }
+  ]
+}

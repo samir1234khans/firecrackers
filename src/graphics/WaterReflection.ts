@@ -5,7 +5,7 @@ import type { WaterFrame } from './WaterWaves.js';
 import { fitWaterSurfaceGrid } from './WaterSurfaceGeometry.js';
 import { PlanarReflection } from './PlanarReflection.js';
 import * as THREE from 'three/webgpu';
-import { Fn, If, Loop, cameraPosition, float, int, modelWorldMatrix, positionLocal, positionWorld, reflect, smoothstep, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, Loop, cameraPosition, float, int, inverseSqrt, modelWorldMatrix, positionLocal, positionWorld, reflect, smoothstep, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from 'three/tsl';
 import type { Simulation } from '../engine/Simulation.js';
 import type { Quality } from '../engine/catalog.js';
 
@@ -34,7 +34,6 @@ export class WaterReflection {
   private readonly reflectionNode = texture(this.neutralReflection);
   private readonly shoreCrop = uniform(1);
   private readonly shoreActive = uniform(0);
-  private readonly streaks = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }), 288);
   private readonly phase = uniform(0);
   private readonly interactionTime = uniform(0);
   private readonly impulseValues = Array.from({ length: WATER_IMPULSE_LIMITS.count }, () => new THREE.Vector4());
@@ -54,9 +53,10 @@ export class WaterReflection {
   private readonly invitationReveal = uniform(1);
   private readonly moonDirection = uniform(new THREE.Vector3(.2, .3, -.95).normalize());
   private readonly lightAnchors = Array.from({ length: BURST_LIGHT_CAPACITY }, () => new THREE.Vector4());
-  private readonly lightColors = Array.from({ length: BURST_LIGHT_CAPACITY }, () => new THREE.Vector3());
+  // RGB hue and inverse lateral footprint radius, prepared once per active light.
+  private readonly lightProfiles = Array.from({ length: BURST_LIGHT_CAPACITY }, () => new THREE.Vector4());
   private readonly burstAnchors = uniformArray(this.lightAnchors);
-  private readonly burstColors = uniformArray(this.lightColors);
+  private readonly burstProfiles = uniformArray(this.lightProfiles);
   private readonly burstCount = uniform(0, 'int');
   private readonly skyProjectionMatrix = uniform(new THREE.Matrix4());
   private readonly reflectionMatrix = uniform(this.planar.textureMatrix);
@@ -124,7 +124,8 @@ export class WaterReflection {
     const broadUV = vec2(positionWorld.x.mul(.0031).add(positionWorld.z.mul(.0014)),
       positionWorld.z.mul(.0023).sub(positionWorld.x.mul(.0019))).add(vec2(this.phase.mul(.0007), this.phase.mul(-.0004)));
     const broad = this.normalNode.sample(broadUV).rg.sub(.5);
-    const middle = this.normalNode.sample(vec2(positionWorld.z.mul(.0187), positionWorld.x.mul(-.0151))
+    const middle = this.normalNode.sample(vec2(positionWorld.z.mul(.0162).add(positionWorld.x.mul(.0051)),
+      positionWorld.x.mul(-.0145).add(positionWorld.z.mul(.0035)))
       .add(vec2(this.phase.mul(-.0019), this.phase.mul(.0011)))).rg.sub(.5);
     const fine = Fn(() => {
       const result = vec2(0).toVar();
@@ -133,13 +134,14 @@ export class WaterReflection {
       });
       return result;
     })();
-    const texturedSlope = broad.mul(.080).add(middle.mul(.16).mul(foreground.mul(.55).add(.45)))
-      .add(fine.mul(.075).mul(foreground.pow(2)));
+    const texturedSlope = broad.mul(.080).add(middle.mul(.15).mul(foreground.mul(.68).add(.32)))
+      .add(fine.mul(.060).mul(foreground.mul(foreground)));
     const totalSlope = waterSlope.add(texturedSlope);
     const normal = vec3(totalSlope.x.negate(), 1, totalSlope.y.negate()).normalize();
+    const swellNormal = vec3(waterSlope.x.negate(), 1, waterSlope.y.negate()).normalize();
     const eye = cameraPosition.sub(positionWorld).normalize();
     const fresnel = float(1).sub(normal.dot(eye).max(0)).pow(5).mul(.98).add(.02);
-    const skyDirection = reflect(eye.negate(), normal).normalize();
+    const skyDirection = reflect(eye.negate(), normal);
 
     // Project reflected world directions into the existing sky composition.
     // A coarse mip supplies cloud illumination without mirroring stars or the
@@ -193,43 +195,40 @@ export class WaterReflection {
     // for a distance-dependent rough lobe, not a sharper duplicate reflection.
     const dynamic = reflected.mul(facets.mul(.72).add(.28))
       .mul(fresnel.mul(.7).add(.30)).mul(this.strength).mul(this.enabled).mul(inside);
-    // Bursts are launched in front of the quay: their mathematically correct
-    // mirror can fall behind the walking surface. Actual burst anchors still
-    // illuminate rough, slightly scattering water. This bounded light response
-    // follows world-space distance, direction, hue and lifetime, not a relocated
-    // firework image or arbitrary vertical remapping.
+    // Rough glints follow the reflected eye ray and local wave normals. Near
+    // bursts can mirror behind the quay, so a weaker wash falls around the
+    // real source on the visible water. Swells, not high-frequency normals,
+    // shape that wash and keep the surrounding troughs dark.
     const burstLight = Fn(() => {
       const result = vec3(0).toVar();
       Loop({ start: 0, end: this.burstCount }, ({ i }) => {
         const light = this.burstAnchors.element(int(i));
-        const color = this.burstColors.element(int(i));
+        const profile = this.burstProfiles.element(int(i));
         const delta = light.xyz.sub(positionWorld);
-        const distanceSquared = delta.dot(delta);
-        const illumination = normal.dot(delta.div(distanceSquared.sqrt().max(1))).max(0);
-        const radius = delta.z.abs().mul(.50).add(delta.y.abs().mul(.95)).add(55);
-        const footprint = delta.x.div(radius).pow(2).negate().exp();
-        const attenuation = float(1).div(distanceSquared.div(110000).add(1));
-        const broken = facets.mul(.86).add(.14).mul(skyFacets.b.mul(20).add(.75));
-        result.addAssign(color.mul(light.w).mul(illumination).mul(footprint).mul(attenuation).mul(broken));
+        const distanceSquared = delta.dot(delta).max(1).toVar();
+        const lightDirection = delta.mul(inverseSqrt(distanceSquared)).toVar();
+        const grazing = swellNormal.dot(lightDirection).max(0);
+        const footprint = smoothstep(0, 1, delta.x.mul(profile.w).abs()).oneMinus();
+        const fill = grazing.mul(footprint).mul(footprint).mul(broadLight.mul(15).add(.22));
+        const glint = smoothstep(.92, .997, skyDirection.dot(lightDirection));
+        const reflectedLight = glint.mul(glint).mul(facets.mul(.65).add(.35)).mul(fresnel.mul(.80).add(.45));
+        const attenuation = float(1).div(distanceSquared.mul(1 / 72_000).add(1));
+        result.addAssign(profile.rgb.mul(light.w).mul(attenuation).mul(fill.add(reflectedLight)));
       });
-      const radiance = result.mul(3.2);
-      const peak = radiance.r.max(radiance.g).max(radiance.b);
-      return radiance.div(float(1).add(peak.div(this.strength.mul(this.burstRadianceLimit))));
+      const peak = result.r.max(result.g).max(result.b);
+      return result.div(float(1).add(peak.div(this.strength.mul(this.burstRadianceLimit))));
     })();
     material.colorNode = body.add(skyColor.mul(fresnel).mul(.64)).add(skyFacets).add(moon).add(dynamic).add(burstLight)
       .mul(smoothstep(this.farZ, this.farZ.add(8), positionWorld.z).mul(.2).add(.8)).mul(this.invitationReveal);
     this.mesh = new THREE.Mesh(this.wideSurface, material);
     this.mesh.name = 'Displaced moonlit waterfront'; this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.set(0, WATER_Y, -400); this.mesh.frustumCulled = false;
-    this.streaks.count = 0; this.streaks.frustumCulled = false;
-    this.mesh.add(this.streaks); this.streaks.position.z = .025;
   }
   setInvitationReveal(value: number) { this.invitationReveal.value = .28 + .72 * Math.max(0, Math.min(1, value)); }
   resize(camera: THREE.PerspectiveCamera) {
     const phone = camera.aspect < .72;
     this.mesh.geometry = phone ? this.phoneSurface : this.wideSurface;
     this.mesh.position.z = phone ? 10 : -400;
-    this.streaks.position.y = phone ? 410 : 0;
     this.projectedEdge.set(0, WATER_Y, phone ? -180 : -1000).project(camera);
     // Fit the far-plane sides in the actual camera. A fixed 1400-unit surface
     // leaves triangular black corners at desktop's distant water edge.
@@ -238,7 +237,6 @@ export class WaterReflection {
     const farX = camera.position.x + (this.farSide.x - camera.position.x) * distance;
     this.mesh.scale.x = Math.max(1, (Math.abs(farX) + 40) / 700);
     this.baseCoverage = this.mesh.scale.x;
-    this.streaks.scale.x = 1 / this.mesh.scale.x;
     const farHalfWidth = Math.abs(farX) + 40;
     this.projectedEdge.set(0, WATER_Y, WATER_NEAR_Z).project(camera);
     this.farSide.set(1, this.projectedEdge.y, .5).unproject(camera);
@@ -252,7 +250,6 @@ export class WaterReflection {
     this.projectedEdge.set(0, WATER_Y, phone ? -180 : -1000).project(camera);
     this.waterline.value = THREE.MathUtils.clamp((1 - this.projectedEdge.y) * .5, 0, 1);
     this.mesh.scale.x = this.baseCoverage * (this.closeView ? 8 : 1);
-    this.streaks.scale.x = 1 / this.mesh.scale.x;
     this.mesh.updateMatrixWorld(true); this.last = -Infinity;
   }
   setNormal(value: THREE.Texture) { this.normalNode.value = value; }
@@ -266,7 +263,7 @@ export class WaterReflection {
   setViewCoverage(close: boolean) {
     if (close === this.closeView) return;
     this.closeView = close; this.mesh.scale.x = this.baseCoverage * (close ? 8 : 1);
-    this.streaks.scale.x = 1 / this.mesh.scale.x; this.mesh.updateMatrixWorld(true); this.invalidate();
+    this.mesh.updateMatrixWorld(true); this.invalidate();
   }
   setAudienceView(close: boolean) { this.burstRadianceLimit.value = close ? .16 : .40; }
   setFrame(frame: Readonly<WaterFrame>) {
@@ -342,24 +339,19 @@ export class WaterReflection {
   update(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera, sim: Simulation, visible: boolean, _motionAllowed: boolean, orient: OrientPass) {
     this.mesh.visible = visible;
     this.detailTier.value = sim.quality === 'ultra' ? 1 : sim.quality === 'standard' ? .5 : 0;
-    this.strength.value = sim.reducedFlashes ? .34 : .62; this.streaks.count = 0;
-    // Keep every live source within the fixed twelve-light simulation budget without sorting/mutating the
-    // simulation or allocating temporary arrays during a composite firework.
-    this.burstCount.value = 0;
-    for (const anchor of this.lightAnchors) anchor.w = 0;
+    this.strength.value = sim.reducedFlashes ? .34 : .62;
+    if (!visible) { this.burstCount.value = 0; this.releaseTarget(); return; }
+    let count = 0;
     for (const light of sim.lights) {
       const energy = burstLightEnergy(light, sim.reducedFlashes);
       if (energy < .0002) continue;
-      for (let i = 0; i < BURST_LIGHT_CAPACITY; i++) if (energy > this.lightAnchors[i].w) {
-        for (let j = BURST_LIGHT_CAPACITY - 1; j > i; j--) {
-          this.lightAnchors[j].copy(this.lightAnchors[j - 1]); this.lightColors[j].copy(this.lightColors[j - 1]);
-        }
-        this.lightAnchors[i].set(light.x, light.y, light.z, energy); this.lightColors[i].set(light.r, light.g, light.b);
-        this.burstCount.value = Math.min(BURST_LIGHT_CAPACITY, this.burstCount.value + 1); break;
-      }
+      if (!Number.isFinite(light.x + light.y + light.z + light.r + light.g + light.b)) continue;
+      const radius = 28 + Math.max(0, light.y - WATER_Y) * .48;
+      this.lightAnchors[count].set(light.x, light.y, light.z, energy);
+      this.lightProfiles[count].set(light.r, light.g, light.b, 1 / radius);
+      if (++count === BURST_LIGHT_CAPACITY) break;
     }
-    this.streaks.instanceMatrix.needsUpdate = true; if (this.streaks.instanceColor) this.streaks.instanceColor.needsUpdate = true;
-    if (!visible) { this.releaseTarget(); return; }
+    this.burstCount.value = count;
     const desiredHz = this.reflectionRate(sim.quality, camera.aspect);
     if (this.target && this.hz === desiredHz && sim.time >= this.last && sim.time - this.last < 1 / desiredHz) return;
     // Crop does not depend on wave phase or a burst. Resize/layout changes can
@@ -395,13 +387,13 @@ export class WaterReflection {
       moonIllumination: this.moonIllumination.value,
       waterBurstLights: this.lightAnchors.slice(0, this.burstCount.value).map((anchor, i) => ({
         x: anchor.x, y: anchor.y, z: anchor.z, energy: anchor.w,
-        r: this.lightColors[i].x, g: this.lightColors[i].y, b: this.lightColors[i].z,
+        r: this.lightProfiles[i].x, g: this.lightProfiles[i].y, b: this.lightProfiles[i].z,
       })),
       moonDirection: { x: this.moonDirection.value.x, y: this.moonDirection.value.y, z: this.moonDirection.value.z } };
   }
   dispose() {
     this.target?.dispose(); this.target = null; this.neutralReflection.dispose(); this.normalTexture.dispose(); this.shoreTexture.dispose();
-    this.streaks.geometry.dispose(); (this.streaks.material as THREE.Material).dispose(); this.wideSurface.dispose(); this.phoneSurface.dispose();
+    this.wideSurface.dispose(); this.phoneSurface.dispose();
     (this.mesh.material as THREE.Material).dispose();
   }
 }

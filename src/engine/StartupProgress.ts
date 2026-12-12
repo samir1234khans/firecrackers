@@ -1,5 +1,5 @@
 /** Actual renderer tasks, never elapsed-time or transfer-percentage estimates. */
-export type RendererStartup = { completed: number; total: number; detail: string; pending: boolean; degraded: boolean };
+export type RendererStartup = { completed: number; total: number; detail: string; pending: boolean; degraded: boolean; enhancementPending?: boolean };
 export type StartupState = RendererStartup & { phase: 'graphics' | 'scene' | 'ready' };
 export const SCENE_STARTUP_DEADLINE_MS = 15000;
 export class StartupProgress {
@@ -27,6 +27,7 @@ export class StartupProgress {
       detail: timedOut && pending ? 'Scene detail is taking longer. You can continue with reduced detail.'
         : this.continued && assets.pending ? 'Continuing with reduced scene detail.'
         : !assets.pending && assets.degraded ? 'Ready with reduced scene detail.' : assets.detail };
+    if (assets.enhancementPending !== undefined) this.value.enhancementPending = assets.enhancementPending;
     return this.value;
   }
   continue() { if (this.initializedAt !== null) this.continued = true; }

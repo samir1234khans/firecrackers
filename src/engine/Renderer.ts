@@ -9,6 +9,7 @@ import { resolveScreenLaunchProfile, resolveLaunchAimScreenX, resolveLegacyLaunc
 import type { LaunchProfile } from './LaunchProfile';
 import { resolveShorelineLaunch } from '../graphics/ShorelineLaunch';
 import type { RendererStartup } from './StartupProgress';
+import { withDeadline } from './RendererRecovery';
 import type { MoonFrame } from '../graphics/MoonComposition';
 import type { MoonObstacle } from '../graphics/MoonComposition';
 import type { GlassSurface } from '../graphics/GlassMath';
@@ -39,6 +40,11 @@ import { SeaBoatView } from '../graphics/SeaBoatView';
 import { OpaqueDepth } from '../graphics/OpaqueDepth';
 import { makePaperTexture, makeSmokeAtlas } from '../graphics/textures';
 import type { DisplayMode } from '../platform/presentation';
+
+const FIRST_SCENE_ASSETS: readonly WaterfrontAssetName[] = ['smoke', 'paper', 'normal', 'flame', 'rocket', 'sky', 'moon'];
+const FIRST_SCENE_WAIT_MS = 1_500;
+const DETAIL_DOWNLOAD_DELAY_MS = 1_000;
+const PIPELINE_DEADLINE_MS = 20_000;
 
 /** Perspective, depth-aware native r180 TSL pipeline. Simulation remains CPU fixed-step. */
 export class FireworkRenderer {
@@ -73,10 +79,16 @@ export class FireworkRenderer {
     private readonly glass?: LivingGlass;
     private readonly reducedTransparency = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-transparency: reduce)') : null;
     private readonly forcedColours = typeof matchMedia === 'function' ? matchMedia('(forced-colors: active)') : null;
-    private warmupStarted = false;
-    private warmupComplete = false;
     private warmupPending = false;
+    private warmupComplete = false;
     private warmupPromise: Promise<void> | null = null;
+    private readonly assetLifetime = new AbortController();
+    private warmupTimer = 0;
+    private detailTimer = 0;
+    private startupWarmupAt: number | null = null;
+    private startupCompiledAt: number | null = null;
+    private startupPresentedAt: number | null = null;
+    private readonly assetSettledAt: Partial<Record<WaterfrontAssetName, number>> = {};
     private readyFrames = 0;
     private readonly waterRay = new THREE.Raycaster();
     private readonly waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WATER_Y);
@@ -91,7 +103,6 @@ export class FireworkRenderer {
     private assets: Partial<WaterfrontAssets> = {};
     private readonly assetStates = Object.fromEntries(WATERFRONT_ASSET_NAMES.map(name => [name, 'loading'])) as Record<WaterfrontAssetName, 'loading' | 'ready' | 'active' | 'failed'>;
     private readonly assetErrors: Partial<Record<WaterfrontAssetName, string>> = {};
-    private readonly assetQueuedAt: Partial<Record<WaterfrontAssetName, number>> = {};
     private pendingAssetCount = 0;
     private assetFrame = 0;
     private presentationFrame = 0;
@@ -201,35 +212,33 @@ export class FireworkRenderer {
         this.host.dataset.realism = 'observatory-v3';
         this.host.dataset.backend = this.backend;
         this.resize();
-        // Reflection compilation temporarily owns the renderer target. The
-        // adapter's startup RAF must not submit a frame into that target while
-        // its asynchronous pipeline preparation is still in progress.
-        this.warmupPending = true;
-        try {
-            if (this.mode !== 'transparent') await this.water.warmup(this.renderer, this.scene, this.camera, this.sim.quality,
-                (camera, reflecting = false) => this.particles.orientPass(camera, reflecting));
-        } finally { this.warmupPending = false; }
-        if (!this.disposed) this.render();
-        this.host.dataset.assets = 'procedural fallback';
-        void loadWaterfrontAssets((name, asset) => {
+        this.publishAssetStatus();
+        this.loadAssets(FIRST_SCENE_ASSETS);
+        this.warmupTimer = window.setTimeout(() => { void this.warmAvailableDetail(); }, FIRST_SCENE_WAIT_MS);
+    }
+    private loadAssets(names: readonly WaterfrontAssetName[]) {
+        void loadWaterfrontAssets(names, (name, asset) => {
             if (this.disposed) { disposeWaterfrontAsset(name, asset); return; }
             if (!this.pendingAssets[name]) this.pendingAssetCount++;
             (this.pendingAssets as Record<string, unknown>)[name] = asset;
             this.assetStates[name] = 'ready';
-            this.assetQueuedAt[name] = this.sim.time;
             this.scheduleAssetRender();
         }, (name, error) => {
             if (this.disposed) return;
             this.assetStates[name] = 'failed';
             this.assetErrors[name] = error;
+            this.assetSettledAt[name] = performance.now();
             this.publishAssetStatus();
+            this.scheduleAssetRender();
         }).catch(error => {
             if (this.disposed) return;
-            for (const name of WATERFRONT_ASSET_NAMES) if (this.assetStates[name] === 'loading') {
+            for (const name of names) if (this.assetStates[name] === 'loading') {
                 this.assetStates[name] = 'failed';
                 this.assetErrors[name] = error instanceof Error ? error.message : String(error);
+                this.assetSettledAt[name] = performance.now();
             }
             this.publishAssetStatus();
+            this.scheduleAssetRender();
         });
     }
     private publishAssetStatus() {
@@ -241,7 +250,7 @@ export class FireworkRenderer {
         if (this.assetFrame || this.disposed) return;
         this.assetFrame = requestAnimationFrame(() => {
             this.assetFrame = 0;
-            if (this.disposed || (!this.pendingAssetCount && (!this.warmupComplete || this.readyFrames >= 2))) return;
+            if (this.disposed || this.warmupPending) return;
             try { this.render(); }
             catch (error) {
                 console.error('Graphics render failed after asset activation', error);
@@ -344,45 +353,54 @@ export class FireworkRenderer {
     invitationSceneryState() { const sea = this.capabilities.enhanced ? this.environment.riverDiagnostics(this.camera) : {}; if (this.capabilities.enhanced) this.host.dataset.sparkSeaState = JSON.stringify(sea); return { ...sea, ...this.environment.skyDiagnostics(), ...this.water.diagnostics(), ...this.glass?.diagnostics(),
         renderSubmitMs: this.metrics.submitMs, renderFrames: this.metrics.frames, renderWarmupComplete: this.warmupComplete, renderReadyFrames: this.readyFrames }; }
     readiness(): RendererStartup {
-        let completed=0,degraded=false,pendingName:WaterfrontAssetName|undefined,activating=false;
-        for(const name of WATERFRONT_ASSET_NAMES) {
-            const state=this.assetStates[name];
-            if(state==='active'||state==='failed')completed++;
-            if(state==='failed')degraded=true;
-            if(!pendingName&&(state==='loading'||state==='ready')){pendingName=name;activating=state==='ready';}
-        }
-        const labels:Record<WaterfrontAssetName,string>={smoke:'smoke',paper:'rocket finish',normal:'rocket surface',flame:'flame',rocket:'rocket artwork',terrace:'terrace',sky:'night sky',river:'waterfront',moon:'moon'};
-        const extra = this.capabilities.enhanced ? Number(this.warmupComplete) + Math.min(2, this.readyFrames) : 0;
-        const total = WATERFRONT_ASSET_NAMES.length + (this.capabilities.enhanced ? 3 : 0);
-        return {completed:completed + extra,total,pending:completed + extra < total,degraded,
-            detail:pendingName?`${activating?'Preparing':'Loading'} ${labels[pendingName]}`:this.capabilities.enhanced && !this.warmupComplete ? 'Preparing fireworks and reflection pipelines'
-                : this.capabilities.enhanced && this.readyFrames < 2 ? 'Presenting the live world' : degraded?'Scene ready with fallback artwork':'Scene ready'};
+        const pending = this.readyFrames < 2;
+        const completed = FIRST_SCENE_ASSETS.filter(name => this.assetStates[name] === 'active' || this.assetStates[name] === 'failed').length;
+        const degraded = WATERFRONT_ASSET_NAMES.some(name => this.assetStates[name] === 'failed') ||
+            (!pending && completed < FIRST_SCENE_ASSETS.length);
+        const enhancementPending = WATERFRONT_ASSET_NAMES.some(name => this.assetStates[name] === 'loading' || this.assetStates[name] === 'ready');
+        const waitingFor = FIRST_SCENE_ASSETS.find(name => this.assetStates[name] === 'loading' || this.assetStates[name] === 'ready');
+        const labels = { smoke: 'smoke', paper: 'rocket finish', normal: 'water surface', flame: 'flame', rocket: 'rocket artwork', terrace: 'terrace', sky: 'night sky', river: 'waterfront', moon: 'moon' };
+        const detail = this.warmupPending ? 'Preparing fireworks and reflection pipelines'
+            : pending && this.warmupComplete ? 'Presenting the live world'
+            : pending && waitingFor ? `Preparing ${labels[waitingFor]}`
+            : pending ? 'Preparing fireworks and reflection pipelines'
+            : enhancementPending ? 'Your sky is ready. Waterfront detail is still loading.'
+            : degraded ? 'Scene ready with fallback artwork' : 'Scene ready';
+        return { completed: completed + Number(this.warmupComplete) + this.readyFrames,
+            total: FIRST_SCENE_ASSETS.length + 3, pending, degraded, detail, enhancementPending };
     }
-    private async warmFirstUse() {
-        this.warmupStarted = true; this.warmupPending = true;
+    private async compileFirstUse() {
         const visibility = this.props.map(prop => prop.group.visible);
-        // Compile body, lit fuse/flame, every empty particle stream and reflected
-        // variants after authored textures are activated. Nothing is launched.
         for (const prop of this.props) { prop.group.visible = true; prop.update(0, .2, 0, 0, 0); }
         try {
-            await this.scenePass.compileAsync(this.renderer);
-            if (this.disposed) return;
+            // Prepare the reflection target first. Allocating it afterward would
+            // invalidate the water material we just compiled for the main pass.
             if (this.mode !== 'transparent') await this.water.warmup(this.renderer, this.scene, this.camera, this.sim.quality,
                 (camera, reflecting = false) => this.particles.orientPass(camera, reflecting));
-            this.warmupComplete = true; this.readyFrames = 0;
-        } catch (error) {
-            if (!this.disposed) this.onFailure(error instanceof Error ? error.message : 'Firework pipeline preparation failed');
+            if (!this.disposed) await this.scenePass.compileAsync(this.renderer);
         } finally {
             for (let i = 0; i < this.props.length; i++) this.props[i].group.visible = visibility[i];
-            this.warmupPending = false;
-            this.scheduleAssetRender();
         }
     }
-    /** Explicit reduced-detail entry still warms the currently available world;
-     * this does not mark missing assets ready or shorten their real deadline. */
-    async warmAvailableDetail() {
-        if (!this.capabilities.enhanced || this.disposed || !this.initialized) return;
-        if (!this.warmupPromise) this.warmupPromise = this.warmFirstUse();
+    /** Playable materials are compiled once. Authored detail can settle later. */
+    async warmAvailableDetail(): Promise<void> {
+        if (this.disposed || !this.initialized) return;
+        if (!this.warmupPromise) {
+            clearTimeout(this.warmupTimer);
+            this.warmupPending = true;
+            this.startupWarmupAt = performance.now();
+            this.warmupPromise = withDeadline(this.compileFirstUse(), this.assetLifetime.signal, PIPELINE_DEADLINE_MS)
+                .then(() => {
+                    if (this.disposed) return;
+                    this.startupCompiledAt = performance.now();
+                    this.warmupPending = false;
+                    this.warmupComplete = true;
+                    this.scheduleAssetRender();
+                })
+                .catch(() => {
+                    if (!this.disposed) this.onFailure('Firework graphics could not prepare. Retry or use compatibility graphics.');
+                });
+        }
         await this.warmupPromise;
     }
     private worldPoint(x: number, y: number, z = 0) {
@@ -472,19 +490,19 @@ export class FireworkRenderer {
         this.camera.lookAt(dx, this.cameraCenterY + dy, 0);
         this.camera.updateMatrixWorld();
         if (this.seaSession) {
-            this.seaView.apply(this.camera, this.seaSession, sim.reducedMotion, sim.paused);
+            this.seaView.apply(this.camera, this.seaSession, sim.time, sim.reducedMotion || sim.paused);
             this.water.setAudienceView(this.seaSession.focus !== null);
             this.water.setViewCoverage(this.seaView.active);
         }
-        // Apply at a frame boundary. Paper and rocket meshes wait for an interval
-        // without an airborne body; an eight-second cap also serves continuous shows.
-        if (this.pendingAssetCount) {
+        // Swap optional geometry and textures at a quiet frame after warm-up.
+        // The first launch can always use the already-warmed fallback materials.
+        if (this.pendingAssetCount && (!this.warmupComplete || (this.readyFrames >= 2 &&
+            !sim.holding && !sim.committed && !sim.rockets.length && !sim.heads.count && !sim.trails.count &&
+            !sim.smoke.count && !sim.embers.count))) {
             let changed = false;
             for (const name of WATERFRONT_ASSET_NAMES) {
                 const asset = this.pendingAssets[name];
                 if (!asset) continue;
-                if ((name === 'paper' || name === 'rocket') && sim.committed &&
-                    sim.time - (this.assetQueuedAt[name] ?? sim.time) < 8) continue;
                 delete this.pendingAssets[name];
                 this.pendingAssetCount--;
                 changed = true;
@@ -515,11 +533,15 @@ export class FireworkRenderer {
                     this.assetStates[name] = 'failed';
                     this.assetErrors[name] = error instanceof Error ? error.message : String(error);
                 }
+                this.assetSettledAt[name] = performance.now();
             }
-            if (changed) { this.publishAssetStatus(); this.readyFrames = 0; }
+            if (changed) this.publishAssetStatus();
         }
-        if (this.capabilities.enhanced && !this.warmupStarted && WATERFRONT_ASSET_NAMES.every(name => this.assetStates[name] === 'active' || this.assetStates[name] === 'failed')) {
-            void this.warmAvailableDetail(); return;
+        if (!this.warmupComplete) {
+            if (FIRST_SCENE_ASSETS.every(name => this.assetStates[name] === 'active' || this.assetStates[name] === 'failed')) {
+                void this.warmAvailableDetail();
+            }
+            return;
         }
         this.camera.updateMatrixWorld();
         this.opaqueCamera.copy(this.camera);
@@ -549,12 +571,12 @@ export class FireworkRenderer {
                 this.fuseLight.position.copy(this.fusePosition);
             }
         };
-        if (!sim.committed && !sim.show) {
+        if (!sim.committed && !sim.show && !this.seaView.active) {
             place(FAMILIES.findIndex(f => f.id === sim.selected), next.padX!, next.ground!, 0, -.01, sim.holding ? sim.holdProgress : 0, next.prop);
             staged++;
         }
         for (const r of sim.rockets) {
-            if (r.stage === 'afterglow') continue;
+            if (r.stage === 'afterglow' || (r.stage === 'fuse' && this.seaView.active)) continue;
             const axis = flightAxis(r);
             const opacity = r.stage === 'ascent' ? flightBodyOpacity(r.age, r.ascent) : 1;
             place(r.family, r.x, r.y, r.z, r.stage === 'fuse' ? Math.min(1, r.age / r.fuse) : 1, 0, r.launchProfile?.prop, ...axis, opacity);
@@ -564,9 +586,9 @@ export class FireworkRenderer {
         this.host.dataset.airborneRockets = String(airborne);
         this.host.dataset.visibleRocketBodies = String(this.props.filter(prop => prop.group.visible).length);
         const padProfile = sim.committed?.launchProfile ?? next;
-        this.stage.update(sim, this.mode === 'interactive', padProfile.prop, sim.committed?.padX ?? next.padX);
+        this.stage.update(sim, this.mode === 'interactive' && !this.seaView.active, padProfile.prop, sim.committed?.padX ?? next.padX);
         sectionStart = performance.now();
-        this.environment.update(sim, this.mode !== 'transparent', !this.host.parentElement?.classList.contains('reduced-motion'));
+        this.environment.update(sim, this.mode !== 'transparent', !this.host.parentElement?.classList.contains('reduced-motion'), !this.seaView.active);
         this.metrics.environmentSubmitMs = performance.now() - sectionStart;
         this.projected.set(next.padX!, next.prop!.contactY, 0).project(this.camera);
         const groundPixels = (1 + this.projected.y) * .5 * this.host.clientHeight;
@@ -598,7 +620,10 @@ export class FireworkRenderer {
         // authored scene again for each render. Restore automatic updates even
         // when a pass throws, so preparation/recovery keeps its normal contract.
         sectionStart = performance.now();
-        this.opaqueDepth.update();
+        const depthUsed = sim.smoke.count > 0 || !this.warmupComplete;
+        this.opaquePass.updateBeforeType = depthUsed ? 'frame' : 'none';
+        if (depthUsed) this.opaqueDepth.update();
+        else this.scene.updateMatrixWorld(true);
         this.metrics.depthSubmitMs = performance.now() - sectionStart;
         const automaticMatrices = this.scene.matrixWorldAutoUpdate;
         this.scene.matrixWorldAutoUpdate = false;
@@ -614,7 +639,16 @@ export class FireworkRenderer {
         }
         this.metrics.submitMs = performance.now() - start;
         this.metrics.frames++;
-        if (this.warmupComplete) { this.readyFrames = Math.min(2, this.readyFrames + 1); if (this.readyFrames < 2) this.scheduleAssetRender(); }
+        if (this.readyFrames < 2) {
+            this.readyFrames++;
+            if (this.readyFrames === 2) {
+                this.startupPresentedAt = performance.now();
+                this.detailTimer = window.setTimeout(() => {
+                    if (!this.disposed) this.loadAssets(['terrace', 'river']);
+                }, DETAIL_DOWNLOAD_DELAY_MS);
+            }
+            this.scheduleAssetRender();
+        }
     }
     diagnostics() {
         let visibleLightCount = 0;
@@ -635,6 +669,8 @@ export class FireworkRenderer {
             authoredAssets: this.host.dataset.assets || 'procedural fallback',
             authoredAssetStates: { ...this.assetStates },
             authoredAssetErrors: { ...this.assetErrors },
+            startupTimings: { warmupStartedMs: this.startupWarmupAt, pipelinesReadyMs: this.startupCompiledAt,
+                firstSceneFramesMs: this.startupPresentedAt, assetSettledMs: { ...this.assetSettledAt } },
             stageLayout: this.layout, ...this.water.diagnostics(), ...this.particles.reflectionDiagnostics(), ...this.environment.riverDiagnostics(this.camera), ...this.environment.skyDiagnostics(),
             ...this.glass?.diagnostics(), renderWarmupComplete: this.warmupComplete, renderReadyFrames: this.readyFrames,
             renderSubmitMs: this.metrics.submitMs, renderFrames: this.metrics.frames,
@@ -652,6 +688,9 @@ export class FireworkRenderer {
     dispose() {
         if (this.disposed) return;
         this.disposed = true;
+        this.assetLifetime.abort();
+        clearTimeout(this.warmupTimer);
+        clearTimeout(this.detailTimer);
         cancelAnimationFrame(this.assetFrame);
         cancelAnimationFrame(this.presentationFrame);
         this.renderer.domElement.removeEventListener('webglcontextlost', this.lossHandler);

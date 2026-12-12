@@ -5,6 +5,33 @@ export type LightPoint = [number, number];
 export type LightStroke = LightPoint[];
 export const SKY_ART_LIMITS = Object.freeze({ characters: 24, lines: 2, strokes: 24, points: 256, seconds: 8 });
 type Paths = readonly (readonly LightPoint[])[];
+export type SkyArtFrame = Readonly<{ x: number; y: number; width: number; height: number }>;
+
+/** A composition uses one unobstructed rectangle for its entire lifetime. */
+export function skyArtFrame(canopy: SkyArtFrame, controls: readonly SkyArtFrame[]): SkyArtFrame {
+ const right = canopy.x + canopy.width, bottom = canopy.y + canopy.height;
+ const blocks = controls.map(control => ({
+  left: Math.max(canopy.x, control.x), top: Math.max(canopy.y, control.y),
+  right: Math.min(right, control.x + control.width), bottom: Math.min(bottom, control.y + control.height),
+ })).filter(block => block.left < block.right && block.top < block.bottom);
+ if (!blocks.length) return canopy;
+ const edges = [canopy.y, bottom, ...blocks.flatMap(block => [block.top, block.bottom])].sort((a,b) => a-b);
+ let best: SkyArtFrame | undefined;
+ let bestScore = 0;
+ for (let i = 0; i < edges.length; i++) for (const end of edges.slice(i + 1)) {
+  const top = edges[i], height = end - top;
+  let left = canopy.x;
+  const occupied = blocks.filter(block => block.top < end && block.bottom > top).sort((a,b) => a.left-b.left);
+  for (const block of [...occupied, { left: right, right }]) {
+   const width = block.left - left;
+   // Prefer a wide band that can still hold two lines or a vertical drawing.
+   const score = Math.max(0, width) ** 1.5 * Math.min(height, canopy.height * .58);
+   if (score > bestScore) { bestScore = score; best = { x: left, y: top, width, height }; }
+   left = Math.max(left, block.right);
+  }
+ }
+ return best ?? canopy;
+}
 const circle: LightPoint[] = Array.from({ length: 13 }, (_, i) => [.5 + .48 * Math.cos(i * Math.PI / 6), .5 + .48 * Math.sin(i * Math.PI / 6)]);
 /** Original centreline alphabet; distinct paths are pen lifts, never connecting bars. */
 export const SKY_GLYPHS: Record<string, Paths> = {
@@ -67,7 +94,18 @@ export function emitSkyArt(sim: Simulation, paths: readonly LightStroke[], forma
   for(let j=0;j<n;j++) segments.push([[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n],[a[0]+(b[0]-a[0])*(j+1)/n,a[1]+(b[1]-a[1])*(j+1)/n]]);
  }
  if (!segments.length || segments.length > limit || sim.trails.count+segments.length>budget.trails || sim.heads.count+sim.reservedHeads+segments.length>sim.heads.capacity) return false;
- const project=(p:LightPoint):[number,number,number] | null => sim.artProjection ? sim.artProjection(p[0],p[1]) : [(p[0]-.5)*sim.width,sim.ground+(1-p[1])*120,0];
+ const frame = sim.artFrame?.();
+ let offsetX = 0, offsetY = 0, scale = 1;
+ if (frame) {
+  const points = paths.flat();
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  const width = Math.max(...xs) - left, height = Math.max(...ys) - top;
+  scale = Math.min(1, frame.width / Math.max(.001, width), frame.height / Math.max(.001, height));
+  offsetX = frame.x + (frame.width - width * scale) / 2 - left * scale;
+  offsetY = Math.max(frame.y, Math.min(top, frame.y + frame.height - height * scale)) - top * scale;
+ }
+ const project=(p:LightPoint):[number,number,number] | null => sim.artProjection ? sim.artProjection(offsetX+p[0]*scale,offsetY+p[1]*scale) : [(p[0]-.5)*sim.width,sim.ground+(1-p[1])*120,0];
  const world=segments.map(([a,b])=>[project(a),project(b)] as const);
  if(world.some(([a,b])=>!a||!b)) return false;
  let index=0;

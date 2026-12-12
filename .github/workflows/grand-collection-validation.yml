@@ -33,7 +33,7 @@ jobs:
           retention-days: 7
   browser:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -84,7 +84,7 @@ jobs:
           retention-days: 7
   controls:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -140,7 +140,7 @@ jobs:
   # a failure in either still fails the complete required Runtime workflow.
   original-platform:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -179,7 +179,7 @@ jobs:
           retention-days: 7
   legacy-realism:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -231,7 +231,7 @@ jobs:
           retention-days: 7
   recovery:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -292,7 +292,7 @@ jobs:
 
   upstream-world:
     needs: engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4

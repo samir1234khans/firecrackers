@@ -1,4 +1,4 @@
-import { SHORELINE_TOWN, SHORELINE_TERRAIN, TOWN_HEIGHT, TOWN_WIDTH, TOWN_PALETTE, WINDOW_PALETTE, bankHeight, shoreZ, roadPoint } from './ShorelineModel.js';
+import { SHORELINE_TOWN, SHORELINE_TERRAIN, TOWN_HEIGHT, TOWN_WIDTH, TOWN_PALETTE, WINDOW_PALETTE, bankHeight, shoreZ, roadPoint, townDepth, townWindowStrength } from './ShorelineModel.js';
 export const SHORELINE_ART_WIDTH=1536,SHORELINE_ART_HEIGHT=256,SHORELINE_ART_WORLD_HEIGHT=165;
 /** Recovery-only perspective approximation of the same relief and mixed buildings. */
 export function shorelineProjection(x:number,y:number,z:number){
@@ -33,10 +33,15 @@ export function makeShorelineArt():HTMLCanvasElement{
   }
   c.restore();
   const buildings=SHORELINE_TOWN.buildings.map((b,index)=>({...b,index})).sort((a,b)=>a.z-b.z);
+  const windows = Array.from({ length: buildings.length }, () => [] as typeof SHORELINE_TOWN.windows);
+  for (const window of SHORELINE_TOWN.windows) if (window.lit) windows[window.building].push(window);
   for(const b of buildings){
     const l=b.x-b.width/2,r=b.x+b.width/2,front=b.z+b.depth/2,back=b.z-b.depth/2,top=b.y+b.height;
     const lightFace=project(r,top,front),farFace=project(r,top,back);
-    polygon([project(l,b.y,front),project(r,b.y,front),lightFace,project(l,top,front)],TOWN_PALETTE[b.tone]);
+    const facade = [project(l,b.y,front), project(r,b.y,front), lightFace, project(l,top,front)];
+    const depth = townDepth(b.x, b.z);
+    polygon(facade, TOWN_PALETTE[b.tone]);
+    c.globalAlpha = depth * .55; polygon(facade, '#1e2935'); c.globalAlpha = 1;
     c.globalAlpha=.66;polygon([project(r,b.y,front),project(r,b.y,back),farFace,lightFace],'#17232d');c.globalAlpha=1;
     if(b.roof){
       const peak=top+Math.min(6,b.width*.33);
@@ -44,8 +49,8 @@ export function makeShorelineArt():HTMLCanvasElement{
       polygon([project(b.x,peak,front),project(b.x,peak,back),project(r,top,back),project(r,top,front)],'#283239');
       polygon([project(l,top,front),project(l,top,back),project(b.x,peak,back),project(b.x,peak,front)],'#17252e');
     }else polygon([project(l,top,front),project(l,top,back),project(r,top,back),project(r,top,front)],'#344047');
-    for(const w of SHORELINE_TOWN.windows){if(w.building!==b.index||!w.lit)continue;
-      const p=project(w.x,w.y,w.z);c.fillStyle=WINDOW_PALETTE[w.tone];c.globalAlpha=.67;
+    for(const w of windows[b.index]){
+      const p=project(w.x,w.y,w.z);c.fillStyle=WINDOW_PALETTE[w.tone];c.globalAlpha=townWindowStrength(w.x, b.z);
       c.fillRect(p.x-w.width*.5,p.y-w.height*.5,w.width,w.height);c.globalAlpha=1;
     }
     if(b.kind==='house'&&b.index%3===0){

@@ -80,6 +80,7 @@ function errorMessage(error: unknown) {
 
 /** Report each decoded enhancement independently; a slow or missing file never holds up the rest. */
 export async function loadWaterfrontAssets(
+  names: readonly WaterfrontAssetName[],
   onLoaded: (name: WaterfrontAssetName, asset: WaterfrontAssets[WaterfrontAssetName]) => void,
   onFailed: (name: WaterfrontAssetName, error: string) => void,
 ): Promise<void> {
@@ -112,9 +113,9 @@ export async function loadWaterfrontAssets(
     { name: 'rocket', load: async () => (await loader.loadAsync(url('rocket.glb'))).scene },
     { name: 'terrace', load: async () => (await loader.loadAsync(url('terrace-v008.glb'))).scene },
     { name: 'sky', load: () => image('waterfront-night-v005.webp') },
-    { name: 'river', load: async () => (await loader.loadAsync(url('river-life-v008.glb'))).scene },
+    { name: 'river', load: async () => (await loader.loadAsync(url('river-life-v009-wide.glb'))).scene },
   ];
-  await Promise.all(tasks.map(({ name, load }) => new Promise<void>(resolve => {
+  await Promise.all(tasks.filter(task => names.includes(task.name)).map(({ name, load }) => new Promise<void>(resolve => {
     let settled = false;
     const deadline = setTimeout(() => {
       settled = true;
@@ -134,6 +135,41 @@ export async function loadWaterfrontAssets(
       resolve();
     });
   })));
+}
+
+type CanoeTextureMaps = Pick<THREE.MeshStandardMaterial, 'map' | 'normalMap' | 'roughnessMap'>;
+export type CanoeDetailMaps = CanoeTextureMaps & Pick<THREE.MeshStandardMaterial, 'metalnessMap'>;
+
+type CanoeMap = keyof CanoeTextureMaps;
+const canoeMapFiles: Record<CanoeMap, string> = {
+  map: 'color', normalMap: 'normal', roughnessMap: 'roughness',
+};
+
+/** The wide GLB contains complete materials. All three detail maps must decode
+ * before a selected canoe can use the higher resolution set. */
+export async function loadCanoeDetailMaps(signal: AbortSignal): Promise<CanoeDetailMaps> {
+  const entries = await Promise.all(Object.entries(canoeMapFiles).map(async ([key, name]) => {
+    const response = await fetch(url(`river-canoe-v008-${name}-2k.png`), { signal });
+    if (!response.ok) throw new Error(`Canoe ${name} map is unavailable`);
+    const blob = await response.blob();
+    const image = new Image();
+    const objectUrl = URL.createObjectURL(blob);
+    try {
+      image.src = objectUrl;
+      await image.decode();
+      return [key, image] as const;
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }));
+  const maps = Object.fromEntries(entries.map(([key, image]) => {
+    const texture = new THREE.Texture(image);
+    texture.colorSpace = key === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    texture.flipY = false;
+    texture.needsUpdate = true;
+    return [key, texture];
+  })) as CanoeTextureMaps;
+  return { ...maps, metalnessMap: maps.roughnessMap };
 }
 
 export function disposeWaterfrontAsset(name: WaterfrontAssetName, asset: WaterfrontAssets[WaterfrontAssetName]) {

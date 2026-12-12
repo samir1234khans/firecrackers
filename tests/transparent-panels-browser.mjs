@@ -8,7 +8,7 @@ import { openPicker, settingsTab, openPanel, selectedLaunch } from './stage-help
 const base = process.env.PANEL_URL || 'http://127.0.0.1:4173/';
 const output = path.resolve(process.argv[2] || 'test-results/transparent-panels');
 const catalog = await readFile(new URL('../src/engine/catalog.ts', import.meta.url), 'utf8');
-const expectedVersion = catalog.match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const expectedVersion = catalog.match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 let releaseText;
 try {
   releaseText = await readFile(new URL('../public/release.json', import.meta.url), 'utf8');

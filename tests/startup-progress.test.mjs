@@ -36,6 +36,17 @@ test('recovery cannot re-hide or re-gate a scene already presented',()=>{
  const p=new StartupProgress();p.initialized(0,assets(9));p.update(assets(0,1),50);
  assert.equal(p.snapshot.phase,'ready');assert.equal(p.snapshot.pending,false);
 });
+test('optional detail can update progress without gating a playable scene', () => {
+ const p = new StartupProgress();
+ p.initialized(0, assets(6, 10, { pending: false, enhancementPending: true }));
+ assert.equal(p.snapshot.pending, false);
+ assert.equal(p.snapshot.completed, 6);
+ assert.equal(p.snapshot.enhancementPending, true);
+ p.update(assets(10, 10, { enhancementPending: false }), 100);
+ assert.equal(p.snapshot.completed, 10);
+ assert.equal(p.snapshot.enhancementPending, false);
+ assert.equal(p.snapshot.phase, 'ready');
+});
 test('startup pause ownership preserves manually paused, overlay and hidden state',()=>{
  const pause=new PauseIntent();pause.setManual(true);pause.block('startup',true);pause.block('startup',false);assert.equal(pause.paused,true);
  pause.setManual(false);pause.block('startup',true);pause.block('overlay',true);pause.block('startup',false);assert.equal(pause.paused,true);

@@ -72,7 +72,7 @@ export async function fingerprintEntries(root = '.') {
 export async function generateRelease() {
   const hash = value => createHash('sha256').update(value).digest('hex');
   const catalog = await readFile('src/engine/catalog.ts', 'utf8');
-  const version = catalog.match(/CONFIG_VERSION\s*=\s*'([^']+)'/)?.[1];
+  const version = catalog.match(/RELEASE_VERSION\s*=\s*'([^']+)'/)?.[1];
   if (!version) throw new Error('Missing release version in the catalog.');
   const lifecycle = await readFile('assets-source/service-worker/cache-lifecycle.template.js','utf8');
   await mkdir('public',{recursive:true});

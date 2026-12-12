@@ -14,17 +14,22 @@ export class AudioEngine {
     /** Audience voices share the existing global budget and are first to yield. */
     consumeAudience(cues: readonly SeaReactionCue[], boats: readonly SeaPose[], span: number) {
         if (!this.enabled || this.suspended || this.disposed || document.hidden || this.context?.state !== 'running') return;
-        void this.loadAudienceSample();
+        if (!this.audienceSample && !this.audienceLoading && !this.audienceFailure) void this.loadAudienceSample();
+        if (!cues.length) return;
+        let audienceVoices = 0;
+        for (const priority of this.priorities.values()) if (priority === 0) audienceVoices++;
         for (const cue of cues) {
-            if (this.voices.size >= 38 || [...this.priorities.values()].filter(priority => priority === 0).length >= 2) break;
+            if (this.voices.size >= 38 || audienceVoices >= 2) break;
             const boat = boats[cue.boat]; if (!boat) continue;
+            const buffer = cue.kind === 'cheer' ? this.audienceSample : this.noise;
+            if (!buffer) continue;
             const c = this.context, source = c.createBufferSource(), filter = c.createBiquadFilter();
-            source.buffer = cue.kind === 'cheer' ? this.audienceSample : this.noise;
-            if (!source.buffer) continue;
-            const distance = Math.abs(boat.z), duration = cue.kind === 'clap' ? .085 : Math.min(1.65, source.buffer.duration);
+            source.buffer = buffer;
+            const distance = Math.abs(boat.z), duration = cue.kind === 'clap' ? .085 : Math.min(1.65, buffer.duration);
             filter.type = 'lowpass'; filter.frequency.value = 3800 / (1 + distance / 240);
             const pan = Math.max(-.85, Math.min(.85, boat.x / Math.max(1, span * .5)));
             this.connect(source, filter, c.currentTime, duration, (cue.kind === 'clap' ? .045 : .035) * cue.strength / (1 + distance / 160), pan, 0);
+            audienceVoices++;
         }
     }
     private async loadAudienceSample() {

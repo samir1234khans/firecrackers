@@ -5,6 +5,13 @@ the actual CC0 weathered canoe, paddle, geometry, original baked UV mapping and
 all three shared 2048-square PBR maps. It does not replace the canoe with a
 procedural hull. The prior v007 master and exported asset remain unchanged.
 
+The browser's wide view uses `river-life-v009-wide.glb`, a derivative of this
+export with 512-square canoe maps. The wide GLB and the three original 2K maps
+can be reproduced with `python assets-source/blender/prepare_river_wide.py`
+using Pillow 10.0.0. The 2K maps retain their original bytes and are requested
+on selecting a canoe close-up. All wide geometry, UVs, canopy maps, scenery
+roots and light anchors come from the checked-in v008 master.
+
 ## Original asset additions
 
 - A smooth curved woven reed shelter with a small sag between structural ribs,

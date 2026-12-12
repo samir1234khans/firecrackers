@@ -1,0 +1,770 @@
+[
+  {
+    "build": "candidate",
+    "label": "idle",
+    "errors": [],
+    "time": 20.000000000000146,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.0,
+      10.0,
+      13.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 1020,
+      "medianDisplayLuma": 14.7
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "saturn-center-early",
+    "errors": [],
+    "time": 23.699999999999935,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.3813829666815748,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.8,
+      41.2,
+      10.0
+    ],
+    "brightestWaterStrip": {
+      "centerX": 640,
+      "medianDisplayLuma": 57.4
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "saturn-center-open",
+    "errors": [],
+    "time": 23.99999999999992,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.43851816584121217,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.8,
+      44.2,
+      10.0
+    ],
+    "brightestWaterStrip": {
+      "centerX": 640,
+      "medianDisplayLuma": 60.4
+    },
+    "preview": "candidate-saturn-center-open.webp"
+  },
+  {
+    "build": "candidate",
+    "label": "saturn-center-cool",
+    "errors": [],
+    "time": 26.349999999999785,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.0855389921734695,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.9,
+      20.5,
+      11.8
+    ],
+    "brightestWaterStrip": {
+      "centerX": 640,
+      "medianDisplayLuma": 27.2
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-right-early",
+    "errors": [],
+    "time": 55.14999999999815,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.27886592633805934,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.0,
+      26.9,
+      12.4
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 42.9
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-right-open",
+    "errors": [],
+    "time": 55.449999999998134,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.32064298937471214,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.0,
+      28.8,
+      12.2
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 45.4
+    },
+    "preview": "candidate-willow-right-open.webp"
+  },
+  {
+    "build": "candidate",
+    "label": "willow-right-cool",
+    "errors": [],
+    "time": 57.799999999998,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.06254581975181589,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      12.9,
+      16.4,
+      11.9
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 31.5
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-left-early",
+    "errors": [],
+    "time": 86.49999999999638,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.27886592633805934,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      18.0,
+      9.2,
+      13.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 46.2
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-left-open",
+    "errors": [],
+    "time": 86.79999999999636,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.32064298937471214,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      18.2,
+      9.2,
+      13.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 48.4
+    },
+    "preview": "candidate-willow-left-open.webp"
+  },
+  {
+    "build": "candidate",
+    "label": "willow-left-cool",
+    "errors": [],
+    "time": 89.14999999999623,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.06254581975181589,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.9,
+      9.2,
+      12.9
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 26.6
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-far-left-early",
+    "errors": [],
+    "time": 119.0166666666612,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.28451362179119477,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      13.3,
+      10.2,
+      11.0
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 15.2
+    }
+  },
+  {
+    "build": "candidate",
+    "label": "willow-far-left-open",
+    "errors": [],
+    "time": 119.31666666666118,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.31370867585168033,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      13.3,
+      10.9,
+      10.8
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 15.3
+    },
+    "preview": "candidate-willow-far-left-open.webp"
+  },
+  {
+    "build": "candidate",
+    "label": "willow-far-left-cool",
+    "errors": [],
+    "time": 121.66666666666104,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.06085002969105036,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      12.0,
+      11.8,
+      9.2
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 18.7
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "idle",
+    "errors": [],
+    "time": 20.000000000000146,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.0,
+      10.0,
+      13.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 1020,
+      "medianDisplayLuma": 14.9
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "saturn-center-early",
+    "errors": [],
+    "time": 23.699999999999935,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.3813829666815748,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      55.6,
+      79.7,
+      43.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 716,
+      "medianDisplayLuma": 81.7
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "saturn-center-open",
+    "errors": [],
+    "time": 23.99999999999992,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.43851816584121217,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      58.4,
+      81.7,
+      46.4
+    ],
+    "brightestWaterStrip": {
+      "centerX": 716,
+      "medianDisplayLuma": 83.4
+    },
+    "preview": "baseline-saturn-center-open.webp"
+  },
+  {
+    "build": "baseline",
+    "label": "saturn-center-cool",
+    "errors": [],
+    "time": 26.349999999999785,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -1.139007215881041,
+        "y": 123.57653188280379,
+        "z": -70,
+        "energy": 0.0855389921734695,
+        "r": 0.5884749999999983,
+        "g": 0.5987000000000026,
+        "b": 0.6600000000000004
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      26.2,
+      42.5,
+      23.9
+    ],
+    "brightestWaterStrip": {
+      "centerX": 640,
+      "medianDisplayLuma": 44.6
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-right-early",
+    "errors": [],
+    "time": 55.14999999999815,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.27886592633805934,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      23.0,
+      58.2,
+      46.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 868,
+      "medianDisplayLuma": 60.7
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-right-open",
+    "errors": [],
+    "time": 55.449999999998134,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.32064298937471214,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      25.1,
+      60.4,
+      48.6
+    ],
+    "brightestWaterStrip": {
+      "centerX": 868,
+      "medianDisplayLuma": 62.6
+    },
+    "preview": "baseline-willow-right-open.webp"
+  },
+  {
+    "build": "baseline",
+    "label": "willow-right-cool",
+    "errors": [],
+    "time": 57.799999999998,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": 70.39819590625056,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.06254581975181589,
+        "r": 1,
+        "g": 0.5039554214051656,
+        "b": 0.07201293437459756
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      17.3,
+      37.5,
+      27.1
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 43.7
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-left-early",
+    "errors": [],
+    "time": 86.49999999999638,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.27886592633805934,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      56.0,
+      41.4,
+      28.4
+    ],
+    "brightestWaterStrip": {
+      "centerX": 412,
+      "medianDisplayLuma": 58.7
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-left-open",
+    "errors": [],
+    "time": 86.79999999999636,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.32064298937471214,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      56.9,
+      43.0,
+      29.7
+    ],
+    "brightestWaterStrip": {
+      "centerX": 488,
+      "medianDisplayLuma": 61.0
+    },
+    "preview": "baseline-willow-left-open.webp"
+  },
+  {
+    "build": "baseline",
+    "label": "willow-left-cool",
+    "errors": [],
+    "time": 89.14999999999623,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -70.39819590625142,
+        "y": 118.35045142351134,
+        "z": -62,
+        "energy": 0.06254581975181589,
+        "r": 1,
+        "g": 0.5078680670737958,
+        "b": 0.07310467955823698
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      26.1,
+      20.2,
+      17.2
+    ],
+    "brightestWaterStrip": {
+      "centerX": 488,
+      "medianDisplayLuma": 40.4
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-far-left-early",
+    "errors": [],
+    "time": 119.0166666666612,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.28451362179119477,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.9,
+      12.2,
+      12.2
+    ],
+    "brightestWaterStrip": {
+      "centerX": 564,
+      "medianDisplayLuma": 16.5
+    }
+  },
+  {
+    "build": "baseline",
+    "label": "willow-far-left-open",
+    "errors": [],
+    "time": 119.31666666666118,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.31370867585168033,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.9,
+      12.6,
+      12.2
+    ],
+    "brightestWaterStrip": {
+      "centerX": 564,
+      "medianDisplayLuma": 16.4
+    },
+    "preview": "baseline-willow-far-left-open.webp"
+  },
+  {
+    "build": "baseline",
+    "label": "willow-far-left-cool",
+    "errors": [],
+    "time": 121.66666666666104,
+    "assets": "smoke,paper,normal,flame,rocket,terrace,sky,river,moon",
+    "lights": [
+      {
+        "x": -453.84378651176957,
+        "y": 202.79249384693807,
+        "z": -1012.88,
+        "energy": 0.06085002969105036,
+        "r": 1,
+        "g": 0.5013064704519153,
+        "b": 0.0709298431593076
+      }
+    ],
+    "waterline": 0.49999999999991196,
+    "hz": 15,
+    "targets": 1,
+    "areaMedianDisplayLuma": [
+      11.9,
+      12.1,
+      9.9
+    ],
+    "brightestWaterStrip": {
+      "centerX": 944,
+      "medianDisplayLuma": 18.9
+    }
+  }
+]
