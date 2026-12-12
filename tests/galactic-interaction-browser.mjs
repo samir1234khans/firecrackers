@@ -7,7 +7,7 @@ const base = process.env.GALACTIC_URL || 'http://127.0.0.1:4173/';
 const output = path.resolve(process.argv[2] || 'test-results/galactic-interaction');
 await mkdir(output, { recursive: true });
 const catalog = await readFile(new URL('../src/engine/catalog.ts', import.meta.url), 'utf8');
-const expectedVersion = catalog.match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const expectedVersion = catalog.match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 const report = { url: base, expectedVersion, method: 'Headless software WebGL and Canvas; real DOM mouse/CDP touch, controlled visibility and QA shared time; no hardware/mobile performance claim', checks: [], errors: [], failed: null };
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
 let current;

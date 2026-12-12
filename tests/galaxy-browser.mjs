@@ -11,7 +11,7 @@ import { qualifyGalacticSky } from './galactic-checks.mjs';
 const base = process.env.GALAXY_URL || 'http://127.0.0.1:4183/';
 const output = path.resolve(process.argv[2] || 'test-results/galaxy');
 const catalog = await readFile(new URL('../src/engine/catalog.ts', import.meta.url), 'utf8');
-const expectedVersion = catalog.match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const expectedVersion = catalog.match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 const expectedAssetCount = 9;
 const seed = 20260916;
 const headless = process.env.GALAXY_HEADLESS === '1';

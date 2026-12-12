@@ -12,7 +12,7 @@ const base = process.env.VIDEO_FLOW_URL || 'http://127.0.0.1:4173/';
 const only = process.env.VIDEO_FLOW_PROJECT || '';
 await mkdir(output, { recursive: true });
 let server, browser;
-const build = (await readFile('src/engine/catalog.ts', 'utf8')).match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const build = (await readFile('src/engine/catalog.ts', 'utf8')).match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 const report = { url: base, build, browser: 'Chromium / software WebGL 2', checks: [], consoleErrors: [], expectedHostOfflineErrors: [], failedRequests: [], warnings: [], screenshots: [], failed: null };
 const cases = [];
 const record = (name, details = {}) => { report.checks.push({ name, result: 'passed', ...details }); console.log('PASS', name, JSON.stringify(details)); };

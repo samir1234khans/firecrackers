@@ -8,7 +8,7 @@ import path from 'node:path';
 const output = path.resolve(process.argv[2] || '/tmp/firecrackers-grand');
 const base = process.env.GRAND_URL || 'http://127.0.0.1:4173/';
 const only = process.env.GRAND_PROJECT || '';
-const build = (await readFile('src/engine/catalog.ts', 'utf8')).match(/CONFIG_VERSION\s*=\s*'([^']+)'/)[1];
+const build = (await readFile('src/engine/catalog.ts', 'utf8')).match(/RELEASE_VERSION\s*=\s*'([^']+)'/)[1];
 const names = ['Aurora Crown', 'Ruby Dahlia', 'Sapphire Saturn', 'Phoenix Palm', 'Opal Supernova'];
 const ids = ['aurora-crown', 'ruby-dahlia', 'sapphire-saturn', 'phoenix-palm', 'opal-supernova'];
 const report = { url: base, build, source: process.env.GITHUB_SHA || 'local', checks: [], errors: [], warnings: [], screenshots: [], failed: null };

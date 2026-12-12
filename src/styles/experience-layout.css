@@ -16,7 +16,12 @@
   }
 }
 @media (max-width: 700px) and (max-height: 600px) {
-  .fireworks-app .startup-ready-note { top: calc(124px + env(safe-area-inset-top)); }
+  /* Three 48 px launch columns can reach this high on short phones. */
+  .fireworks-app .startup-ready-note {
+    top: calc(124px + env(safe-area-inset-top));
+    box-sizing: border-box;
+    max-width: min(18rem, calc(100vw - 172px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
 }
 .fireworks-app:has(.recording-control) .show-progress,
 .fireworks-app:has(.recording-control) .startup-ready-note,
