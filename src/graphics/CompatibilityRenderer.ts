@@ -1,11 +1,11 @@
 import { WORLD_CAPABILITIES } from './SceneCapabilities';
 import type { SceneCapabilities } from './SceneCapabilities';
 import { burstDepth, recedingShellSize } from '../engine/LegacyRealism';
-import { starColor, aerialTransmission } from '../engine/StarAppearance.js';
+import { starColor, aerialTransmission, starAperture, trailExposure } from '../engine/StarAppearance.js';
 import { SmokeOcclusion } from '../engine/SmokeOcclusion.js';
 import { CINEMA_BASE_EXPOSURE } from '../engine/CinematicResponse.js';
 import { canopyAlpha, canopyStretch, illuminateSmoke } from '../engine/SmokeCanopy.js';
-import { BURST_LIGHT_CAPACITY, burstLightEnergy, gatherBurstLighting, limitBurstRadiance } from '../engine/BurstLighting.js';
+import { BURST_LIGHT_CAPACITY, burstLightEnergy, gatherBurstLighting, limitBurstRadiance, mistExposure } from '../engine/BurstLighting.js';
 import { measureStage, stageFraming, waterfrontHorizon } from '../engine/StageLayout';
 import type { StageLayout } from '../engine/StageLayout';
 import { resolveScreenLaunchProfile, resolveLaunchAimScreenX, resolveLegacyLaunchProfile, legacyCompositionScale, signatureCompositionScale } from '../engine/LaunchProfile';
@@ -16,7 +16,7 @@ import type { LaunchPropComposition, LaunchBounds } from '../engine/LaunchCompos
 import { signatureBody } from '../engine/FlagshipEffects';
 import { signatureEnvelope, effectEnvelope } from '../engine/SignatureDiagnostics';
 import { carrierTint } from '../engine/GrandEffects';
-import { BUDGETS, FAMILIES, ROCKET_PROFILES, clamp, familyIndex, randomStream } from '../engine/catalog';
+import { BUDGETS, FAMILIES, ROCKET_PROFILES, clamp, familyIndex, hash01, randomStream } from '../engine/catalog';
 import type { FamilyId, Quality } from '../engine/catalog';
 import type { Simulation, Rocket } from '../engine/Simulation';
 import type { RendererPort } from '../engine/RendererPort';
@@ -29,9 +29,10 @@ import { sampleWater, sampleWaterHeight, updateWaterFrame, waterDisplacementBoun
 import type { WaterFrame, WaterSample } from './WaterWaves';
 import { boundGlassSurfaces } from './GlassMath';
 import type { GlassSurface } from './GlassMath';
-import { makeGalaxySky } from './GalaxySky';
+import { makeGalaxySky, paintNightPanorama } from './GalaxySky';
 import type { SkyState } from '../engine/SkyState';
 import { CELESTIAL_LIMITS, celestialDiagnostics, createCelestialFrame, updateCelestialFrame } from './CelestialScene';
+import { SHORE_LIGHTS, shoreLightU } from './ShorelineModel';
 import { ShorelineCanvas } from './ShorelineCanvas';
 import { resolveShorelineLaunch } from './ShorelineLaunch';
 import { CanvasSeaFleet } from './CanvasSeaFleet';
@@ -51,6 +52,8 @@ export class CompatibilityRenderer implements RendererPort {
     readonly backend = 'Canvas 2D · compatibility';
     readonly metrics = { renderPixels: 0, submitMs: 0, frames: 0 };
     private readonly moonImage = new Image();
+    private readonly panoramaImage = new Image();
+    private readonly moonHalo: CanvasGradient;
     private readonly fallbackMoon = this.makeFallbackMoon();
     private moonStartedAt = 0;
     private moonDeadline = 0;
@@ -77,6 +80,7 @@ export class CompatibilityRenderer implements RendererPort {
     private placementNode: HTMLElement | null = null;
     private groundValue = '';
     private placementValue = '';
+    private readonly rippleArt = this.makeRippleArt();
     private readonly waterFacetPose = new Float64Array(96 * 3);
     private reflectedWaterHeads = 0;
     private riverContactChecksum = 0;
@@ -163,6 +167,7 @@ export class CompatibilityRenderer implements RendererPort {
     private readonly glows = new Map<string, HTMLCanvasElement>();
     private readonly starTone = new Float32Array(3);
     private readonly occlusion = new SmokeOcclusion();
+    private readonly mistGain = new Float32Array(BURST_LIGHT_CAPACITY);
     private readonly burstWash = new Float32Array(7);
     private readonly tintMask = document.createElement('canvas');
     private readonly tintContext = this.tintMask.getContext('2d')!;
@@ -357,6 +362,28 @@ export class CompatibilityRenderer implements RendererPort {
     private drawRiverReflections(time: number) {
         const c = this.ctx;
         this.riverReflectionChecksum = 0;
+        if (this.sea && this.capabilities.shoreline) {
+            const portrait = this.width / this.height < .72, start = this.waterHorizon() + 3;
+            // Divide the existing 40/80-fragment budget among the real quay
+            // lights. The wider spaces between nearby glints suggest depth.
+            const budget = this.sim.quality === 'low' ? 40 : 80;
+            for (let i = 0; i < SHORE_LIGHTS.length; i++) {
+                const lamp = SHORE_LIGHTS[i], anchor = shoreLightU(lamp.x, portrait) * this.width;
+                if (anchor < -10 || anchor > this.width + 10) continue;
+                const count = Math.floor(budget / SHORE_LIGHTS.length) + Number(i < budget % SHORE_LIGHTS.length);
+                c.fillStyle = lamp.tone;
+                for (let j = 0; j < count; j++) {
+                    const d = j / count, phase = i * 2.39 + j * 1.67;
+                    const wave = Math.sin(phase + time * .63), cross = Math.sin(phase * 4.2 - time * .31);
+                    const y = start + d * (14 + d * 22) + wave * (1 + d);
+                    const x = anchor + cross * (1 + d * 5), width = (2 + d * 5) * (1 + wave * .54);
+                    this.riverReflectionChecksum += x + y * (j + 1) + width;
+                    c.globalAlpha = lamp.strength * (1 - d) * (.35 + cross * .16);
+                    c.fillRect(x - width * .5, y, width, .8 + d * .45);
+                }
+            }
+            return;
+        }
         c.fillStyle = '#ae8252';
         for (const lamp of this.riverArt.lamps) {
             if (this.sea && this.riverArt.lamps.indexOf(lamp) >= 4) continue;
@@ -425,6 +452,16 @@ export class CompatibilityRenderer implements RendererPort {
         const ctx = this.canvas.getContext('2d', { alpha: true });
         if (!ctx) throw new Error('This browser cannot create a drawing canvas.');
         this.ctx = ctx;
+        // Radius is in lunar units. The transform is applied at draw time, so a
+        // resize or drift does not need to regenerate the scattering profile.
+        this.moonHalo = ctx.createRadialGradient(0, 0, 0, 0, 0, 7);
+        this.moonHalo.addColorStop(0, '#c9e3ff99');
+        this.moonHalo.addColorStop(1 / 7, '#c9e3ff99');
+        this.moonHalo.addColorStop(1.25 / 7, '#a6cfff63');
+        this.moonHalo.addColorStop(1.8 / 7, '#85b7ff41');
+        this.moonHalo.addColorStop(2.8 / 7, '#6ca3ff20');
+        this.moonHalo.addColorStop(4.4 / 7, '#628fff09');
+        this.moonHalo.addColorStop(1, '#628fff00');
         this.tintMask.width = 1024; this.tintMask.height = 128;
         // Fixed 128px scratch and mask, never resized or allocated by pointer movement.
         this.starResponse.width = this.starResponse.height = 128;
@@ -443,6 +480,14 @@ export class CompatibilityRenderer implements RendererPort {
         this.moonStartedAt = performance.now();
         this.moonDeadline = window.setTimeout(() => this.settleMoon(false), 60_000);
         this.moonImage.src = `${import.meta.env.BASE_URL}art/moon-lro-v001.png`;
+        // The optional same-origin panorama fills behind the existing field.
+        // The gradient remains playable when the image is unavailable.
+        this.panoramaImage.onload = () => {
+            if (this.disposed) return;
+            paintNightPanorama(this.celestialArt.stars.getContext('2d')!, this.panoramaImage, true);
+            this.render();
+        };
+        this.panoramaImage.src = `${import.meta.env.BASE_URL}art/waterfront-night-v005.webp`;
         this.initialized = true;
         this.host.replaceChildren(this.canvas);
         this.host.dataset.backend = this.backend;
@@ -572,22 +617,53 @@ export class CompatibilityRenderer implements RendererPort {
     private tone(r: number, g: number, b: number) {
         return `rgb(${Math.round(clamp(r, 0, 1) * 255)},${Math.round(clamp(g, 0, 1) * 255)},${Math.round(clamp(b, 0, 1) * 255)})`;
     }
-    private glow(x: number, y: number, radius: number, tone: string, alpha: number) {
+    private glow(x: number, y: number, radius: number, tone: string, alpha: number, spark = false) {
         if (alpha < .005 || x < -radius || x > this.width + radius || y < -radius || y > this.height + radius) return;
-        let sprite = this.glows.get(tone);
+        const key = spark ? 'spark:' + tone : tone;
+        let sprite = this.glows.get(key);
         if (!sprite) {
             sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
             const c = sprite.getContext('2d')!;
             const gradient = c.createRadialGradient(16, 16, 0, 16, 16, 16);
-            gradient.addColorStop(0, '#fff7dc'); gradient.addColorStop(.1, tone);
-            gradient.addColorStop(.3, tone); gradient.addColorStop(1, 'transparent');
+            if (spark) {
+                // The centre stays nearly white while the shoulder and halo
+                // retain the family hue, with no per-frame gradient creation.
+                const tint = tone.replace('rgb(', 'rgba(').slice(0, -1);
+                gradient.addColorStop(0, '#fff9e8');
+                gradient.addColorStop(.075, '#fff4de');
+                gradient.addColorStop(.155, tone);
+                gradient.addColorStop(.29, tint + ',.31)');
+                gradient.addColorStop(.55, tint + ',.085)');
+                gradient.addColorStop(1, tint + ',0)');
+            } else {
+                gradient.addColorStop(0, '#fff7dc'); gradient.addColorStop(.1, tone);
+                gradient.addColorStop(.3, tone); gradient.addColorStop(1, 'transparent');
+            }
             c.fillStyle = gradient; c.fillRect(0, 0, 32, 32);
             // Bounded cache: family variation may never grow storage indefinitely.
             if (this.glows.size >= 128) this.glows.delete(this.glows.keys().next().value!);
-            this.glows.set(tone, sprite);
+            this.glows.set(key, sprite);
         }
         this.ctx.globalAlpha = clamp(alpha, 0, 1);
         this.ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+    }
+    /** Small, seeded, feathered highlights for the compatibility surface.
+     * Two displaced crops share the same tile at any viewport and quality. */
+    private makeRippleArt() {
+        const tile = document.createElement('canvas');
+        tile.width = 512; tile.height = 192;
+        const c = tile.getContext('2d')!, random = randomStream(271829);
+        const streak = c.createLinearGradient(-1, 0, 1, 0);
+        streak.addColorStop(0, '#93bdff00'); streak.addColorStop(.5, '#93bdff'); streak.addColorStop(1, '#93bdff00');
+        c.fillStyle = streak;
+        for (let i = 0; i < 1850; i++) {
+            const depth = random() ** 1.3;
+            c.setTransform((3 + depth * 10) * (.35 + random()), (random() - .5) * depth * 1.4,
+                0, .5 + depth * random() * 1.8, random() * tile.width, depth * tile.height);
+            c.globalAlpha = random() ** 2 * .36;
+            c.fillRect(-1, -.5, 2, 1);
+        }
+        return tile;
     }
     private drawWater() {
         this.reflectedWaterHeads = 0;
@@ -597,7 +673,7 @@ export class CompatibilityRenderer implements RendererPort {
         if (!this.waterGradient || this.waterGradientHorizon !== horizon) {
             this.waterGradientHorizon = horizon;
             this.waterGradient = c.createLinearGradient(0, horizon, 0, this.height);
-            this.waterGradient.addColorStop(0, '#0b1925'); this.waterGradient.addColorStop(.28, '#081322'); this.waterGradient.addColorStop(1, '#040a11');
+            this.waterGradient.addColorStop(0, '#1a2842'); this.waterGradient.addColorStop(.28, '#0c1a33'); this.waterGradient.addColorStop(1, '#040818');
         }
         c.globalAlpha = 1; c.fillStyle = this.waterGradient; c.fillRect(0, horizon, this.width, this.height - horizon);
         c.fillStyle = '#090f17'; c.beginPath(); c.moveTo(0, horizon);
@@ -610,6 +686,12 @@ export class CompatibilityRenderer implements RendererPort {
           this.drawSurfaceTint(this.riverArt.homes, 0, horizon - shoreHeight + 1, this.width, shoreHeight);
         }
         c.save(); c.beginPath(); c.rect(0, horizon + 2, this.width, waterHeight - 2); c.clip(); c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = .28;
+        c.drawImage(this.rippleArt, 36 + Math.sin(riverTime * .08) * 36, 0, 440, 192,
+            0, horizon, this.width, waterHeight);
+        c.globalAlpha = .21;
+        c.drawImage(this.rippleArt, 83 + Math.cos(riverTime * .11) * 70, 6, 355, 186,
+            0, horizon, this.width, waterHeight);
         // Broad shell-coloured incident light is separate from the moon path and
         // bounded reflected particles. All twelve sources survive Low quality.
         for (let i = 0; i < Math.min(BURST_LIGHT_CAPACITY, s.lights.length); i++) {
@@ -617,21 +699,34 @@ export class CompatibilityRenderer implements RendererPort {
             if (energy < .001) continue;
             const point = this.project(light.x, light.y, light.z);
             c.save(); c.translate(point.x, horizon + waterHeight * .43);
-            c.scale(Math.max(52, this.width * .28), waterHeight * .75);
+            c.scale(Math.max(52, this.width * .19), waterHeight * .80);
             const wash = c.createRadialGradient(0, 0, 0, 0, 0, 1);
             wash.addColorStop(0, this.tone(light.r, light.g, light.b));
             wash.addColorStop(.16, this.tone(light.r, light.g, light.b)); wash.addColorStop(1, 'transparent');
-            c.fillStyle = wash; c.globalAlpha = energy * .32 / (1 + this.burstWash[6] * .60);
+            const incident = energy / (1 + this.burstWash[6] * .60);
+            c.fillStyle = wash; c.globalAlpha = incident * .40;
             c.fillRect(-1, -1, 2, 2); c.restore();
+            // Split each source's wash into small facet glints, sharing a
+            // fixed total budget even when a dozen shells overlap.
+            const count = Math.floor((s.quality === 'low' ? 48 : 96) / Math.max(1, s.lights.length));
+            c.fillStyle = this.tone(light.r, light.g, light.b);
+            for (let j = 0; j < count; j++) {
+                const phase = j * 2.399 + i * 1.37, d = (j + .5 + Math.sin(phase) * .41) / count;
+                const cross = Math.sin(phase * 3.2 + riverTime * .49), wave = Math.sin(phase - riverTime * .72);
+                const center = point.x + cross * (.016 + d * .044) * this.width;
+                const width = (.006 + d * .032) * this.width * (1 + wave * .52);
+                c.globalAlpha = incident * (.44 + wave * .24) * (1 - cross * cross * .76);
+                c.fillRect(center - width * .5, horizon + d * waterHeight + wave * 2, width, .65 + d);
+            }
         }
         // Low-frequency sky response on long swells retains dark troughs.
         // Twelve finite interrupted patches avoid full-width ruled stripes.
-        c.strokeStyle = '#213d58'; c.lineCap = 'round';
+        c.strokeStyle = '#487cb7'; c.lineCap = 'round';
         for (let band = 0; band < 12; band++) {
             const depth = (band + .5 + Math.sin(band * 2.399) * .31) / 12, y = horizon + depth * waterHeight;
             const length = this.width * (.14 + .10 * (1 + Math.sin(band * 1.73)) * .5);
             const left = ((band * .61803398875 + .12) % 1) * this.width - length * .35;
-            c.globalAlpha = .05 + Math.max(0, Math.sin(band * .71 - riverTime * .18)) * .04;
+            c.globalAlpha = .045 + Math.max(0, Math.sin(band * .71 - riverTime * .18)) * .068;
             c.lineWidth = .8 + depth * 2.2; c.beginPath();
             for (let segment = 0; segment <= 8; segment++) {
                 const x = left + segment / 8 * length;
@@ -648,26 +743,34 @@ export class CompatibilityRenderer implements RendererPort {
         // Additive surface fragments commute. Keep the same exact phase values
         // in a preallocated buffer and batch by colour, avoiding 192 style
         // changes per frame without reducing detail or altering hull sampling.
-        c.fillStyle = '#9bacbf';
+        c.save(); c.translate(moonX, horizon + waterHeight * .48);
+        c.scale(this.moonFrame.radius * 3.4, waterHeight * .77);
+        const sheen = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        sheen.addColorStop(0, '#749ce8'); sheen.addColorStop(1, 'transparent');
+        c.fillStyle = sheen; c.globalAlpha = .17 * ((this.moonFrame as MoonFrame).illumination ?? 1);
+        c.fillRect(-1, -1, 2, 2); c.restore();
+        c.fillStyle = '#cadfff';
         for (let i = 0; i < 96; i++) {
             const depth = ((i + .5 + Math.sin(i * 2.399) * .32) / 96) ** 1.16;
             const baseY = horizon + depth * waterHeight;
             this.sampleScreenWater(moonX, baseY, this.waterSample);
             const crossing = Math.sin(i * 2.399 + riverTime * .67) * Math.sin(i * .79 - riverTime * .43);
             const facet = clamp(.68 + crossing * .38 + this.waterSample.slopeZ * 11, .12, 1);
-            const drift = Math.sin(i * .37 + riverTime * .21) * (1 + depth * 12) + this.waterSample.slopeX * this.width * depth * .25;
-            const halfWidth = (1 + depth * this.width * .068) * (.49 + crossing * .34);
-            const y = baseY - this.waterSample.height * (3 + depth * 12);
+            const drift = Math.sin(i * 2.17 + riverTime * .21) * (2 + depth * this.moonFrame.radius * 1.25) + this.waterSample.slopeX * this.width * depth * .25;
+            const halfWidth = (3 + depth * this.moonFrame.radius * 1.12) * (.52 + crossing * .32);
+            const y = baseY - this.waterSample.height * (3 + depth * 12) + crossing * (1 + depth * 2.4);
             this.waterFacetPose[i * 3] = depth; this.waterFacetPose[i * 3 + 1] = baseY; this.waterFacetPose[i * 3 + 2] = crossing;
-            c.globalAlpha = (.029 + depth * .115) * facet * ((this.moonFrame as MoonFrame).illumination ?? 1);
-            c.fillRect(moonX + drift - halfWidth, y, halfWidth * 2, .45 + depth * .8);
+            c.globalAlpha = (.27 + Math.sin(depth * Math.PI) * .58) * facet * facet * ((this.moonFrame as MoonFrame).illumination ?? 1);
+            c.beginPath();
+            c.ellipse(moonX + drift, y, halfWidth, .44 + depth * .64, crossing * .08, 0, Math.PI * 2);
+            c.fill();
         }
-        c.fillStyle = '#4a687e';
+        c.fillStyle = '#779ad4';
         for (let i = 0; i < 96; i++) {
             const depth = this.waterFacetPose[i * 3], baseY = this.waterFacetPose[i * 3 + 1], crossing = this.waterFacetPose[i * 3 + 2];
             const x = ((i * .61803398875 + riverTime * .0014) % 1) * this.width;
             const ambientHeight = this.screenWaterHeight(x, baseY);
-            c.globalAlpha = (.034 + depth * .065) * (.7 + crossing * .3);
+            c.globalAlpha = (.063 + depth * .11) * (.7 + crossing * .3);
             c.fillRect(x, baseY - ambientHeight * (3 + depth * 12), 1 + depth * (8 + i % 7 * 3), .4 + depth * .5);
         }
         this.drawRiverReflections(riverTime);
@@ -680,15 +783,19 @@ export class CompatibilityRenderer implements RendererPort {
             const elevation = Math.max(0, (horizon - point.y) / this.height);
             if (elevation <= 0) continue;
             this.reflectedWaterHeads++;
-            const reflected = horizon + waterHeight * elevation / (.46 + elevation);
+            // Scatter by persistent particle ID, so newly formed, tightly
+            // clustered heads do not merge into one clipped horizontal bar.
+            const spread = (hash01(p.id[i], 612) - .5) * Math.min(48, waterHeight * .22);
+            const reflected = horizon + waterHeight * elevation / (.46 + elevation) + spread;
             c.fillStyle = this.tone(p.r[i], p.g[i], p.b[i]);
             // Three adjacent marks belong to one coherent wave facet. Sample
             // its center once; hull contacts retain their exact four-point field.
             const facetHeight = this.screenWaterHeight(point.x, reflected + 3);
             for (let j = 0; j < 3; j++) {
                 const baseY = reflected + j * 3;
-                const y = baseY - facetHeight * 9, ripple = Math.sin(y * .7 + riverTime * 2) * Math.sin(i * 1.37 - riverTime * .43);
-                c.globalAlpha = p.gain[i] * Math.max(0, 1 - p.age[i] / p.life[i]) * (s.reducedFlashes ? .10 : .16) * (1 - j * .2);
+                const y = baseY - facetHeight * 9, ripple = Math.sin(y * .7 + riverTime * 2) * Math.sin(p.id[i] * 1.37 - riverTime * .43);
+                c.globalAlpha = p.gain[i] * Math.min(1, p.age[i] * 4) * Math.max(0, 1 - p.age[i] / p.life[i])
+                    * (s.reducedFlashes ? .16 : .26) * (1 - j * .2);
                 c.fillRect(point.x + ripple * 4 - 2, y, 3 + (ripple + 1) * 4, 1);
             }
         }
@@ -696,7 +803,9 @@ export class CompatibilityRenderer implements RendererPort {
         this.drawRiverBoats(); c.globalAlpha = 1;
         if (terraceY >= this.height) return;
         const terraceHeight = this.height - terraceY;
-        c.fillStyle = '#111c27'; c.fillRect(0, terraceY, this.width, terraceHeight);
+        const stone = c.createLinearGradient(0, terraceY, 0, this.height);
+        stone.addColorStop(0, '#253249'); stone.addColorStop(.08, '#182232'); stone.addColorStop(1, '#0a111d');
+        c.fillStyle = stone; c.fillRect(0, terraceY, this.width, terraceHeight);
         c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35;
         c.fillStyle = this.tone(this.burstWash[0], this.burstWash[1], this.burstWash[2]);
         c.fillRect(0, terraceY, this.width, terraceHeight); c.restore();
@@ -720,6 +829,27 @@ export class CompatibilityRenderer implements RendererPort {
             }
         }
         c.stroke(this.terraceLines);
+        if (this.capabilities.enhanced && !this.boatViewActive()) {
+            // Match the bronze pair on the 3D terrace, including reflected
+            // colour on the stone. The close boat view has no foreground.
+            const size = Math.min(1.4, terraceHeight / 58, this.width / 700);
+            const offset = Math.min(this.width * .39, this.height * .46);
+            for (const side of [-1, 1]) {
+                c.save();
+                c.translate(this.width * .5 + side * offset, terraceY + terraceHeight * .55);
+                c.scale(size, size);
+                c.save(); c.scale(1, .23);
+                this.glow(0, 1, 53, '#ff9b42', .24); c.restore();
+                c.fillStyle = '#41251a'; c.fillRect(-8, -25, 16, 25);
+                c.fillStyle = '#f2a152'; c.fillRect(-8, -23, 16, 14);
+                c.fillStyle = '#ffedb6'; c.fillRect(-6, -23, 12, 13);
+                c.fillStyle = '#79543d'; c.fillRect(-6, -23, 1, 14); c.fillRect(4, -23, 1, 14);
+                c.beginPath(); c.ellipse(0, -25, 9, 2.4, 0, 0, 2 * Math.PI); c.fill();
+                c.globalCompositeOperation = 'lighter';
+                this.glow(0, -16, 44, '#ff7827', .19);
+                c.scale(.34, 1); this.glow(0, 12, 17, '#ffaa52', .16); c.restore();
+            }
+        }
     }
     private drawCelestialResponse(left: number, top: number, width: number, height: number, strength: number) {
         const frame = this.celestialFrame;
@@ -771,6 +901,11 @@ export class CompatibilityRenderer implements RendererPort {
         const wrap=c.createLinearGradient(-w/2,0,w/2,0);
         wrap.addColorStop(0,'#1d3147');wrap.addColorStop(.4,signatureBody[r.family-10]??'#657c91');wrap.addColorStop(1,'#1d3147');
         c.fillStyle=wrap;c.fillRect(-w/2,lower,w,h);c.strokeStyle='#928267';c.lineWidth=.04;c.strokeRect(-w/2,lower,w,h);
+        c.fillStyle='#dfb875';
+        for (const y of [lower + .08, upper - .14]) c.fillRect(-w/2, y, w, .055);
+        c.save(); c.globalAlpha=alpha*.55; c.fillStyle=FAMILIES[r.family].color;
+        c.beginPath(); c.moveTo(-w/2,lower+h*.21); c.lineTo(w/2,lower+h*.57);
+        c.lineTo(w/2,lower+h*.68); c.lineTo(-w/2,lower+h*.32); c.fill(); c.restore();
         const tip=r.launchProfile?.prop?.localTop??upper+1.19;
         c.fillStyle=FAMILIES[r.family].color;c.beginPath();c.moveTo(-radius*.61,upper);c.lineTo(0,tip);c.lineTo(radius*.61,upper);c.closePath();c.fill();
         const fuse=r.stage==='fuse'?fusePointAt(r.age/r.fuse):fusePointAt(0);
@@ -809,12 +944,15 @@ export class CompatibilityRenderer implements RendererPort {
         }
         if (this.mode !== 'transparent') {
             if (!this.skyGradient) {
-                this.skyGradient = c.createLinearGradient(0, 0, 0, this.height);
-                this.skyGradient.addColorStop(0, '#030916'); this.skyGradient.addColorStop(.62, '#0c1b2b'); this.skyGradient.addColorStop(1, '#050b13');
+                this.skyGradient = c.createLinearGradient(0, 0, 0, this.waterHorizon());
+                this.skyGradient.addColorStop(0, '#070d21'); this.skyGradient.addColorStop(.68, '#182851');
+                this.skyGradient.addColorStop(.92, '#484060'); this.skyGradient.addColorStop(1, '#0e192a');
             }
             c.fillStyle = this.skyGradient; c.fillRect(0, 0, this.width, this.height);
             const crop = Math.min(1.35, Math.max(.26, this.width / this.height / 2));
-            const panoramaWidth = this.width / crop, skyHeight = this.waterHorizon() / .872;
+            // Keep the bank edge-to-edge on wide phones. The aspect-correct
+            // dust and near-star layers keep their independent crop below.
+            const panoramaWidth = this.width / Math.min(1, crop), skyHeight = this.waterHorizon() / .872;
             const left = (this.width - panoramaWidth) / 2;
             c.drawImage(this.celestialArt.stars, left, 0, panoramaWidth, skyHeight);
             const skyTime = this.celestialFrame.time, frame = this.celestialFrame;
@@ -834,10 +972,23 @@ export class CompatibilityRenderer implements RendererPort {
             this.drawCelestialResponse(celestialLeft, celestialTop, celestialWidth, celestialHeight, nearStrength);
             c.restore(); this.drawCelestialMeteor();
             const m = this.moonFrame, diameter = m.radius * 2 / .95;
-            this.glow(m.x, m.y, m.radius * 2.5, '#a8bfd8', .065);
-            c.globalAlpha = Math.min(1, .90 * ((m as MoonFrame).illumination ?? 1));
-            c.drawImage(this.moonReady ? this.moonImage : this.fallbackMoon, m.x - diameter / 2, m.y - diameter / 2, diameter, diameter);
+            const disc = this.moonReady ? this.moonImage : this.fallbackMoon;
+            const illumination = (m as MoonFrame).illumination ?? 1;
+            c.save();
+            c.translate(m.x, m.y);
+            c.save();
+            c.scale(m.radius, m.radius);
+            c.globalCompositeOperation = 'screen';
+            c.globalAlpha = .84 * illumination;
+            c.fillStyle = this.moonHalo;
+            c.fillRect(-7, -7, 14, 14);
+            c.restore();
             c.globalAlpha = 1;
+            c.drawImage(disc, -diameter / 2, -diameter / 2, diameter, diameter);
+            c.globalCompositeOperation = 'lighter';
+            c.globalAlpha = .32 + (illumination - 1) * .65;
+            c.drawImage(disc, -diameter / 2, -diameter / 2, diameter, diameter);
+            c.restore();
         }
         if (this.mode !== 'transparent') this.drawWater();
         if (this.capabilities.enhanced && this.lakeMix < 1) {
@@ -864,6 +1015,18 @@ export class CompatibilityRenderer implements RendererPort {
         c.restore();
         c.save();
         this.protectParticles();
+        if (this.mode !== 'transparent' && this.capabilities.enhanced && s.quality !== 'low') {
+            const count = mistExposure(s.lights, s.reducedFlashes, this.mistGain);
+            c.save(); c.globalCompositeOperation = 'screen';
+            for (let i = 0; i < count; i++) {
+                const light = s.lights[i], gain = this.mistGain[i];
+                if (gain < .0001) continue;
+                const p = this.project(light.x, light.y, light.z);
+                const radius = (26 + 23 * Math.min(1, light.age * .72)) * this.scale * 240 / Math.max(140, 240 - light.z);
+                this.glow(p.x, p.y, radius, this.tone(light.r, light.g, light.b), gain * 3);
+            }
+            c.restore();
+        }
         // The smoke is retained and wind-drifted by the same simulation used in 3D.
         const smoke = s.smoke;
         this.canopyOrder.length = smoke.count;
@@ -883,17 +1046,31 @@ export class CompatibilityRenderer implements RendererPort {
         }
         c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
         const trails = s.trails;
-        const step = false ? 1 : Math.max(1, Math.ceil(trails.count / (s.quality === 'low' ? 2500 : 6500)));
+        const trailBudget = s.quality === 'low' ? 2500 : 6500;
+        // Compaction changes pool indices every frame. Thin whole strands by
+        // stable owner instead of punching moving holes through every arc.
+        // The narrow transition band fades strands smoothly under pressure.
+        const fraction = Math.min(1, trailBudget / Math.max(1, trails.count));
+        const feather = Math.min(.15, (1 - fraction) * .5);
+        let remaining = trailBudget;
         for (let i = 0; i < trails.count; i++) {
-            if (trails.age[i]<0)continue;
-            if (trails.kind[i] === 1) continue;
-            // Never decimate a written stroke when decorative effects fill the shared trail pool.
-            if (!trails.anchored[i] && i % step !== 0) continue;
+            if (trails.age[i] < 0 || trails.kind[i] === 1) continue;
+            const anchored = trails.anchored[i];
             const age = trails.age[i] / trails.life[i];
-            if (age > .97) continue;
+            if (age > .97 || (!anchored && !remaining)) continue;
+            const density = !anchored && feather > 0
+                ? clamp((fraction - hash01(trails.owner[i], 179)) / feather, 0, 1) : 1;
+            if (!density) continue;
+            if (!anchored) remaining--;
+            const x = (trails.ax[i] + trails.bx[i]) * .5, y = (trails.ay[i] + trails.by[i]) * .5;
+            const z = (trails.az[i] + trails.bz[i]) * .5;
             const a = this.project(trails.ax[i], trails.ay[i], trails.az[i]), b = this.project(trails.bx[i], trails.by[i], trails.bz[i]);
-            c.globalAlpha = (trails.anchored[i] ? (.68 + .32 * Math.exp(-trails.age[i] * 1.7)) : Math.pow(1 - age, 1.35)) * (s.reducedFlashes ? .58 : .75) * this.occlusion.transmission((trails.ax[i]+trails.bx[i])*.5, (trails.ay[i]+trails.by[i])*.5, (trails.az[i]+trails.bz[i])*.5) * (trails.anchored[i] ? 1 : aerialTransmission(Math.hypot((trails.ax[i]+trails.bx[i])*.5,(trails.ay[i]+trails.by[i])*.5-80,240-(trails.az[i]+trails.bz[i])*.5)));
-            c.strokeStyle = this.tone(trails.r[i], trails.g[i] * (trails.anchored[i] && trails.b[i] < .5 ? 1 - age * .2 : 1), trails.b[i]); c.lineWidth = Math.max(trails.anchored[i] ? .95 : .55, trails.width[i] * this.scale * 2 * (240/Math.max(140,240-(trails.az[i]+trails.bz[i])*.5)) * (1 - age * .65));
+            const fade = anchored ? .68 + .32 * Math.exp(-trails.age[i] * 1.7)
+                : trailExposure(age, hash01(trails.owner[i], 81)) * density * aerialTransmission(Math.hypot(x, y - 80, 240 - z));
+            c.globalAlpha = fade * (s.reducedFlashes ? .66 : .85) * this.occlusion.transmission(x, y, z);
+            c.strokeStyle = this.tone(trails.r[i], trails.g[i] * (trails.b[i] < .5 ? 1 - age * .2 : 1), trails.b[i]);
+            c.lineWidth = Math.max(anchored ? .95 : 1.2 - .55 * age,
+                trails.width[i] * this.scale * 2 * (240 / Math.max(140, 240 - z)) * (1 - age * .65));
             c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
         }
         for (const pool of [s.heads, s.embers]) for (let i = 0; i < pool.count; i++) {
@@ -906,11 +1083,16 @@ export class CompatibilityRenderer implements RendererPort {
             starColor(pool.family[i], pool.age[i], pool.life[i], pool.r[i], pool.g[i], pool.b[i], this.starTone);
             // Quantize glow colours to avoid a new texture for every star.
             const quantize = (value: number) => Math.round(value * 8) / 8;
-            this.glow(p.x, p.y, (pool === s.embers ? (false ? 1.1 : 1.9) : false ? Math.max(1.15, Math.min(3.4, pool.size[i] * this.scale * 5)) : Math.max(pool.family[i]<10?3.1:4.8, Math.min(9, pool.size[i]*this.scale*8*(240/Math.max(140,240-pool.z[i]))))) * this.particleGlowScale, this.tone(quantize(this.starTone[0]), quantize(this.starTone[1]), quantize(this.starTone[2])), alpha * (s.reducedFlashes ? .72 : .9));
+            const projected = pool.size[i] * this.scale * (240 / Math.max(140, 240 - pool.z[i]));
+            const radius = pool === s.embers ? 2.2 : pool.role[i] === -72 ? 3.1
+                : Math.min(12, starAperture(pool.family[i], pool.id[i], pool.age[i], pool.age[i] / pool.life[i], projected) * .5);
+            const colour = this.tone(quantize(this.starTone[0]), quantize(this.starTone[1]), quantize(this.starTone[2]));
+            this.glow(p.x, p.y, radius * this.particleGlowScale, colour, alpha * (s.reducedFlashes ? .83 : 1), true);
         }
         for (const r of s.rockets) if (r.stage === 'ascent') {
             const p = this.project(...rocketPoint(r, SHELL_LOCAL_Y));
-            this.glow(p.x,p.y,r.family<10?Math.max(1.65,recedingShellSize(r.family,r.age/r.ascent)*1.95):4.3,this.tone(...carrierTint(r.family,0,r.age/r.ascent)),.9);
+            const radius = r.family < 10 ? Math.max(3, recedingShellSize(r.family, r.age / r.ascent) * 3.1) : 6.5;
+            this.glow(p.x, p.y, radius, this.tone(...carrierTint(r.family, 0, r.age / r.ascent)), .9, true);
         }
         for (const carrier of s.cues) { const p = this.project(carrier.x, carrier.y, carrier.z); this.glow(p.x, p.y, 3.5, this.tone(...carrierTint(carrier.family, carrier.palette)), .8); }
         c.restore(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
@@ -1017,7 +1199,8 @@ export class CompatibilityRenderer implements RendererPort {
     dispose() {
         if (this.disposed) return;
         this.shorelineCity.dispose();
-        this.disposed = true; clearTimeout(this.moonDeadline); this.moonDeadline = 0; this.moonImage.onload = null; this.moonImage.onerror=null; this.moonImage.src = ""; this.canvas.remove(); this.glows.clear();
+        this.panoramaImage.onload = null; this.panoramaImage.src = '';
+        this.disposed = true; clearTimeout(this.moonDeadline); this.moonDeadline = 0; this.moonImage.onload = null; this.moonImage.onerror=null; this.moonImage.src = ""; this.canvas.remove(); this.rippleArt.width = this.rippleArt.height = 1; this.glows.clear();
         this.celestialArt.stars.width = this.celestialArt.stars.height = 1;
         this.celestialArt.dust.width = this.celestialArt.dust.height = 1;
         this.celestialArt.nearStars.width = this.celestialArt.nearStars.height = 1;

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { lanternFalloff } from './LanternLight.js';
 import { SeaBoatModels } from './SeaBoatModels.js';
 import { SEA_FLEET, SEA_WAKE_CAPACITY, SeaWakePool } from './SeaFleetState.js';
 import { SeaAudienceSession } from './SeaAudienceSession.js';
@@ -21,6 +22,7 @@ export class SeaFleet {
   private readonly reflectionHulls: THREE.InstancedMesh;
   private readonly reflectionCabins: THREE.InstancedMesh;
   private readonly glow: THREE.InstancedMesh;
+  private readonly glowTexture = new THREE.CanvasTexture(lanternFalloff());
   private readonly lights = [new THREE.PointLight('#ffd09a', 28, 24, 2), new THREE.PointLight('#ffc58a', 32, 30, 2)];
   private readonly texture: THREE.CanvasTexture;
   private readonly matrix = new THREE.Matrix4();
@@ -78,7 +80,8 @@ export class SeaFleet {
     this.reflectionHulls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6), proxy, SEA_FLEET.length);
     this.reflectionCabins = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), proxy, 4);
     for (const mesh of [this.reflectionHulls, this.reflectionCabins]) { mesh.layers.set(3); mesh.userData.softParticleDepth = true; mesh.frustumCulled = false; this.group.add(mesh); }
-    this.glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.texture, color: '#ffbc77', transparent: true, opacity: .21, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }), 13);
+    this.glowTexture.colorSpace = THREE.SRGBColorSpace;
+    this.glow = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.glowTexture, transparent: true, opacity: .74, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide }), 13);
     this.glow.name = 'Source-attached warm practical glows'; this.glow.frustumCulled = false; this.group.add(this.glow);
     this.lights.forEach(light => { light.castShadow = false; light.layers.enable(3); this.group.add(light); });
     void loadSeaHullAsset(this.hullRequest.signal).then(source => {
@@ -142,12 +145,17 @@ export class SeaFleet {
       for (let lamp = 0; lamp < boat.lamps.length; lamp++) {
         boat.lamps[lamp].getWorldPosition(this.point);
         const lampX = this.point.x, lampZ = this.point.z;
-        this.matrix.makeScale(pose.length * .065, pose.length * .065, 1).setPosition(this.point); this.glow.setMatrixAt(lamps++, this.matrix);
+        // Separate soft scatter from the tiny glass core, retaining depth occlusion.
+        const size = Math.max(9, pose.length * .34);
+        this.matrix.makeScale(size, size, 1).setPosition(lampX, this.point.y, lampZ + pose.length * .017);
+        this.glow.setMatrixAt(lamps++, this.matrix);
         if (i < 2 && lamp === 0) { this.lights[i].position.copy(this.point); this.lights[i].intensity = visible ? (i === 0 ? 85 : 110) : 0; }
         for (let fragment = 0; fragment < 7; fragment++) {
           const ripple = Math.sin(this.time * .63 + fragment * 2.39 + i);
-          this.mark(lampX + ripple * .28, lampZ + .7 + fragment * 1.25, .0,
-            .48 + fragment * .17, .15 + fragment * .03, .05 + (1 - fragment / 7) * .30, '#b77b36', frame);
+          const depth = fragment / 7;
+          // Thin warm flecks widen and lose energy with distance from the hull.
+          this.mark(lampX + ripple * (.22 + depth * .54), lampZ + .9 + fragment * 1.48, ripple * .07,
+            1.55 + depth * 2 + ripple * .44, .48 + depth * .22, (1 - depth) * (1.45 + ripple * .45), '#ffad52', frame);
         }
       }
       if ((i === 0 || i === 7) && moving && Math.cos(this.time * 1.55 + SEA_FLEET[i].phase) < -.12) {
@@ -242,7 +250,7 @@ export class SeaFleet {
   }
   dispose() {
     if (this.disposed) return;
-    this.disposed = true; this.hullRequest.abort(); this.passengers.dispose(); this.factory.dispose(); this.texture.dispose();
+    this.disposed = true; this.hullRequest.abort(); this.passengers.dispose(); this.factory.dispose(); this.texture.dispose(); this.glowTexture.dispose();
     if (this.hullAsset) disposeSeaHullAsset(this.hullAsset);
     for (const mesh of [this.surface, this.glow, this.reflectionHulls, this.reflectionCabins]) { mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); mesh.dispose(); }
     for (const light of this.lights) light.dispose(); this.group.clear(); this.wakes.reset();

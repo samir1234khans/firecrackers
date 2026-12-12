@@ -62,19 +62,19 @@ export class SeaBoatModels {
   readonly geometries = new Set<THREE.BufferGeometry>();
   readonly materials = new Set<THREE.Material>();
   private readonly timber = this.material('#58412b', .88, '#111b26');
-  private readonly rim = this.material('#907251', .75, '#14212c');
+  private readonly rim = this.material('#b99669', .55, '#504134');
   private readonly blue = this.material('#294a58', .83, '#142333');
   private readonly cloth = this.material('#84714f', .98, '#111823');
   private readonly hullTrim = this.material('#ffffff', .91, '#0c1520');
   private readonly clothes = [this.material('#506d79', .98, '#23343d'), this.material('#695548', .97, '#191e26'), this.material('#52666c', .98, '#101b25')];
-  private readonly lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, .69, .29), toneMapped: false });
+  private readonly lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 1.22, .37), toneMapped: false });
   private readonly hullGeometry = this.makeHull();
   private readonly box = this.geometry(new THREE.BoxGeometry(1, 1, 1));
   private readonly sphere = this.geometry(new THREE.SphereGeometry(1, 8, 6));
   private readonly cylinder = this.geometry(new THREE.CylinderGeometry(1, 1, 1, 8));
   constructor() { this.materials.add(this.lamp); this.hullTrim.vertexColors = true; }
   private material(color: string, roughness: number, emissive: string) {
-    const material = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, emissive, emissiveIntensity: .38, envMapIntensity: .30 });
+    const material = new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, emissive, emissiveIntensity: .52, envMapIntensity: .48 });
     this.materials.add(material); return material;
   }
   private geometry<T extends THREE.BufferGeometry>(geometry: T): T { this.geometries.add(geometry); return geometry; }
@@ -269,7 +269,7 @@ export class SeaBoatModels {
       copy.traverse(object => {
         if (object instanceof THREE.Mesh && !Array.isArray(object.material)) {
           const material = object.material.clone() as THREE.MeshStandardMaterial;
-          material.emissive.set('#2b2118'); material.emissiveIntensity = .28; material.envMapIntensity = .40;
+          material.emissive.set('#382c23'); material.emissiveIntensity = .42; material.envMapIntensity = .58;
           this.materials.add(material); object.material = material;
           const { map, normalMap, roughnessMap, metalnessMap } = material;
           this.levels.push({ boat: index, mesh: object, original: object.geometry, low, material,

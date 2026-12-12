@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { SHORELINE_TOWN, SHORELINE_TERRAIN, SHORE_WATER_Y, TOWN_HEIGHT, TOWN_WIDTH, SHORELINE_HEIGHT_SCALE, TOWN_PALETTE, WINDOW_PALETTE, shorelineBand, townDepth, townExposure, townWindowStrength, bankHeight, shoreZ, roadPoint, roadLife } from './ShorelineModel.js';
+import { SHORE_LIGHTS, HILLSIDE_LIGHTS, SHORELINE_TOWN, SHORELINE_TERRAIN, SHORE_WATER_Y, TOWN_HEIGHT, TOWN_WIDTH, SHORELINE_HEIGHT_SCALE, TOWN_PALETTE, WINDOW_PALETTE, shorelineBand, townDepth, townExposure, townWindowStrength, bankHeight, shoreZ, roadPoint, roadLife } from './ShorelineModel.js';
 
 /** Bounded native relief and shallow architecture; no imported city assets or PBR room lights. */
 export class ShorelineCity {
@@ -22,7 +22,7 @@ export class ShorelineCity {
       this.materials.push(m); return m;
     };
     this.walls=material('#ffffff',true);
-    const roofMaterial=material('#293237',true), detailMaterial=material('#26302f',true), treeMaterial=material('#12241f',true), warm=material('#ffffff');
+    const roofMaterial=material('#354365',true), detailMaterial=material('#354056',true), treeMaterial=material('#24324d',true), warm=material('#ffffff');
     const shade = (g:THREE.BufferGeometry) => {
       g.computeVertexNormals(); const normals=g.getAttribute('normal'), colors=new Float32Array(normals.count*3);
       for(let i=0;i<normals.count;i++){const k=.34+.52*Math.max(0,normals.getX(i)*.62+normals.getY(i)*.58+normals.getZ(i)*.53);colors.set([k,k,k],i*3);}
@@ -47,7 +47,7 @@ export class ShorelineCity {
     }
     const town=SHORELINE_TOWN, bodies=instances('Mostly low houses with a few apartments and harbour forms',cube,this.walls,town.buildings.length);
     const pitched=town.buildings.filter(b=>b.roof), roofs=instances('Original gabled house and boathouse roofs',roof,roofMaterial,pitched.length);
-    const townHaze = new THREE.Color('#293745');
+    const townHaze = new THREE.Color('#344363');
     const roofTints = ['#bdc9c8', '#d0bdae', '#b4bfca'];
     let ri=0;
     for(const [i,b] of town.buildings.entries()){
@@ -60,10 +60,38 @@ export class ShorelineCity {
         roofs.setColorAt(ri++, color.set(roofTints[b.tone % roofTints.length]).multiplyScalar(1.18 - depth * .32));
       }
     }
-    const lit=town.windows.filter(w=>w.lit), windows=instances('Sparse occupied rooms on front and side faces',window,warm,lit.length);
+    // One instanced additive falloff shared by windows, harbour lamps and cabins.
+    // Depth testing keeps lights on the far slope behind the near ridge and houses.
+    const lit = town.windows.filter(w => w.lit);
+    const glowGeometry = new THREE.CircleGeometry(1, 8);
+    const falloff = new Float32Array(glowGeometry.getAttribute('position').count * 3);
+    falloff.set([1, 1, 1]);
+    glowGeometry.setAttribute('color', new THREE.BufferAttribute(falloff, 3));
+    this.geometries.push(glowGeometry);
+    const glowMaterial = material('#ffffff', true);
+    glowMaterial.side = THREE.FrontSide;
+    glowMaterial.transparent = true;
+    glowMaterial.blending = THREE.AdditiveBlending;
+    glowMaterial.depthWrite = false;
+    const glows = instances('Local pools of warm window and pier light', glowGeometry, glowMaterial,
+      lit.length + HILLSIDE_LIGHTS.length + SHORE_LIGHTS.length * 2);
+    let glowIndex = 0;
+    const spill = (x:number, y:number, z:number, radius:number, tone:string, intensity:number) => {
+      put(glows, glowIndex, x, y, z + .22, radius, radius * 1.32, 1);
+      glows.setColorAt(glowIndex++, color.set(tone).multiplyScalar(intensity));
+    };
+    const windows = instances('Occupied rooms and distant hillside lights', window, warm, lit.length + HILLSIDE_LIGHTS.length);
     lit.forEach((w,i)=>{
       put(windows,i,w.x,w.y,w.z,w.width,w.height,1,undefined,w.side);
-      windows.setColorAt(i,color.set(WINDOW_PALETTE[w.tone]).multiplyScalar(townWindowStrength(w.x, town.buildings[w.building].z)));
+      const strength = townWindowStrength(w.x, town.buildings[w.building].z);
+      const tone = WINDOW_PALETTE[w.tone];
+      windows.setColorAt(i, color.set(tone).multiplyScalar(1.62 * strength));
+      spill(w.x, w.y, w.z, 2.4 + strength * 2, tone, strength * .088);
+    });
+    HILLSIDE_LIGHTS.forEach(({x, y, z, strength, tone}, i) => {
+      put(windows, lit.length + i, x, y, z, .72 + strength * .62, 1.48, 1);
+      windows.setColorAt(lit.length + i, color.set(tone).multiplyScalar(strength));
+      spill(x, y, z, 3.4, tone, strength * .092);
     });
     const flat=town.buildings.filter(b=>!b.roof), porches=town.buildings.filter((b,i)=>b.kind==='house'&&i%3===0);
     const eaves=town.buildings.filter((b,i)=>b.kind==='house'&&b.z>-35&&i%4===0);
@@ -104,11 +132,19 @@ export class ShorelineCity {
     for(let i=0;i<52;i++){const x=-705+i*28+Math.sin(i*3.9)*5,z=shoreZ(x)-1.5;
       put(shrubs,i,x,bankHeight(x,z)+.9,z,2.1+(i%3),1.5+i%2,2.0,'#15241e');
     }
-    const poles=instances('Shielded lamps along inhabited quays',cube,detailMaterial,26),lamps=instances('Small warm practical lights',window,warm,26);
+    const lampCount = 26 + SHORE_LIGHTS.length;
+    const poles=instances('Shielded lamps along inhabited quays',cube,detailMaterial,lampCount),lamps=instances('Small warm practical lights',window,warm,lampCount);
+    SHORE_LIGHTS.forEach(({x, y, z, tone, strength}, i) => {
+      put(poles, 26 + i, x, y - 2.35, z, .36, 4.7, .36);
+      put(lamps, 26 + i, x, y, z + .3, 1.75, 2.45, 1);
+      lamps.setColorAt(26 + i, color.set(tone).multiplyScalar(2.45 * strength));
+      spill(x, y, z, 4.4, tone, strength * .33);
+      spill(x, y, z, 12, tone, strength * .055);
+    });
     for(let i=0;i<26;i++){
       const x=[-465,-155,150,477][i%4]+Math.floor(i/4)*17-49,p=roadPoint(x);
       put(poles,i,x,p.y+1.3,p.z,.18,2.6,.18);
-      put(lamps,i,x,p.y+2.55,p.z+.15,.45,.45,1,i%9?'#d5a675':'#b6c4c4');
+      put(lamps,i,x,p.y+2.55,p.z+.15,.85,1.25,1,i%9?'#ffc486':'#c3daf2');
     }
     this.traffic=instances('Two slow pairs of road headlights',window,warm,4);
     for(let i=0;i<4;i++)this.traffic.setColorAt(i,color.set(i<2?'#e2caa2':'#d0b38b'));

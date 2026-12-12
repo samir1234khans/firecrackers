@@ -29,6 +29,7 @@ import './styles/recovery.css';
 import './styles/stage.css';
 import './styles/panels.css';
 import './styles/experience.css';
+import './styles/waterfront.css';
 import { newRecipe, recipeFromHash } from './experience/ShowRecipe';
 import type { ShowRecipe } from './experience/ShowRecipe';
 import { ShowProgress } from './ui/ShowProgress';
@@ -81,6 +82,9 @@ export default function App() {
   }, []);
   useEffect(() => { setStartupPresented(false); }, [epoch]);
   useEffect(() => { if (!startupGuide) return; const timer = window.setTimeout(() => setStartupGuide(false), 5500); return () => clearTimeout(timer); }, [startupGuide]);
+  useEffect(() => {
+    if (state.committedId || state.launched || state.show || overlay || modeOpen || drag) setStartupGuide(false);
+  }, [state.committedId, state.launched, state.show, overlay, modeOpen, Boolean(drag)]);
   const worldRef = useRef(world);
   worldRef.current = world;
   const context = useRef({ overlay: Boolean(overlay || modeOpen || preparing), prefs, state });
@@ -297,13 +301,14 @@ export default function App() {
     onFocusCapture={() => { if (!immersiveActive) setHidden(false); }}
   >
     <div ref={host} className='scene-host' aria-hidden='true'/>
-    {!preparing && !world.error && presentation.mode === 'interactive' && <WorldTools onExplore={() => setStartupGuide(false)} focus={world.boatView} nearBoats={world.nearBoats} watch={world.watchBoat} depth={world.launchDepth} setDepth={world.setLaunchDepth} hidden={immersiveActive} crowd={prefs.crowdSound} setCrowd={v => change('crowdSound', v)} ambient={prefs.ambientMusic} setAmbient={v => change('ambientMusic', v)} lively={Boolean(world.lively?.status === 'playing' && !world.lively?.paused)} toggleLively={world.toggleLively} cadence={world.lively?.cadence ?? 2} setCadence={world.livelyCadence} canReplay={!world.capture.recording} effects={prefs.effectsSound} setEffects={v => change('effectsSound',v)} />}
-    {!hidden && !overlay && !modeOpen && !preparing && !world.error && presentation.mode === 'interactive' && <>
-      <nav data-world-glass className='experience-actions chrome' data-stage-control aria-label='Explore this night'>
+    {!preparing && !world.error && presentation.mode === 'interactive' && <WorldTools onExplore={() => setStartupGuide(false)} focus={world.boatView} nearBoats={world.nearBoats} watch={world.watchBoat} depth={world.launchDepth} setDepth={world.setLaunchDepth} hidden={hidden} crowd={prefs.crowdSound} setCrowd={v => change('crowdSound', v)} ambient={prefs.ambientMusic} setAmbient={v => change('ambientMusic', v)} lively={Boolean(world.lively?.status === 'playing' && !world.lively?.paused)} toggleLively={world.toggleLively} cadence={world.lively?.cadence ?? 2} setCadence={world.livelyCadence} canReplay={!world.capture.recording} effects={prefs.effectsSound} setEffects={v => change('effectsSound',v)} />}
+    {!hidden && !preparing && !world.error && presentation.mode === 'interactive' &&
+      <nav inert={Boolean(overlay || modeOpen) || undefined} data-world-glass className='experience-actions chrome' data-stage-control aria-label='Explore this night'>
         <button type='button' aria-label='Browse fireworks' title='Browse fireworks and favourites' onClick={() => open('browse')}><Library size={18}/><span>Browse</span></button>
         <button type='button' aria-label='Open night studio' title='Create and save a show' onClick={() => showStudio()}><Clapperboard size={18}/><span>Studio</span></button>
         <button type='button' aria-label='Capture this night' title='Photos and short clips' onClick={() => open('capture')}><Camera size={18}/><span>Capture</span></button>
-      </nav>
+      </nav>}
+    {!hidden && !overlay && !modeOpen && !preparing && !world.error && presentation.mode === 'interactive' && <>
       {prefs.showProgress && <ShowProgress state={state} onHide={() => change('showProgress', false)} onReplay={replay} onCreate={() => showStudio()} onAlways={() => world.start('always', prefs.alwaysPace)} onStop={world.stopRecipe}/>}
       {(shared.recipe || shared.error) && <section className='shared-night-notice' data-stage-control aria-label='Shared night'>
         <p>{shared.recipe ? `A show was shared with you: ${shared.recipe.name}. Review it before playing.` : shared.error}</p>
@@ -334,7 +339,10 @@ export default function App() {
     {drag && overlay !== 'picker' && <div className={`burst-drop-target${drag.kind ? ` valid ${drag.kind}` : ''}`} style={{ left: drag.x, top: drag.y }} aria-hidden='true'>{drag.kind === 'launch' ? <Flame size={26}/> : <Sparkles size={26}/>}<span>{drag.kind === 'launch' ? 'Release to launch' : drag.kind === 'burst' ? 'Release to burst' : 'Move over the sky or terrace'}</span></div>}
 
     {preparing && <StartupScreen {...world.startup} moonTarget={world.startupMoon() ?? undefined} reducedMotion={prefs.reducedMotion || state.reducedMotion} onComplete={finishStartup} onContinue={world.ready && world.startup.pending ? () => { startupFocusRequested.current = true; world.continueStartup(); } : undefined}/>}
-    {startupGuide && !preparing && !overlay && !modeOpen && !world.capture.recording && !world.error && <p className='startup-ready-note chrome' inert={hidden || undefined} aria-hidden={hidden} role='status'>{world.startup.degraded ? 'Ready with available detail. ' : 'Ready. '}Tap a firework, or drag it into the sky. <button type='button' className='text-button watch-now' data-stage-control='true' onClick={watchNow}><Play size={14} aria-hidden='true'/> Just watch</button></p>}
+    {startupGuide && !preparing && !overlay && !modeOpen && !world.capture.recording && !world.error && <p className='startup-ready-note chrome' inert={hidden || undefined} aria-hidden={hidden} role='status'>
+      <span>{world.startup.degraded && 'Ready with available detail. '}Tap a firework or drag it into the sky.</span>
+      <button type='button' className='text-button watch-now' data-stage-control='true' onClick={watchNow}><Play size={14} aria-hidden='true'/> Just watch</button>
+    </p>}
     {world.error && <section className='recovery' role='alert'><div className='panel-heading'><AlertCircle size={18} aria-hidden='true'/><h2>Graphics interrupted</h2></div><p>{world.error}</p><div className='button-row panel-actions'><button className='secondary-button' onClick={() => { world.reset(); setEpoch(e => e + 1); }}><RotateCcw size={16} aria-hidden='true'/>Retry current quality</button><a className='secondary-button' href='?backend=webgl'><Monitor size={16} aria-hidden='true'/>Try WebGL graphics</a><button className='primary-button' onClick={() => { world.reset(); change('quality', 'low'); setEpoch(e => e + 1); }}><Settings2 size={16} aria-hidden='true'/>Retry with lower quality</button><a className='secondary-button' href='?backend=canvas'><Monitor size={16} aria-hidden='true'/>Use compatibility graphics</a><button className='text-button' onClick={() => location.reload()}>Reload website</button><button className='text-button' onClick={() => open('settings')}>Settings</button></div></section>}
     {immersiveAvailable && !overlay && <button ref={immersiveToggle} type='button' className='immersive-toggle' data-stage-control data-always='true' aria-label={immersiveActive ? 'Show controls' : 'Hide controls'} title={immersiveActive ? 'Show controls' : 'Hide controls'} onClick={() => { cancelDrag.current?.(); setPositionPreview(null); setModeOpen(false); immersiveToggle.current?.focus({ preventScroll: true }); setImmersive(value => !value); }}><Eye aria-hidden='true' size={20} className={immersiveActive ? 'toggle-glyph' : 'toggle-glyph active'}/><EyeOff aria-hidden='true' size={20} className={immersiveActive ? 'toggle-glyph active' : 'toggle-glyph'}/></button>}
     <div className='reveal-controls' inert={preparing || undefined} aria-hidden={!hidden || preparing}>{presentationHidden && !immersiveActive && <>

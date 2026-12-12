@@ -1,14 +1,19 @@
 import { SEA_FLEET, SEA_WAVE_GAINS, SeaWakePool } from './SeaFleetState';
 import { SeaAudienceSession } from './SeaAudienceSession';
 import { PASSENGERS_BY_BOAT, SEA_PASSENGERS } from './SeaPassengers';
+import { lanternFalloff } from './LanternLight';
 import { CanvasWaterView } from './CanvasWaterView';
 import type { WaterFrame } from './WaterWaves';
 
+// Keep the frame, lamp, reflection and glow on the same sprite coordinates.
+const lampX = (index: number, lamp: number) => SEA_FLEET[index].lamps === 2
+  ? 47 + lamp * 158 : index === 3 ? 111 : 220;
 const HULL_SIZES = [.20, .20, .09, .075, .025, .16, .16, .035, .027, .04];
 
 /** Cached original fallback art, projected from the same persistent world routes. */
 export class CanvasSeaFleet {
   readonly view = new CanvasWaterView();
+  private readonly halo = lanternFalloff();
   get viewActive() { return this.view.strength > 0; }
   private readonly sprites = SEA_FLEET.map((boat, index) => {
     const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 144;
@@ -29,7 +34,7 @@ export class CanvasSeaFleet {
     if (index === 7) { c.fillStyle = '#a8755e'; c.fillRect(29, 93, 196, 5); c.fillStyle = '#78888b'; c.fillRect(173, 74, 40, 7); }
     if (index === 8) { c.fillStyle = '#7e6c50'; c.fillRect(167, 67, 19, 17); c.fillRect(194, 68, 18, 16); }
     if (index === 9) { c.strokeStyle = '#b3986e'; c.lineWidth = 6; c.beginPath(); c.moveTo(17, 95); c.lineTo(239, 95); c.moveTo(37, 114); c.lineTo(215, 114); c.stroke(); }
-    for (let lamp = 0; lamp < boat.lamps; lamp++) { const x = index === 1 ? 87 + lamp * 87 : 176; c.fillStyle = '#e8ac60'; c.fillRect(x - 3, 69, 6, 10); c.strokeStyle = '#725439'; c.strokeRect(x - 5, 67, 10, 14); }
+    for (let lamp = 0; lamp < boat.lamps; lamp++) { const x = lampX(index, lamp); c.fillStyle = '#e8ac60'; c.fillRect(x - 3, 69, 6, 10); c.strokeStyle = '#725439'; c.strokeRect(x - 5, 67, 10, 14); }
     return canvas;
   });
   private session = new SeaAudienceSession();
@@ -93,14 +98,14 @@ export class CanvasSeaFleet {
           -hullWidth / 2 + shift, -(band + 1) * 8 * scale, hullWidth, 7 * scale);
       }
       c.restore();
-      c.fillStyle = '#bd8c4e';
+      c.fillStyle = '#ffc073';
       for (let lamp = 0; lamp < SEA_FLEET[i].lamps; lamp++) {
-        const lx = (i === 1 ? 87 + lamp * 87 : 176) * scale - hullWidth / 2;
+        const lx = lampX(i, lamp) * scale - hullWidth / 2;
         for (let fragment = 0; fragment < 7; fragment++) {
           const depth = (fragment + .5) / 7, ripple = Math.sin(time * .6 + fragment * 2.39);
-          c.globalAlpha = .26 * (1 - depth) ** 1.25 * opacity;
+          c.globalAlpha = (.68 + .18 * ripple) * (1 - depth) ** 1.25 * opacity;
           c.fillRect(lx + ripple * (1 + depth * hullWidth * .014), 2 + depth * Math.max(5, hullWidth * .13),
-            Math.max(.7, hullWidth * (.012 + depth * .036)), .55 + depth * .32);
+            Math.max(1, hullWidth * (.022 + depth * .04)), .85 + depth * .32);
         }
       }
       c.restore();
@@ -150,13 +155,16 @@ export class CanvasSeaFleet {
         }
       }
       for (let lamp = 0; lamp < SEA_FLEET[i].lamps; lamp++) {
-        const lx = (i === 1 ? 87 + lamp * 87 : 176) * scale - hullWidth / 2, ly = -42 * scale;
-        c.globalAlpha = .55 * opacity; c.fillStyle = '#edbf82'; c.beginPath(); c.ellipse(lx, ly, Math.max(.6, hullWidth * .012), Math.max(.8, hullWidth * .014), 0, 0, Math.PI * 2); c.fill();
+        const lx = lampX(i, lamp) * scale - hullWidth / 2, ly = -42 * scale;
+        const diameter = Math.max(10, hullWidth * .34);
+        c.globalAlpha = .85 * opacity;
+        c.drawImage(this.halo, lx - diameter / 2, ly - diameter / 2, diameter, diameter);
+        c.globalAlpha = opacity; c.fillStyle = '#ffe4ac'; c.beginPath(); c.ellipse(lx, ly, Math.max(.6, hullWidth * .012), Math.max(.8, hullWidth * .014), 0, 0, Math.PI * 2); c.fill();
       }
       c.restore();
     }
     c.restore();
   }
   diagnostics() { return { seaFleet: 'spark-ten-boat-audience-v002', riverBoats: 10, riverLampAnchors: 13, riverSeatedFigures: 33, seaFleetTime: this.session.clock.time, seaWakeCount: this.wakes.active(this.session.clock.time), seaWakeCapacity: 384, seaPositions: this.positions, riverHullSampleCount: 40, riverPositions: this.positions, riverMotionTime: this.session.clock.time, riverHullSamples: this.session.floats.map(f => ({ height: f.height, pitch: f.pitch, roll: f.roll, centerDeviation: 0 })), seaWaterline: this.view.horizon, seaTerrace: this.view.terrace, seaViewStrength: this.view.strength, waterGains: SEA_WAVE_GAINS, ...this.session.diagnostics() }; }
-  dispose() { for (const sprite of this.sprites) sprite.width = sprite.height = 1; this.wakes.reset(); }
+  dispose() { this.halo.width = this.halo.height = 1; for (const sprite of this.sprites) sprite.width = sprite.height = 1; this.wakes.reset(); }
 }

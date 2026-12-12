@@ -1,4 +1,4 @@
-import { SHORELINE_TOWN, SHORELINE_TERRAIN, TOWN_HEIGHT, TOWN_WIDTH, TOWN_PALETTE, WINDOW_PALETTE, bankHeight, shoreZ, roadPoint, townDepth, townWindowStrength } from './ShorelineModel.js';
+import { SHORE_LIGHTS, HILLSIDE_LIGHTS, SHORELINE_TOWN, SHORELINE_TERRAIN, TOWN_HEIGHT, TOWN_WIDTH, TOWN_PALETTE, WINDOW_PALETTE, bankHeight, shoreZ, roadPoint, townDepth, townWindowStrength } from './ShorelineModel.js';
 export const SHORELINE_ART_WIDTH=1536,SHORELINE_ART_HEIGHT=256,SHORELINE_ART_WORLD_HEIGHT=165;
 /** Recovery-only perspective approximation of the same relief and mixed buildings. */
 export function shorelineProjection(x:number,y:number,z:number){
@@ -11,7 +11,19 @@ export function makeShorelineArt():HTMLCanvasElement{
   const project=shorelineProjection;
   const polygon=(points:{x:number;y:number}[],color:string)=>{c.fillStyle=color;c.beginPath();points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fill();};
   const display=(v:number)=>Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055));
-  for(const surface of SHORELINE_TERRAIN){
+  // Bake the falloff once into the cached shore. Draw the high villages with
+  // their terrain layer so nearer ridges occlude them exactly like the houses.
+  const spill = (x:number, y:number, radius:number, tone:string, strength:number) => {
+    const gradient = c.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, tone);
+    gradient.addColorStop(.36, tone + '62');
+    gradient.addColorStop(1, tone + '00');
+    c.globalAlpha = strength;
+    c.fillStyle = gradient;
+    c.fillRect(x-radius, y-radius, radius*2, radius*2);
+    c.globalAlpha = 1;
+  };
+  for(const [layer, surface] of SHORELINE_TERRAIN.entries()){
     const triangles=[];
     for(let i=0;i<surface.indices.length;i+=3){const a=surface.indices.slice(i,i+3);triangles.push({a,z:a.reduce((sum,n)=>sum+surface.positions[n*3+2],0)/3});}
     triangles.sort((a,b)=>a.z-b.z);
@@ -19,6 +31,15 @@ export function makeShorelineArt():HTMLCanvasElement{
       const points=a.map(n=>project(surface.positions[n*3],surface.positions[n*3+1],surface.positions[n*3+2]));
       const color=[0,1,2].map(ch=>display(a.reduce((sum,n)=>sum+surface.colors[n*3+ch],0)/3));
       polygon(points,`rgb(${color.join(',')})`);
+    }
+    for (const light of HILLSIDE_LIGHTS) {
+      if (light.layer !== layer) continue;
+      const p = project(light.x, light.y, light.z);
+      spill(p.x, p.y, 3.6, light.tone, .35 * light.strength);
+      c.fillStyle = light.tone;
+      c.globalAlpha = Math.sqrt(light.strength);
+      c.fillRect(p.x - .62, p.y - .78, 1.24, 1.56);
+      c.globalAlpha = 1;
     }
   }
   const road:number[]=[];
@@ -41,6 +62,11 @@ export function makeShorelineArt():HTMLCanvasElement{
     const facade = [project(l,b.y,front), project(r,b.y,front), lightFace, project(l,top,front)];
     const depth = townDepth(b.x, b.z);
     polygon(facade, TOWN_PALETTE[b.tone]);
+    const shade = c.createLinearGradient(0, lightFace.y, 0, facade[0].y);
+    shade.addColorStop(0, '#13182b44');
+    shade.addColorStop(1, '#090d1bea');
+    c.fillStyle = shade;
+    c.fill();
     c.globalAlpha = depth * .55; polygon(facade, '#1e2935'); c.globalAlpha = 1;
     c.globalAlpha=.66;polygon([project(r,b.y,front),project(r,b.y,back),farFace,lightFace],'#17232d');c.globalAlpha=1;
     if(b.roof){
@@ -50,7 +76,9 @@ export function makeShorelineArt():HTMLCanvasElement{
       polygon([project(l,top,front),project(l,top,back),project(b.x,peak,back),project(b.x,peak,front)],'#17252e');
     }else polygon([project(l,top,front),project(l,top,back),project(r,top,back),project(r,top,front)],'#344047');
     for(const w of windows[b.index]){
-      const p=project(w.x,w.y,w.z);c.fillStyle=WINDOW_PALETTE[w.tone];c.globalAlpha=townWindowStrength(w.x, b.z);
+      const p=project(w.x,w.y,w.z), strength = Math.sqrt(townWindowStrength(w.x, b.z));
+      spill(p.x, p.y, 4.2, WINDOW_PALETTE[w.tone], .44 * strength);
+      c.fillStyle=WINDOW_PALETTE[w.tone];c.globalAlpha=strength;
       c.fillRect(p.x-w.width*.5,p.y-w.height*.5,w.width,w.height);c.globalAlpha=1;
     }
     if(b.kind==='house'&&b.index%3===0){
@@ -70,7 +98,16 @@ export function makeShorelineArt():HTMLCanvasElement{
   }
   for(let i=0;i<26;i++){const x=[-465,-155,150,477][i%4]+Math.floor(i/4)*17-49,p=roadPoint(x),a=project(x,p.y,p.z),b=project(x,p.y+2.55,p.z);
     c.strokeStyle='#27332f';c.lineWidth=.2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
-    c.fillStyle=i%9?'#d5a675':'#b6c4c4';c.globalAlpha=.65;c.fillRect(b.x-.25,b.y-.25,.5,.5);c.globalAlpha=1;
+    c.fillStyle=i%9?'#ffc486':'#c3daf2';c.globalAlpha=.82;c.fillRect(b.x-.5,b.y-.65,1,1.3);c.globalAlpha=1;
+  }
+  for (const light of SHORE_LIGHTS) {
+    const p = project(light.x, light.y, light.z);
+    c.fillStyle = '#141e2e';
+    c.fillRect(p.x - .22, p.y, .44, 4.7);
+    spill(p.x, p.y, 13, light.tone, light.strength * .34);
+    spill(p.x, p.y, 5, light.tone, light.strength * .78);
+    c.fillStyle = '#fff0cb';
+    c.fillRect(p.x - .94, p.y - 1.2, 1.88, 2.4);
   }
   const sx=-50,sz=shoreZ(sx)-7,sy=bankHeight(sx,sz);
   polygon([project(sx-8,sy+4.9,sz-5),project(sx+8,sy+4.9,sz-5),project(sx+8,sy+4.9,sz+5),project(sx-8,sy+4.9,sz+5)],'#35342e');

@@ -1,3 +1,7 @@
+**Waterfront light and controls · review build `2026-12-12.1`**
+
+[Visual changes, source, verification and remaining checks](docs/evidence/waterfront-light-2026-12-12/REVIEW.md) for [PR #53](https://github.com/samir1234khans/firecrackers/pull/53). This candidate remains separate from the release below.
+
 **Production runs `2026-12-11.1` from main application merge `166ea51`.** The December release brings earlier play, localized water lighting, improved family views and lighter launch controls. [Release record, public checks and rollback](docs/evidence/graphics-review-2026-12-11/PRODUCTION-2026-12-12.md) · [October release](docs/evidence/spark-upstream-2026-10-12/PRODUCTION-2026-10-13.md). Earlier entries below are historical.
 
 **Previous release: legacy launch and burst realism / `2026-10-04.1`.** [Verified promotion, exact source and PR/main CI](docs/evidence/legacy-realism-2026-10-04/MAIN.md) · [comparison gallery](docs/evidence/legacy-realism-2026-10-04/visual/comparisons.html). The ten older effects gain receding flights and finer, coherent bursts; all thirteen identities and existing features are preserved. Production is deployed and verified; [release and cache receipt](docs/evidence/legacy-realism-2026-10-04/PRODUCTION.md). Older entries below retain their historical release states.

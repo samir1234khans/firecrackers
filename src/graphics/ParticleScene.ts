@@ -1,5 +1,6 @@
 import { recedingShellSize, particleDepthBucket } from '../engine/LegacyRealism';
-import { starColor, aerialTransmission } from '../engine/StarAppearance.js';
+import { starColor, aerialTransmission, starAperture, trailExposure } from '../engine/StarAppearance.js';
+import { BURST_LIGHT_CAPACITY, mistExposure } from '../engine/BurstLighting.js';
 import { SmokeOcclusion } from '../engine/SmokeOcclusion.js';
 import { canopyAlpha, canopyStretch, illuminateSmoke } from '../engine/SmokeCanopy.js';
 import * as THREE from 'three/webgpu';
@@ -70,6 +71,8 @@ export class ParticleScene {
     private readonly heads: Batch[] = [];
     private readonly trails: Batch[] = [];
     private readonly smoke: Batch[] = [];
+    private readonly mist = new Batch(BURST_LIGHT_CAPACITY, { iPosition: 3, iScale: 1, iColor: 3 }, 9, true);
+    private readonly mistGain = new Float32Array(BURST_LIGHT_CAPACITY);
     private readonly smokeOrder: number[] = [];
     readonly uniforms = new ParticleUniforms();
     constructor(scene: THREE.Scene, atlas: THREE.Texture, opaquePass: ReturnType<typeof pass>) {
@@ -77,6 +80,15 @@ export class ParticleScene {
         const insideX = smoothstep(u.safeRect.x.sub(.035), u.safeRect.x, screenUV.x).mul(float(1).sub(smoothstep(u.safeRect.z, u.safeRect.z.add(.035), screenUV.x)));
         const insideY = smoothstep(u.safeRect.y.sub(.035), u.safeRect.y, screenUV.y).mul(float(1).sub(smoothstep(u.safeRect.w, u.safeRect.w.add(.035), screenUV.y)));
         const protectedMask = float(1).sub(insideX.mul(insideY).mul(u.protect));
+        // One small, instanced air volume per live break. It sits behind the
+        // smoke, uses the actual source depth and stays out of the mirror pass.
+        const local = uv().sub(.5).mul(2);
+        const falloff = dot(local, local).oneMinus().max(0);
+        const mistOffset = u.right.mul(positionGeometry.x).add(u.up.mul(positionGeometry.y).mul(.84));
+        this.mist.material.positionNode = attribute('iPosition','vec3').add(mistOffset.mul(attribute('iScale','float')));
+        this.mist.material.colorNode = attribute('iColor','vec3');
+        this.mist.material.opacityNode = falloff.pow(3).mul(protectedMask);
+        scene.add(this.mist.mesh);
         const depth = opaquePass.getTextureNode('depth').sample(screenUV).r;
         const viewZ = u.near.mul(u.far).div(depth.mul(u.far.sub(u.near)).sub(u.far));
         const soft = positionView.z.sub(viewZ).div(2.2).clamp(0, 1);
@@ -101,17 +113,25 @@ export class ParticleScene {
             // Forward-scattered light reveals the plume edge when its source is
             // behind it. The dense interior keeps absorption; there is no white veil.
             const forward = localDirection.z.negate().max(0).pow(3).mul(.24);
-            const shading = diffuse.mul(.72).add(rim).add(forward.mul(rim.add(.08))).mul(transmission);
+            // Scatter the report through the rolling edges of the actual plume.
+            // A soft backlit rim stays visible as the source cools behind it.
+            const shading = diffuse.mul(.88).add(rim.mul(1.32)).add(.12)
+                .add(forward.mul(rim.add(.22))).mul(transmission);
             s.material.colorNode = vec3(.020, .027, .039).mul(float(1).sub(density.r.mul(.42))).add(attribute('iColor', 'vec3').mul(shading));
             s.material.opacityNode = density.a.mul(attribute('iAlpha', 'float')).mul(density.r.mul(.28).add(.82)).mul(soft).mul(protectedMask);
             this.smoke.push(s); scene.add(s.mesh);
             const h = new Batch(4096, { iPosition: 3, iScale: 2, iAlpha: 1, iColor: 3 }, 12 + bucket * 3, true);
             h.material.positionNode = attribute('iPosition', 'vec3').add(u.right.mul(positionGeometry.x).mul(attribute('iScale', 'vec2').x)).add(u.up.mul(positionGeometry.y).mul(attribute('iScale', 'vec2').y));
-            const radius = uv().sub(.5).length().mul(2);
-            const hotCore = radius.pow(2).mul(-38).exp();
-            const kernel = radius.pow(2).mul(-17).exp().mul(.94).add(radius.pow(2).mul(-3.2).exp().mul(.24))
-                .mul(float(1).sub(smoothstep(.72, 1, radius)));
-            h.material.colorNode = attribute('iColor', 'vec3').mul(hotCore.mul(.22).add(1)).add(vec3(.09).mul(hotCore)).mul(u.energy);
+            // Three optical scales in a single billboard. A pearl centre, a coloured
+            // shoulder and a low-energy air glow keep fine stars visible below the
+            // bloom threshold. Squared radius avoids a square root per fragment.
+            const offset = uv().sub(.5).mul(2);
+            const r2 = dot(offset, offset);
+            const hotCore = r2.mul(-73).exp();
+            const shoulder = r2.mul(-18).exp();
+            const scatter = r2.mul(-4.5).exp().mul(float(1).sub(smoothstep(.60, 1, r2)));
+            const kernel = hotCore.add(shoulder.mul(.19)).add(scatter.mul(.036));
+            h.material.colorNode = attribute('iColor', 'vec3').add(vec3(.55, .52, .46).mul(hotCore)).mul(u.energy);
             h.material.opacityNode = kernel.mul(attribute('iAlpha', 'float')).mul(protectedMask);
             h.mesh.layers.enable(4);
             this.heads.push(h); scene.add(h.mesh);
@@ -122,12 +142,16 @@ export class ParticleScene {
             const tangent = end.sub(start).add(vec3(0, .00001, 0));
             const side = tangent.cross(u.camera.sub(middle)).normalize();
             t.material.positionNode = middle.add(side.mul(positionGeometry.x).mul(attribute('iWidth', 'float')).mul(uv().y.mul(.08).add(.92)));
-            const across = uv().x.sub(.5).mul(2).abs();
-            const core = across.pow(2).mul(-10).exp();
-            const halo = across.pow(2).mul(-2.8).exp().mul(.15);
+            const across = uv().x.sub(.5).mul(2);
+            const lateral = across.mul(across);
+            const core = lateral.mul(-29).exp();
+            const halo = lateral.mul(-5).exp().mul(.115);
             t.material.colorNode = attribute('iColor', 'vec3').mul(u.energy);
-            const grain = middle.dot(vec3(.7, 1.3, .4)).sin().mul(.045).add(.955);
-            const cap = smoothstep(0, .055, uv().y).mul(float(1).sub(smoothstep(.945, 1, uv().y)));
+            const grain = middle.dot(vec3(.7, 1.3, .4)).sin().mul(.08).add(.92);
+            // Adjacent extended caps cross-fade to one, so joints do not form
+            // a bright dotted line on the slow, downward part of a trail.
+            const overlap = 2 * TRAIL_CAP_EXTENSION / (1 + 2 * TRAIL_CAP_EXTENSION);
+            const cap = smoothstep(0, overlap, uv().y).mul(float(1).sub(smoothstep(1 - overlap, 1, uv().y)));
             t.material.opacityNode = core.add(halo).mul(cap).mul(grain).mul(attribute('iAlpha', 'float')).mul(protectedMask);
             t.mesh.layers.enable(4);
             this.trails.push(t); scene.add(t.mesh);
@@ -172,7 +196,7 @@ export class ParticleScene {
         u.towardCamera.setFromMatrixColumn(camera.matrixWorld, 2);
         u.near.value = camera.near; u.far.value = camera.far;
     }
-    update(sim: Simulation, camera: THREE.PerspectiveCamera, height: number) {
+    update(sim: Simulation, camera: THREE.PerspectiveCamera, height: number, atmosphere = true) {
         this.orient(camera);
         const u = this.uniforms;
         u.protect.value = sim.protectCenter ? 1 : 0;
@@ -181,6 +205,20 @@ export class ParticleScene {
         for (const group of [this.heads, this.trails, this.smoke]) for (const batch of group) {
             batch.count = 0; batch.reflectionBounds.reset();
         }
+        const mist = this.mist;
+        mist.count = 0;
+        if (atmosphere && sim.quality !== 'low') {
+            const count = mistExposure(sim.lights, sim.reducedFlashes, this.mistGain);
+            for (let i = 0; i < count; i++) {
+                const light = sim.lights[i], gain = this.mistGain[i];
+                if (gain < .0001) continue;
+                const n = mist.count++;
+                mist.attrs.iPosition.setXYZ(n, light.x, light.y, light.z);
+                mist.attrs.iScale.setX(n, 52 + 46 * Math.min(1, light.age * .72));
+                mist.attrs.iColor.setXYZ(n, light.r * gain, light.g * gain, light.b * gain);
+            }
+        }
+        mist.upload();
         const eye = camera.position;
         const distance = (x: number, y: number, z: number) => {
             // Scene coordinates are bounded, so direct squared distance is safe.
@@ -195,9 +233,10 @@ export class ParticleScene {
             const b = this.heads[bucketFor(p.z[i])], n = b.count++, a = b.attrs, t = p.age[i] / p.life[i];
             const unit = Math.max(.035, (camera.position.z - p.z[i]) * pixelFactor);
             const pattern = p.role[i] === -72;
-            const size = Math.max(p.size[i] * (1 - t * .38), unit*(pattern?.40:p.family[i]<10?.70:1.05))*7.5;
+            const size = pattern ? Math.max(p.size[i] * (1 - t * .38), unit * .40) * 15
+                : starAperture(p.family[i], p.id[i], p.age[i], t, p.size[i] / unit) * unit;
             b.reflectionBounds.include(p.x[i], p.y[i], p.z[i], size * 1.2);
-            const fade = Math.pow(Math.max(0, 1 - t), .72);
+            const fade = Math.pow(Math.max(0, 1 - t), pattern ? .72 : .59);
             starColor(p.family[i], p.age[i], p.life[i], p.r[i], p.g[i], p.b[i], this.starTone);
             const air = aerialTransmission(distance(p.x[i], p.y[i], p.z[i]));
             const smokeTransmission = this.occlusion.transmission(p.x[i], p.y[i], p.z[i]);
@@ -212,7 +251,7 @@ export class ParticleScene {
             const b = this.heads[bucketFor(embers.z[i])], n = b.count++, a = b.attrs;
             const age = embers.age[i] / embers.life[i];
             const pixel = Math.max(.03, (camera.position.z - embers.z[i]) * pixelFactor);
-            const size = Math.max(.07, pixel * .44) * 4;
+            const size = Math.max(.07, pixel * .44) * (8 + 2 * hash01(embers.id[i], 901));
             b.reflectionBounds.include(embers.x[i], embers.y[i], embers.z[i], size * 1.2);
             a.iPosition.setXYZ(n, embers.x[i], embers.y[i], embers.z[i]);
             a.iScale.setXY(n, size, size * 1.35);
@@ -221,9 +260,9 @@ export class ParticleScene {
         }
         const addHead = (x: number, y: number, z: number, size: number, r: number, g: number, blue: number) => {
             const b = this.heads[bucketFor(z)], n = b.count++, a = b.attrs;
-            b.reflectionBounds.include(x, y, z, size * 1.2);
+            b.reflectionBounds.include(x, y, z, size * 2);
             a.iPosition.setXYZ(n, x, y, z);
-            a.iScale.setXY(n, size, size * 1.6);
+            a.iScale.setXY(n, size * 2, size * 3.2);
             a.iColor.setXYZ(n, r, g, blue); a.iAlpha.setX(n, .88);
         };
         for (const r of sim.rockets) {
@@ -251,16 +290,16 @@ export class ParticleScene {
             // At full heat the Gaussian core covers a pixel, avoiding stippled diagonal lines.
             // Older sections taper to a dim, fine ember rather than retaining a thick neon line.
             const taper = 1 - cooling * (.15 + .34 * variation);
-            const width = Math.max(physicalWidth * (1 - age * .72) * taper, pixel * (.90 - age * .55)) * 4.5;
+            const width = Math.max(physicalWidth * (1 - age * .72) * taper,
+                pixel * (anchored ? .9 - age * .55 : .88 - age * .34)) * 8;
             b.reflectionBounds.includeSegment(ax, ay, az, bx, by, bz, width);
             a.iA.setXYZ(n, ax, ay, az);
             a.iB.setXYZ(n, bx, by, bz);
             a.iWidth.setX(n, width);
-            const breakup = 1 - cooling * cooling * (.12 + .45 * variation);
-            const alpha = Math.pow(Math.max(0, 1 - age), 1.3) * (.58 + variation * .28) * brightness * breakup;
+            const alpha = trailExposure(age, variation) * brightness;
             a.iAlpha.setX(n, alpha * aerialTransmission(distance(x, y, z)) * this.occlusion.transmission(x, y, z));
-            a.iColor.setXYZ(n, red * 2.55 * (1 + age * .09), green * 2.55 * (1 - age * .15 - cooling * .06),
-                blue * 2.55 * (1 - age * .34 - cooling * .09));
+            a.iColor.setXYZ(n, red * 2.55 * (1 + age * .09), green * 2.55 * (1 - age * .17 - cooling * .10),
+                blue * 2.55 * (1 - age * .28 - cooling * .08));
         };
         for (let i = 0; i < t.count; i++) {
             if(t.age[i]<0)continue;
@@ -274,7 +313,7 @@ export class ParticleScene {
             if (p.trail[i] <= 0 || p.carry[i] <= 0) continue;
             const age = p.age[i] / p.life[i];
             addTrail(p.px[i], p.py[i], p.pz[i], p.x[i], p.y[i], p.z[i], p.size[i] * .55 * (1 - age * .45),
-                0, p.id[i], p.r[i], p.g[i], p.b[i], Math.pow(Math.max(0, 1 - age), .4));
+                0, p.id[i], p.r[i], p.g[i], p.b[i], Math.pow(Math.max(0, 1 - age), .4) * p.gain[i]);
             bridges--;
         }
         const smoke = sim.smoke;
@@ -304,6 +343,7 @@ export class ParticleScene {
         for (const group of [this.heads, this.trails, this.smoke]) for (const batch of group) batch.upload();
     }
     dispose() {
+        this.mist.dispose();
         for (const group of [this.heads, this.trails, this.smoke]) for (const b of group) b.dispose();
     }
     reflectionDiagnostics() { return { reflectionParticleBatches: this.reflectedBatches, reflectionCulledParticleBatches: this.culledBatches, reflectionParticleBatchCapacity: BUCKETS * 2 }; }
