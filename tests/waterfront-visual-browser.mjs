@@ -11,7 +11,7 @@ const browser = await chromium.launch({args:['--enable-unsafe-swiftshader', '--u
 try {
   for (const backend of ['canvas', 'webgl']) {
     const errors = [];
-    const page = await browser.newPage({viewport:{width:1024,height:660}, reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport:{width:680,height:800}, reducedMotion:'reduce'});
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     const advance = seconds => page.evaluate(t => {
@@ -22,6 +22,17 @@ try {
     const button = name => page.getByRole('button',{name, exact:true});
     await page.goto(`${base}?backend=${backend}&qa=1&seed=${seed}`);
     await page.waitForSelector('main[data-presented="true"]', {timeout:90000});
+    // Test before the guide expires, independent of how long the resize loop takes.
+    const guide = page.locator('.startup-ready-note');
+    await guide.waitFor({state:'visible'});
+    const overlap = await guide.evaluate(note => {
+      const box = note.getBoundingClientRect();
+      const tray = document.querySelector('[data-family-tray]').getBoundingClientRect();
+      return box.left < tray.right && box.right > tray.left && box.top < tray.bottom && box.bottom > tray.top;
+    });
+    assert.equal(overlap,false,backend+' opening hint clears the 680px one-column tray');
+    await inspectStage(page);
+    console.log('PASS',backend,'680x800 opening hint and launch buttons');
     await page.evaluate(() => window.__firecrackersQA.freeze(true));
     for (const [width,height] of [[1024,660],[320,480],[390,844],[844,390],[1280,800]]) {
       await page.setViewportSize({width,height});

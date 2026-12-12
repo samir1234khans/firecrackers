@@ -294,6 +294,19 @@
     box-shadow: none;
   }
 }
+/* The tall, single-column tray can reach the opening hint before it fades.
+   Use its measured column count, which already accounts for safe insets. */
+@media (min-height: 601px) and (max-width: 760px) {
+  .fireworks-app:has([data-collection-columns="1"]) .startup-ready-note {
+    left: calc(76px + var(--safe-left));
+  }
+}
+@media (min-height: 601px) and (max-height: 720px) and (max-width: 760px) {
+  .fireworks-app:has([data-collection-columns="2"]) .startup-ready-note {
+    left: calc(116px + var(--safe-left));
+    max-width: calc(100vw - 132px - var(--safe-left) - var(--safe-right));
+  }
+}
 @media (max-width: 679px) {
   .fireworks-app .world-tools { left: calc(10px + var(--safe-left)); }
   .fireworks-app .launch-position-control { left: calc(12px + var(--safe-left)); width: min(320px, calc(100vw - 100px - var(--safe-left) - var(--safe-right))); }
@@ -420,7 +433,7 @@
 .sheet.edge-panel .controls-menu button svg { color: var(--brass); }
 .sheet.edge-panel .controls-menu button:first-child svg { color: inherit; }
 .sheet.edge-panel .controls-menu button { border-radius: 12px; }
-.sheet.edge-panel .sheet-drag-handle { background: transparent; min-height: 44px; }
+.sheet.edge-panel .sheet-drag-handle { background: transparent; min-height: var(--panel-target); }
 .sheet.edge-panel .sheet-drag-handle span { width: 40px; background: #b7cbee66; }
 .sheet.edge-panel .studio-tabs { gap: 2px; margin-bottom: 6px; border: none; }
 .sheet.edge-panel .studio-tabs button { padding-inline: 4px; font-size: 13px; }
