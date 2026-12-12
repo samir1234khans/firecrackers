@@ -1,0 +1,72 @@
+[
+  {
+    "path": "art/river-canoe-v008-roughness-2k.png",
+    "status": 200,
+    "size": 2753798,
+    "artifactSha256": "47af80c5c191f65d56933d0f018007ae5f81af0251f1b1c43c94983ae3c81c34",
+    "wranglerHash": "7ca0a3af79a6b9b3ee8166778be497bd",
+    "publicETag": "7ca0a3af79a6b9b3ee8166778be497bd",
+    "matches": true,
+    "identicalToOctober": false
+  },
+  {
+    "path": "art/river-life-v007.glb",
+    "status": 200,
+    "size": 7620280,
+    "artifactSha256": "c63facc3e14b410da196a3b148ca10886b0aa75f1af02656d64ba09e6c72d258",
+    "wranglerHash": "a51f560d92921212ded52e7cddf0ee81",
+    "publicETag": "a51f560d92921212ded52e7cddf0ee81",
+    "matches": true,
+    "identicalToOctober": true
+  },
+  {
+    "path": "art/river-life-v008.glb",
+    "status": 200,
+    "size": 8006212,
+    "artifactSha256": "0b0dc5a585747a2effe6bce778d7b3b8287a72eacd573eddf9babd0f4a7afcb5",
+    "wranglerHash": "a9ff0f9116ad1bf2bb5a1e31acfa4201",
+    "publicETag": "a9ff0f9116ad1bf2bb5a1e31acfa4201",
+    "matches": true,
+    "identicalToOctober": true
+  },
+  {
+    "path": "art/terrace-v008.glb",
+    "status": 200,
+    "size": 2229768,
+    "artifactSha256": "5e230ddfa0d74729c096e47023483b68f4a1abd8b25c67bece9c4f485ff9ca0f",
+    "wranglerHash": "ae91b7ea2b8602b97f8b42b29e591e69",
+    "publicETag": "ae91b7ea2b8602b97f8b42b29e591e69",
+    "matches": true,
+    "identicalToOctober": true
+  },
+  {
+    "path": "music/moonlit-promise.wav",
+    "status": 200,
+    "size": 3840044,
+    "artifactSha256": "befbc04dc82ce1e8973784efea625d60889fcc46398e79498eb73e26a8ecacbf",
+    "wranglerHash": "8543fb7a02b1eab8efc97b1904493e8f",
+    "publicETag": "8543fb7a02b1eab8efc97b1904493e8f",
+    "matches": true,
+    "identicalToOctober": true
+  },
+  {
+    "path": "art/river-life-v009-wide.glb",
+    "status": 200,
+    "size": 1580944,
+    "artifactSha256": "dc67816cfd6d24c5d4ef10fe99594d76605e50a79b624c75c3961b6425809cec",
+    "wranglerHash": "9abc886732a755fe1b855a2699deb290",
+    "publicETag": "9abc886732a755fe1b855a2699deb290",
+    "matches": true,
+    "identicalToOctober": false
+  },
+  {
+    "path": "sw.js",
+    "status": 200,
+    "size": 2998,
+    "artifactSha256": "2066d8a33aa8ab5d877d3c319457a13c02b7ab4793290e823fd3fb2200244f75",
+    "wranglerHash": "e97ca5122451b0428b9afc41312f3cb7",
+    "publicETag": "e97ca5122451b0428b9afc41312f3cb7",
+    "matches": true,
+    "identicalToOctober": false
+  }
+]

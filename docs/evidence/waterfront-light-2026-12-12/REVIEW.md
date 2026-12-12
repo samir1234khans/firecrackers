@@ -4,7 +4,7 @@
 
 - The starting point is [main after PR #52](https://github.com/samir1234khans/firecrackers/commit/166ea51083fa91707ef5e2bff4bb965ca0184740), build `2026-12-11.1`. The merged tree matches the branch used for the initial comparisons.
 - [Application changes](https://github.com/samir1234khans/firecrackers/commit/63fd2a6ef6a1f7d6bb8f75c0dd1f43e617b16696) identify as `2026-12-12.1`. The release generator reports 206 inputs and SHA-256 `0c166a4f241838e08f68021846fb11b4e4f6ce3f7a301e5865d3c176c7006ad8`.
-- The public [release record](https://firecrackers.mainandmany.com/release.json) still identified `2026-10-12.1` during review on 12 December. This work leaves production, deployment settings and the deliberate update flow unchanged.
+- The [12 December release record](../graphics-review-2026-12-11/PRODUCTION-2026-12-12.md) arrived during review. The public [fingerprint](https://firecrackers.mainandmany.com/release.json) matched the `2026-12-11.1` baseline on recheck. This work leaves production, deployment settings and the deliberate update flow unchanged.
 
 ## Design decisions
 
@@ -28,7 +28,7 @@ Two issues on the first PR revision needed corrections.
 - At 680×800, the opening hint could cover Multicolor Peony until the guide faded. The full stage test originally passed under load. A faster standalone run reproduced the failure while the guide was present. The CSS now follows the measured column count. The new test opens directly at that width, checks for collisions before dismissal and checks the original targets.
 - The resize control on compact panels measured 44px. The handle now inherits the same 48px target as the other panel controls.
 
-The updated build passed strict TypeScript lint and production compilation with Node 22.16.0. An offline Chromium touch check at 680×800 reached all 13 buttons while the hint was visible, launched Multicolor Peony and measured the 48px handle. The existing visibility, hit testing and focus assertions remain in place. See [PR #53](https://github.com/samir1234khans/firecrackers/pull/53) for exact-head workflow outcomes.
+The updated build passed strict TypeScript lint and production compilation with Node 22.16.0. An offline Chromium touch check at 680×800 reached all 13 buttons while the hint was visible, launched Multicolor Peony and measured the 48px handle. The standard stage suite passed 72 checks after the opening-hint fix. The updated handle passed the panel checks at 320×480, 375×667 and 393×851. All original visibility, hit testing and focus assertions remain in place. See [PR #53](https://github.com/samir1234khans/firecrackers/pull/53) for the latest workflow results.
 
 ### Reproduce
 

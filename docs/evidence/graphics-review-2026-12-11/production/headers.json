@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://firecrackers.mainandmany.com/",
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  {
+    "url": "https://firecrackers.mainandmany.com/release.json",
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  {
+    "url": "https://firecrackers.mainandmany.com/sw.js",
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  {
+    "url": "https://firecrackers.mainandmany.com/cache-lifecycle.js",
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  {
+    "url": "https://firecrackers.mainandmany.com/manifest.webmanifest",
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  {
+    "url": "https://firecrackers.mainandmany.com/assets/main-u8bmoqf7.js",
+    "status": 200,
+    "cacheControl": "public, max-age=31536000, immutable"
+  }
+]
