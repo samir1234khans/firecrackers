@@ -1,0 +1,577 @@
+{
+  "origin": "https://firecrackers.mainandmany.com/",
+  "source": "166ea51083fa91707ef5e2bff4bb965ca0184740",
+  "version": "2026-12-11.1",
+  "fingerprint": "c29d8f2ee71584f2d24bb758be95e343c3f176bbd976d1666f0d7b8a33f29f67",
+  "checked": 70,
+  "passed": true,
+  "files": [
+    {
+      "path": "art/ignition-flame.png",
+      "sha256": "ac9b0410ed87f2e6350e400185bbde68cfb3a2d902ae385de097899ee4c2387e",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/moon-lro-v001.png",
+      "sha256": "85b7c95f2c6b788107acd1a02c5f97765221fb02c465d097ead91d81e88cb7c8",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/paper-color.png",
+      "sha256": "bda5713353c1910e6cf33ea1dabc5458de4d7aa2bcf38830d005852b86d8f97a",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/river-canoe-v008-color-2k.png",
+      "sha256": "e8b4807a656394b06a352e7811ae5aa5f2013afdfe8f102d0f83b0df66976a01",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "art/river-canoe-v008-normal-2k.png",
+      "sha256": "1fd2459ac26d80f42ff8d778e907f71ac5973a9f72659bf6184073de48e839ef",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "art/river-canoe-v008-roughness-2k.png",
+      "sha256": "47af80c5c191f65d56933d0f018007ae5f81af0251f1b1c43c94983ae3c81c34",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "art/river-life-v007.glb",
+      "matches": true,
+      "verification": "Cloudflare ETag and matching October production SHA-256",
+      "artifactSha256": "c63facc3e14b410da196a3b148ca10886b0aa75f1af02656d64ba09e6c72d258",
+      "publicETag": "a51f560d92921212ded52e7cddf0ee81",
+      "fullTransfer": "timeout",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/river-life-v008.glb",
+      "matches": true,
+      "verification": "Cloudflare ETag and matching October production SHA-256",
+      "artifactSha256": "0b0dc5a585747a2effe6bce778d7b3b8287a72eacd573eddf9babd0f4a7afcb5",
+      "publicETag": "a9ff0f9116ad1bf2bb5a1e31acfa4201",
+      "fullTransfer": "timeout",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/river-life-v009-wide.glb",
+      "sha256": "dc67816cfd6d24c5d4ef10fe99594d76605e50a79b624c75c3961b6425809cec",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "art/rocket.glb",
+      "sha256": "394501863f1769b9dfcc3dde4bd10acfc0976ba1a4f0c3310d84f3b3cad5e3f3",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/smoke-density-light-v005.png",
+      "sha256": "96a471124e5aaae42b20f9abe8e7fa8736f8b4b4a5c41296bc7d941714456af8",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/smoke-density-light.png",
+      "sha256": "932a7a8ce3d96c2de55b14590c878e315ae1cc3b586d0e1dafb4284f4ef65c1f",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/terrace-v004.glb",
+      "sha256": "100d52ef558f98aca31c920ec72491c510a9259fcef1f6f712716f1750678a48",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/terrace-v008.glb",
+      "matches": true,
+      "verification": "Cloudflare ETag and matching October production SHA-256",
+      "artifactSha256": "5e230ddfa0d74729c096e47023483b68f4a1abd8b25c67bece9c4f485ff9ca0f",
+      "publicETag": "ae91b7ea2b8602b97f8b42b29e591e69",
+      "fullTransfer": "timeout",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/water-normal-v005.png",
+      "sha256": "fdbbfd9f0bfde57d6333a54d57e997ebc71e48badac8f45dada92ea321bdf4bb",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/water-normal.png",
+      "sha256": "be5715d5cefb2881e8132483f2836e34159fee575600a5725eb030dc233439a2",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "art/waterfront-night-v005.webp",
+      "sha256": "de054144a6dcf495851d710659fe4e2b782d6c1af5abeb1d64387b9f28dba784",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "assets/App-BErnuTYB.js",
+      "sha256": "3ec72e2907a8e1f95f76a141d92b2b7679e691f3cac62633540c944d402b0f37",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/App-DK6_F0XZ.css",
+      "sha256": "966dd284c3926f12402f41273ed4d553ea916dfabaaefa3a5c03f0c32aeaf9e7",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/CapturePanel-B4CLKaWs.js",
+      "sha256": "6bfc5da541802b8e2d485de3d9cd709adc147148580705b8ce5d9efe6326504d",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/collection-art-D4TxQcen.svg",
+      "sha256": "fb3301e64a8870bf1ce448aa5b282d01e44a02c05b262d2fcb9a62432c1de12e",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/FireworkBrowser-BDk40lw2.js",
+      "sha256": "ea22c40d7f2259938d96b88fa9c3ebdf9d47742cdeb663c6addf0f4e5d06f7fd",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/index-BiiLeprI.js",
+      "sha256": "5f5f42987ffae1de8009c37cde91169fb3e0d695179af1adaaf6980ed27a49d6",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/main-BDP2gHCF.css",
+      "sha256": "452510f89c0ea98b96f0df18af8be0080432833dc9e3a58d411e367e803b8fcf",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/main-u8bmoqf7.js",
+      "sha256": "f5efa8a5faed05fcdd74b24a8ce24d439c861446a71d7e620398e3c3c162022f",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/NightStudio-4qAMlXDU.js",
+      "sha256": "a62dff00e077cc467d2da322144680ccf19b9bc29b3125437ca5d3f32aee0506",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/Renderer-0hTmpDgU.js",
+      "sha256": "74e9b7f9ca345c39cc47e1ebf6a9ad9329053b5be27a1f68025196e238e8e994",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/share-2-OK6dMrW8.js",
+      "sha256": "56682bdb89b43e1140248b90e2d3deb9c0e2dd29502ab11defac52853ba030b2",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "assets/workbox-window.prod.es5-BBnX5xw4.js",
+      "sha256": "cadd21be4a88598a4dec91a26a025df0a5790ff6baec54a884e401c3f5c95557",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "audio/report-01.wav",
+      "sha256": "d272ec29073534bc62553f8c5a168508bc0f1dd38ef8f8b54a879e96528f860e",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "audio/report-02.wav",
+      "sha256": "d8187a4e81005e9a33c949382bc810522bfcc7ac459bfb778db92ee2b052633c",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "audio/report-03.wav",
+      "sha256": "10e182848879b64dd5a4c9a28d959f5138a431720547bd65edb9e755346c672e",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "audio/sea-audience-v002-cheer.mp3",
+      "sha256": "cb0a42fbf74edea7ec969fc69797d57e18e86d2eacf223650a8b0374b751cd71",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "audio/sea-audience-v002-LICENSE.txt",
+      "sha256": "ed695788be39c28e29b03681206dc16760c1e193f1215d4e08a28e86b0f326bd",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "cache-lifecycle.js",
+      "sha256": "9471bd38f1833f52a0539608f09172516ea2a77d6782442d2afa68472d12087c",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "icon.svg",
+      "sha256": "7cdb58c3cf72b7b731d4983f2d82f4c0ca3c89b03dccf7d50fb759f24779cd7f",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "icons/icon-192.png",
+      "sha256": "b131db8470526082476710c00af26c4ea745968fefdc43b1d04861c268a9c513",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "icons/icon-512.png",
+      "sha256": "bb5d0d5da7a19af5f0006b0aa030d99b811c8c37fbb1024bd7b638153c3f7d73",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "index.html",
+      "sha256": "fa29d49c31a7737a120a1e20e29ae7474d4a74cd4b6b0f6a7bd88978be0a0dad",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "d165b107228a7e84a5bceba3f50fd94fb73495e07dd2ed3fbd06077ccc49a2dd",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-0.flac",
+      "sha256": "0800614e95d609a13b539418c7ed6f2ff6bcb90e1804fae33c8d7db0251b7d08",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-1.flac",
+      "sha256": "80514931ab1c800381051bbfc773368063059683088f5b43bbfd65df3366f533",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-2.flac",
+      "sha256": "77a154efd0434f79050ace49349673e8ac43849b8dcd802496c3267b60e629d9",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-3.flac",
+      "sha256": "59434559103605dbe31e8a9e22dac75383652ad43579e6351ee96c27097d8401",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-4.flac",
+      "sha256": "0bc4e2cb9d052cc0aaa61be56bf78ec969c6105cd613bd6a0fbfc9d8e202fea2",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/golden-5.flac",
+      "sha256": "f24dd7e2bfc0ec8e32ff9b128be74b4b70397894c722e9f7a1441c8d8ab5b509",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-0.flac",
+      "sha256": "fa1ec9a9bf61417da475bb514c7cec70d1c29864857077553bc94e5dea71df2b",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-1.flac",
+      "sha256": "923d7ada7d37c3b8cc2ec0c57b4c711741cb8991b4df512cbab3855fcd15ac05",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-2.flac",
+      "sha256": "8fff6d3763c35f54b2d5d590cf7bbafccb7798da894e80f8b1b908a50f312a60",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-3.flac",
+      "sha256": "619dc841d87144ed7af5ba5ee44f70fe5177c85c22504f7831d42aeec60cfa50",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-4.flac",
+      "sha256": "0ed2dd49ae7192ec565d2b08f498b7c736aa2e9b002e6051610c4235edb623a4",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-5.flac",
+      "sha256": "247658f57495da55231e5ff2b479b2ae41153c0e7e74551980108150931865d6",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/moonlit-promise.wav",
+      "matches": true,
+      "verification": "Cloudflare ETag and matching October production SHA-256",
+      "artifactSha256": "befbc04dc82ce1e8973784efea625d60889fcc46398e79498eb73e26a8ecacbf",
+      "publicETag": "8543fb7a02b1eab8efc97b1904493e8f",
+      "fullTransfer": "timeout",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-0.flac",
+      "sha256": "b3dd84dc60e9905b6300b63dac6334e4b7bca297a5deacf9632766af30e586f5",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-1.flac",
+      "sha256": "aff99d1466a0fce8debb95c8161f0f5607311fdb0820a202631e001926009fed",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-2.flac",
+      "sha256": "e61cc3cd9860b23f2931270f84ad0b320465105e1d242b4acde66b981e506b0d",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-3.flac",
+      "sha256": "9e8e6c11f884b9dea251b15fdf0cfa81470f471f1fe253650d224a690998dce5",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-4.flac",
+      "sha256": "1d283640c7cfeba34fe60027ba12294a1855e1b49ee81b1fb8c95e6140052b76",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "music/prismatic-5.flac",
+      "sha256": "c82213f3156d584e8ed82225d36c35353be64ae82069459c6580d485270a8a26",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "release.json",
+      "sha256": "4130a6a9ef67b624582d341c4f60a83f91d8272206fd9f9b9bb9ad212dc10962",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "scene/sea-boat-hulls-v002.glb",
+      "sha256": "794c89ec1cc4f21a5c4e3484a42ffa73f7ec153e00a6b9dc85d4080ec8582ad2",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "sw.js",
+      "sha256": "2066d8a33aa8ab5d877d3c319457a13c02b7ab4793290e823fd3fb2200244f75",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": true
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "sha256": "7faf9b726be10eb299d865b0572c743f9b4b579eccf235da1a62332dbb5ff75c",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration-mobile.mp4",
+      "sha256": "30cfc505752821bc2d9059af415b8163a27dda1159da8c60f3acb84f5d6009e2",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration-mobile.webm",
+      "sha256": "3b90d38c441a158b03c9e7e5c3c97f8ea3a4890e4cbdde90b712c38bd08d4760",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration-mobile.webp",
+      "sha256": "3ec5f2f4fc886dc43bcabe6dcb4b48973a9a47ff5e4ad80602cd820cd2ba5409",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration.mp4",
+      "sha256": "1672a12676bb7f47278e834afc0ab7917f52c0ebd16d8ad831d0b4fd48d0ef3b",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration.webm",
+      "sha256": "193d5c27229837112c5f9bdcfa7d97eef8255b6537e49b5ea1076766767eed08",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "welcome/native-celebration.webp",
+      "sha256": "95c3eff385627ac8c5bb604d86af4181799bf7f921073a1887f37d54d3d9bd84",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    },
+    {
+      "path": "workbox-835c8c05.js",
+      "sha256": "09fac2e643b2b4eb60ec4b0a4281c196c5942051e2229aec09fb99df59424315",
+      "matches": true,
+      "edgeBeaconRemoved": false,
+      "verification": "full response bytes",
+      "uploadedDuringRelease": false
+    }
+  ],
+  "fullByteComparisons": 66,
+  "etagComparisons": 4,
+  "changedFilesVerifiedByBytes": 19
+}

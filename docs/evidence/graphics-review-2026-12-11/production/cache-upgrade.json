@@ -1,0 +1,24 @@
+{
+  "origin": "https://firecrackers.mainandmany.com/",
+  "checks": [
+    "Actual old production tab remains on its old build until explicit Update and restart",
+    "Public worker activation removes only obsolete app-owned caches and preserves unrelated cache/local data",
+    "Cold public-site offline reload retains the new fleet and playable Signature effect"
+  ],
+  "failed": null,
+  "published": {
+    "source": "166ea51083fa91707ef5e2bff4bb965ca0184740",
+    "version": "2026-12-11.1",
+    "sha256": "c29d8f2ee71584f2d24bb758be95e343c3f176bbd976d1666f0d7b8a33f29f67",
+    "entries": 202,
+    "worker": "f378e256-e76d-45f1-b58c-ef89f33f535d",
+    "deployment": "83c1617f-8b49-4e30-9017-292385c461cc",
+    "created": "2026-12-12T14:28:58.643227Z",
+    "percent": 100
+  },
+  "keys": [
+    "workbox-precache-v2-https://firecrackers.mainandmany.com/",
+    "unrelated-upstream-production-test",
+    "firecrackers-art-2026-12-11.1"
+  ]
+}

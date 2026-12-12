@@ -1,0 +1,31 @@
+{
+  "idleLeadSeconds": 40,
+  "seed": 42,
+  "quality": "standard",
+  "effect": "Imperial Crown",
+  "secondsAfterBurst": 4.2,
+  "version": "2026-12-11.1",
+  "fingerprint": "c29d8f2ee71584f2d24bb758be95e343c3f176bbd976d1666f0d7b8a33f29f67",
+  "cases": [
+    {
+      "backend": "webgpu",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "failure": "TimeoutError: page.waitForFunction: Timeout 90000ms exceeded."
+    },
+    {
+      "backend": "webgl",
+      "width": 1280,
+      "height": 800,
+      "errors": [],
+      "result": {
+        "backend": "WebGL 2",
+        "boats": 10,
+        "people": 33,
+        "launches": 1,
+        "bursts": 3
+      }
+    }
+  ]
+}

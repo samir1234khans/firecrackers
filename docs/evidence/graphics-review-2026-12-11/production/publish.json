@@ -1,0 +1,10 @@
+{
+  "source": "166ea51083fa91707ef5e2bff4bb965ca0184740",
+  "runtime": "https://github.com/samir1234khans/firecrackers/actions/runs/48983746741",
+  "documentation": "https://github.com/samir1234khans/firecrackers/actions/runs/48983746674",
+  "version": "2026-12-11.1",
+  "sha256": "c29d8f2ee71584f2d24bb758be95e343c3f176bbd976d1666f0d7b8a33f29f67",
+  "matchedFiles": 71,
+  "previousWorker": "04239f14-7971-4fd4-ab1a-894d2bbfe10e",
+  "previousDeployment": "82e55727-9097-469f-90be-377658a21702"
+}
