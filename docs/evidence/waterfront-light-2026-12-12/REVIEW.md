@@ -3,7 +3,7 @@
 ## Build under review
 
 - The starting point is [main after PR #52](https://github.com/samir1234khans/firecrackers/commit/166ea51083fa91707ef5e2bff4bb965ca0184740), build `2026-12-11.1`. The merged tree matches the branch used for the initial comparisons.
-- [Application changes](https://github.com/samir1234khans/firecrackers/commit/98cec4f1d06d60a7aef425bba57184976bde8479) identify as `2026-12-12.1`. The release generator reports 206 inputs and SHA-256 `7e53f07c1a9bc786fd9d922cbc7e1472bad6a3e6875172a524e2ddcb64c35792`.
+- [Application changes](https://github.com/samir1234khans/firecrackers/commit/63fd2a6ef6a1f7d6bb8f75c0dd1f43e617b16696) identify as `2026-12-12.1`. The release generator reports 206 inputs and SHA-256 `0c166a4f241838e08f68021846fb11b4e4f6ce3f7a301e5865d3c176c7006ad8`.
 - The public [release record](https://firecrackers.mainandmany.com/release.json) still identified `2026-10-12.1` during review on 12 December. This work leaves production, deployment settings and the deliberate update flow unchanged.
 
 ## Design decisions
@@ -21,9 +21,14 @@ The [City of Sydney harbour photographs](https://news.cityofsydney.nsw.gov.au/ph
 
 ## Local checks
 
-The production build, strict TypeScript lint and 470 automated tests passed. The new browser check passed in both Canvas and Chromium software WebGL at 320×480, 390×844, 844×390, 1024×660 and 1280×800. It checks stage geometry, unobstructed launch buttons, moon clearance, focus restoration and two live simulations. A final whitespace cleanup in CSS changed the input hash. The rebuilt output was byte-identical outside the generated release record.
+The first candidate passed the production build, TypeScript lint, 470 unit tests and the new visual checks in both Canvas and Chromium software WebGL at 320×480, 390×844, 844×390, 1024×660 and 1280×800. All 15 layout and recovery scenarios passed across the first run and a retry of five timeouts with the same time limits. Local combined Grand Collection and original launch runs hit a 620-second wrapper limit. The independent desktop and mobile jobs on GitHub subsequently passed those steps.
 
-The stage and upstream browser suites passed on an earlier iteration. The first combined Grand Collection run reached the mobile WebGL pause and settings check before its 620-second local wrapper expired. Some concurrent browser runs exceeded their startup time limits. These are partial results. See the pull request checks for the independent runs.
+Two issues on the first PR revision needed corrections.
+
+- At 680×800, the opening hint could cover Multicolor Peony until the guide faded. The full stage test originally passed under load. A faster standalone run reproduced the failure while the guide was present. The CSS now follows the measured column count. The new test opens directly at that width, checks for collisions before dismissal and checks the original targets.
+- The resize control on compact panels measured 44px. The handle now inherits the same 48px target as the other panel controls.
+
+The updated build passed strict TypeScript lint and production compilation with Node 22.16.0. An offline Chromium touch check at 680×800 reached all 13 buttons while the hint was visible, launched Multicolor Peony and measured the 48px handle. The existing visibility, hit testing and focus assertions remain in place. See [PR #53](https://github.com/samir1234khans/firecrackers/pull/53) for exact-head workflow outcomes.
 
 ### Reproduce
 
@@ -42,12 +47,14 @@ In a second terminal, with the preview running, execute the suites serially.
 
 ```sh
 node tests/waterfront-visual-browser.mjs
+npm run test:stage
+node tests/transparent-panels-browser.mjs
 npm run test:viewability
 GRAND_PROJECT=desktop npm run test:grand
 GRAND_PROJECT=mobile npm run test:grand
 VIDEO_FLOW_URL=http://127.0.0.1:4173/ npm run test:e2e
 ```
 
-The new test writes PNGs to `test-results/waterfront-visual` with backend, resolution, seed `20260916` and family in the filename. The test freezes the simulation clock and advances it to specific phases. The separate 1200×800 comparison uses software WebGL, Ultra, the same seed, reduced motion and the ready scene, then Gold Willow at 6.15 seconds, Ruby Dahlia at 5.5 seconds and Grand Finale at 5.95 seconds with 12 seconds of simulation between captures.
+The new test writes PNGs to `test-results/waterfront-visual` with backend, resolution, seed `20260916` and family in the filename. The test freezes the simulation clock and advances it to specific phases. The separate 1200×800 comparison used the first candidate before the two compact layout fixes. It uses software WebGL, Ultra, the same seed, reduced motion and the ready scene, then Gold Willow at 6.15 seconds, Ruby Dahlia at 5.5 seconds and Grand Finale at 5.95 seconds with 12 seconds of simulation between captures.
 
 Software rendering and emulated viewports do not qualify real phone input, Safari, hardware WebGPU, sustained frame pacing, temperature or battery use. Those checks remain open.
