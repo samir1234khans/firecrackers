@@ -22,3 +22,19 @@ export function aerialTransmission(distance: number): number {
   // Local clear air stays clear; distant stars lose a little contrast, not identity.
   return Math.exp(-Math.max(0, Math.min(1200, distance) - 170) * .00065);
 }
+/** Diameter of a star's optical footprint in display samples. The apparent
+ * size grows as the break opens, then cools. Never animate from wall time. */
+export function starAperture(family: number, id: number, seconds: number, age: number, projectedRadius: number): number {
+  const opening = Math.min(1, Math.max(0, seconds) * 2.8);
+  const heat = (.72 + .28 * opening) * (1 - .26 * age);
+  const aperture = family >= 10 ? 16 : family === 1 || family === 7 ? 15.5 : 13.5;
+  return Math.max(projectedRadius * 16, aperture * (.85 + .3 * hash01(id, 907))) * heat;
+}
+
+/** Stable variation per strand. A fine leading filament cools into a
+ * translucent tail, with independent falloff for adjacent stars. */
+export function trailExposure(age: number, variation: number): number {
+  const cooling = Math.max(0, age - .42) / .58;
+  const breakup = 1 - cooling * cooling * (.12 + .45 * variation);
+  return Math.pow(Math.max(0, 1 - age), 1.15) * (.46 + variation * .43) * breakup;
+}

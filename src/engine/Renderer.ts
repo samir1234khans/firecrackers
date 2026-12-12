@@ -141,19 +141,9 @@ export class FireworkRenderer {
         // Per-prop lights otherwise add/remove a light as props appear and fade,
         // forcing every lit waterfront material to relink during each launch.
         this.scene.add(key, moon, this.blastLight, this.fuseLight);
-        if (capabilities.enhanced) {
-            // Warm practical lamps illuminate the real stone/boat materials.
-            // The stable pair is registered before either render pass compiles.
-            for (const x of [-75, 75]) {
-                const practical = new THREE.PointLight(0xffc98b, 45, 40, 2);
-                practical.position.set(x, 11, 25); this.scene.add(practical);
-                const housing = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.2, 3.5, 10),
-                    new THREE.MeshStandardMaterial({ color: '#29241e', roughness: .55, metalness: .28 }));
-                housing.position.set(x, 6.6, 25); this.scene.add(housing);
-                const lamp = new THREE.Mesh(new THREE.SphereGeometry(.60, 8, 6),
-                    new THREE.MeshBasicMaterial({ color: '#ffd399', toneMapped: false }));
-                lamp.position.copy(practical.position); this.scene.add(lamp);
-            }
+        if (this.environment.quay) {
+            // Register the same two light sources for the lifetime of both passes.
+            this.scene.add(...this.environment.quay.lights);
         }
         // A stable light list in both views avoids launch-time pipeline variants.
         for (const light of this.scene.children) if (light instanceof THREE.Light) {
@@ -548,7 +538,8 @@ export class FireworkRenderer {
         this.opaqueCamera.layers.set(0);
         this.opaqueCamera.updateMatrixWorld();
         let sectionStart = performance.now();
-        this.particles.update(sim, this.camera, this.host.clientHeight * this.renderer.getPixelRatio());
+        this.particles.update(sim, this.camera, this.host.clientHeight * this.renderer.getPixelRatio(),
+            this.mode !== 'transparent' && this.capabilities.enhanced);
         this.metrics.particleSubmitMs = performance.now() - sectionStart;
         this.bloomPass.strength.value = BUDGETS[sim.quality].bloom * (sim.reducedFlashes ? .7 : 1);
         for (const prop of this.props) prop.group.visible = false;

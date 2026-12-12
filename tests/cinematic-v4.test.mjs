@@ -4,7 +4,8 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CinematicResponse, CINEMA_BASE_EXPOSURE, CINEMA_MIN_EXPOSURE, CINEMA_MAX_CAMERA_PIXELS } from '../.test-build/engine/CinematicResponse.js';
-import { altitudeWind, shellAxis, starDrag, starColor, aerialTransmission } from '../.test-build/engine/StarAppearance.js';
+import { BURST_LIGHT_CAPACITY, mistExposure } from '../.test-build/engine/BurstLighting.js';
+import { starAperture, trailExposure, altitudeWind, shellAxis, starDrag, starColor, aerialTransmission } from '../.test-build/engine/StarAppearance.js';
 import { SmokeOcclusion, SMOKE_OCCLUDER_CAPACITY } from '../.test-build/engine/SmokeOcclusion.js';
 import { Pool } from '../.test-build/engine/Pool.js';
 import { Simulation } from '../.test-build/engine/Simulation.js';
@@ -104,4 +105,38 @@ test('release fingerprint discovers new feature directories and includes static/
   assert.notEqual(first.find(m=>m.path.includes('NewFeature')).sha256,third.find(m=>m.path.includes('NewFeature')).sha256);
   await writeFile(join(root,'public/release.json'),'a different receipt');assert.deepEqual(await fingerprintEntries(root),third);
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('local burst haze has no first-frame jump, respects flash limits and clears its reused buffer', () => {
+  const out = new Float32Array(BURST_LIGHT_CAPACITY);
+  const frames = Array.from({length: BURST_LIGHT_CAPACITY + 3}, () => ({...light,age:0}));
+  assert.equal(mistExposure(frames, false, out), BURST_LIGHT_CAPACITY);
+  assert.ok(out.every(value => value === 0));
+  for (const age of [.01,.2,.5,1,2,3,4.49]) {
+    for (const source of frames) source.age = age;
+    mistExposure(frames, false, out);
+    const full = out.reduce((a,b) => a+b,0);
+    assert.ok(full > 0 && full < .073);
+    mistExposure(frames, true, out);
+    assert.ok(out.reduce((a,b) => a+b,0) < full);
+  }
+  assert.equal(mistExposure([], false, out), 0);
+  assert.ok(out.every(value => value === 0));
+});
+
+test('strand taper cools continuously and the seeded star diameter stays positive', () => {
+  for (const variation of [0,.25,.5,.75,1]) {
+    let previous = 1;
+    for (let i = 0; i <= 100; i++) {
+      const next = trailExposure(i/100, variation);
+      assert.ok(next <= previous && next >= 0);
+      previous = next;
+    }
+    assert.equal(previous, 0);
+  }
+  for (let family=0; family<13; family++) {
+    const sample = starAperture(family, 26, .6, .1, .25);
+    assert.equal(starAperture(family, 26, .6, .1, .25), sample);
+    assert.ok(sample > starAperture(family, 26, 3, .9, .25));
+  }
 });

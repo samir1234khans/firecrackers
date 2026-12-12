@@ -55,7 +55,7 @@ export function ShowModeKnob({ finaleTheme, endlessTheme, pendingTheme, onThemeC
     }} onPointerCancel={cancelGesture} onLostPointerCapture={() => { if (gesture.current) cancelGesture(); }} onClick={event => {
       event.stopPropagation(); if (suppressClick.current && event.detail > 0) { suppressClick.current = false; return; }
       suppressClick.current = false; setAlwaysPanel(value === 'always'); setOpen(true); ownPause(true);
-    }}><current.Icon size={25} aria-hidden='true'/></button>
+    }}><current.Icon size={21} aria-hidden='true'/><span className="mode-label" aria-hidden="true">{current.value === 'always' ? 'Always' : current.label}</span></button>
     {preview !== null && <span className='mode-preview' data-control-popup role='status'>{current.label}</span>}
     {open && <dialog ref={dialog} className='mode-selector' data-control-popup data-stage-control aria-label='Choose show mode' onCancel={event => { event.preventDefault(); close(); }} onClick={event => {
       if (event.target !== event.currentTarget) return; const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();

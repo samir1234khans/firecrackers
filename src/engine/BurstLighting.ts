@@ -32,3 +32,22 @@ export function limitBurstRadiance(rgb: Float32Array, ceiling: number): void {
     const gain = Number.isFinite(ceiling) && ceiling > 0 ? 1 / (1 + peak / ceiling) : 0;
     rgb[0] *= gain; rgb[1] *= gain; rgb[2] *= gain;
 }
+
+/** Slow, local scatter in suspended mist. Bound the sum across every shell
+ * before blending so that a stacked finale cannot wash out the whole sky. */
+export function mistExposure(lights: readonly BurstSource[], reduced: boolean, out: Float32Array) {
+    const count = Math.min(BURST_LIGHT_CAPACITY, lights.length, out.length);
+    let total = 0;
+    out.fill(0);
+    for (let i = 0; i < count; i++) {
+        const light = lights[i];
+        const energy = burstLightEnergy(light, reduced);
+        if (energy === 0) continue;
+        const gain = energy * (1 - Math.exp(-light.age * 2.8));
+        out[i] = gain;
+        total += gain;
+    }
+    const scale = (reduced ? .095 : .12) / (1 + total * 1.65);
+    for (let i = 0; i < count; i++) out[i] *= scale;
+    return count;
+}

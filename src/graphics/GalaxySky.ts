@@ -19,6 +19,43 @@ const TAU = Math.PI * 2;
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 const smooth = (value: number) => value * value * (3 - 2 * value);
 
+/**
+ * Composite once into the existing field or panorama. The cool scattering layer
+ * follows the sky, then warm light picks out low cloud above the distant towns.
+ * Overlay keeps the dark mountain silhouettes intact even at the warmest point.
+ */
+export function paintNightPanorama(c: CanvasRenderingContext2D, image: HTMLImageElement, behindStars = false) {
+  const { width, height } = c.canvas;
+  c.save();
+  c.globalCompositeOperation = behindStars ? 'destination-over' : 'source-over';
+  c.drawImage(image, 0, 0, width, height);
+  const air = c.createLinearGradient(0, 0, 0, height);
+  air.addColorStop(0, '#080b1a');
+  air.addColorStop(.29, '#0f1023');
+  air.addColorStop(.55, '#101633');
+  air.addColorStop(.72, '#112043');
+  // Carry the veil behind the second ridge so it reads farther away than
+  // the nearer town geometry, even in the narrow portrait valley.
+  air.addColorStop(.79, '#1a2137');
+  air.addColorStop(.82, '#181f36');
+  air.addColorStop(.85, '#10172e');
+  air.addColorStop(.875, '#000000');
+  c.globalCompositeOperation = 'screen';
+  c.fillStyle = air;
+  c.fillRect(0, 0, width, height);
+  const clouds = c.createLinearGradient(0, 0, 0, height);
+  clouds.addColorStop(.40, '#808080');
+  clouds.addColorStop(.68, '#929798');
+  clouds.addColorStop(.76, '#afa298');
+  clouds.addColorStop(.807, '#edb98b');
+  clouds.addColorStop(.85, '#978780');
+  clouds.addColorStop(.87, '#808080');
+  c.globalCompositeOperation = 'overlay';
+  c.fillStyle = clouds;
+  c.fillRect(0, 0, width, height);
+  c.restore();
+}
+
 /** Quiet central canopy and an alpha-free horizon/border, shared by all layers. */
 function fade(x: number, y: number) {
   const horizon = smooth(clamp01((.72 - y) / .18));
@@ -43,14 +80,15 @@ function noise(grid: NoiseGrid, u: number, v: number) {
 function star(context: CanvasRenderingContext2D, x: number, y: number, radius: number, alpha: number, warm: boolean, glint = false) {
   if (alpha < .003) return;
   const px = x * WIDTH, py = y * HEIGHT;
-  const rgb = warm ? '235,211,170' : '190,212,245';
+  const rgb = warm ? '255,214,161' : glint ? '236,245,255' : '177,207,253';
   context.fillStyle = `rgba(${rgb},${alpha})`;
   context.beginPath(); context.arc(px, py, radius, 0, TAU); context.fill();
   if (!glint) return;
-  const halo = context.createRadialGradient(px, py, 0, px, py, 3.2);
-  halo.addColorStop(0, `rgba(${rgb},${alpha * .18})`);
+  const halo = context.createRadialGradient(px, py, 0, px, py, 5);
+  halo.addColorStop(0, `rgba(${rgb},${alpha * .32})`);
+  halo.addColorStop(.35, `rgba(${rgb},${alpha * .09})`);
   halo.addColorStop(1, `rgba(${rgb},0)`);
-  context.fillStyle = halo; context.fillRect(px - 3.2, py - 3.2, 6.4, 6.4);
+  context.fillStyle = halo; context.fillRect(px - 5, py - 5, 10, 10);
   context.strokeStyle = `rgba(${rgb},${alpha * .22})`; context.lineWidth = .32;
   context.beginPath(); context.moveTo(px - 2.7, py); context.lineTo(px + 2.7, py);
   context.moveTo(px, py - 2.7); context.lineTo(px, py + 2.7); context.stroke();
@@ -70,8 +108,8 @@ export function makeGalaxySky(): GalaxySkyArt {
   const rand = randomStream(SKY_SEED);
   for (let i = 0; i < FIELD_STARS; i++) {
     const x = rand(), y = .012 + rand() * .70, brightness = rand(), warm = rand() > .79;
-    const radius = brightness > .995 ? .85 : .19 + rand() * .38;
-    const alpha = (.12 + brightness * .38) * fade(x, y);
+    const radius = brightness > .995 ? 1.14 : .21 + rand() * .5;
+    const alpha = (.14 + brightness * brightness * .67) * fade(x, y);
     star(s, x, y, radius, alpha, warm, brightness > .995);
   }
 
@@ -143,8 +181,8 @@ export function makeGalaxySky(): GalaxySkyArt {
     const cluster = clusters[i % clusters.length];
     const x = cluster.x + (near() + near() + near() - 1.5) * cluster.sx * 1.35;
     const y = cluster.y + (near() + near() + near() - 1.5) * cluster.sy * 1.35;
-    const brightness = near(), alpha = (.14 + brightness * .32) * fade(x, y);
-    star(n, x, y, .29 + brightness * .48, alpha, near() > .87, i % 11 === 0);
+    const brightness = near(), alpha = (.16 + brightness * .53) * fade(x, y);
+    star(n, x, y, .34 + brightness * .66, alpha, near() > .81, i % 11 === 0);
   }
   return {
     stars, dust, nearStars,

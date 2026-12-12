@@ -6,9 +6,10 @@ import type { SeaAudienceSession } from './SeaAudienceSession';
 import { Fn, If, cos, float, positionWorld, screenUV, sin, smoothstep, texture, uniform, vec2, vec3 } from 'three/tsl';
 import { randomStream } from '../engine/catalog';
 import type { Simulation } from '../engine/Simulation';
-import { makeGalaxySky } from './GalaxySky';
+import { makeGalaxySky, paintNightPanorama } from './GalaxySky';
 import { updateMoonFrame } from './MoonComposition';
 import type { MoonFrame, MoonObstacle, MoonMotion } from './MoonComposition';
+import { QuayLanterns } from './QuayLanterns';
 import { RiverLife } from './RiverLife';
 import { SEA_WAVE_GAINS } from './SeaFleetState';
 import { updateWaterFrame, WATER_NEAR_Z, WaterInteraction } from './WaterWaves';
@@ -36,6 +37,7 @@ export class NightEnvironment {
   private readonly copingHue = uniform(new THREE.Vector3());
   private readonly wetEdge = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 1, 1), this.wetEdgeMaterial);
   readonly probe: THREE.DataTexture;
+  readonly quay: QuayLanterns | null;
   private terrace: THREE.Group | null = null;
   private terraceWidth = 250;
   private terraceDepth = 5.3;
@@ -146,17 +148,23 @@ export class NightEnvironment {
     const haze = this.enhanced ? smoothstep(this.skyWaterline.mul(.70), this.skyWaterline.mul(.87), screenUV.y)
       .mul(smoothstep(this.skyWaterline.mul(.98), this.skyWaterline.mul(1.04), screenUV.y).oneMinus()).mul(.06) : float(0);
     const night = texture(this.skyTexture, skyUV).rgb.add(celestial).add(nearLight).add(vec3(.34, .45, .62).mul(meteor)).add(vec3(.025, .043, .067).mul(haze));
-    // Only this small coherent pixel region samples/shades the lunar texture.
-    // Avoid a fourth texture sample and exponential at every sky pixel.
+    // A broad blue aureole and narrow silver limb follow the same screen-space
+    // centre and radius as the moon. Only the disc itself samples its texture.
     skyMaterial.colorNode = Fn(() => {
       const result = night.toVar();
-      const delta = fragment.sub(this.moonCenter).div(this.moonRadius.mul(2 / .95));
-      If(delta.x.abs().lessThan(1.3).and(delta.y.abs().lessThan(1.3)).and(this.moonActive.greaterThan(.5)), () => {
-        const lunar = this.moonNode.sample(delta.add(.5).clamp(0, 1));
-        const inside = smoothstep(.499, .501, delta.x.abs().max(delta.y.abs())).oneMinus();
-        const alpha = lunar.a.mul(inside);
-        const halo = delta.length().mul(2 / .95).sub(1).max(0).mul(-4.8).exp().mul(.018);
-        result.assign(result.add(vec3(.62, .70, .82).mul(halo).mul(this.moonIllumination)).mul(alpha.oneMinus()).add(lunar.rgb.mul(alpha).mul(.90).mul(this.moonIllumination)));
+      const lunarOffset = fragment.sub(this.moonCenter).div(this.moonRadius);
+      const extent = lunarOffset.x.abs().max(lunarOffset.y.abs());
+      If(extent.lessThan(7).and(this.moonActive.greaterThan(.5)), () => {
+        const separation = lunarOffset.length().sub(1).max(0);
+        const mist = smoothstep(0, 6, separation).oneMinus().div(separation.mul(separation).mul(.8).add(1));
+        const limb = separation.mul(-5.5).exp();
+        result.addAssign(vec3(.027, .055, .108).mul(mist)
+          .add(vec3(.12, .155, .20).mul(limb)).mul(this.moonIllumination));
+        If(extent.lessThan(1 / .95), () => {
+          const lunar = this.moonNode.sample(lunarOffset.mul(.475).add(.5));
+          const disc = lunar.rgb.mul(vec3(2.00, 2.12, 2.27)).mul(this.moonIllumination);
+          result.assign(result.mul(lunar.a.oneMinus()).add(disc.mul(lunar.a)));
+        });
       });
       return result.mul(this.invitationExposure);
     })();
@@ -166,6 +174,8 @@ export class NightEnvironment {
     this.group.add(this.sky);
     this.probe = this.makeProbe();
 
+    this.quay = this.enhanced ? new QuayLanterns() : null;
+    if (this.quay) this.group.add(this.quay.group);
     this.floorTexture = this.makeFloor();
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(600, 120),
       // Authored stone tone; burst wash supplies the changing illumination.
@@ -251,10 +261,15 @@ export class NightEnvironment {
     group.traverse(o => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) materials.add(o.material); });
     for (const material of materials) {
       const authoredStone = Boolean(material.map);
-      material.color.multiplyScalar(authoredStone ? .88 : .8);
+      if (authoredStone) {
+        // Cool ambient stone gives the warm practical reflections room to read.
+        material.color.multiply(new THREE.Color(.74, .91, 1.13));
+        material.roughness *= .72;
+        material.map!.anisotropy = 4;
+      } else material.color.multiplyScalar(.84);
       // Preserve baked wet/dry roughness, fine grain and original atlas UVs.
-      material.envMapIntensity = authoredStone ? .14 : .12;
-      if (material.normalMap) material.normalScale.set(.38, .38);
+      material.envMapIntensity = authoredStone ? .44 : .16;
+      if (material.normalMap) material.normalScale.set(.61, .61);
     }
     this.floor.visible = true;
     this.group.add(group);
@@ -272,6 +287,7 @@ export class NightEnvironment {
   }
   frameTerrace(camera: THREE.PerspectiveCamera) {
     this.framingCamera = camera;
+    this.quay?.frame(camera);
     this.terraceDepth = camera.aspect < .72 ? 9 : 5.3;
     const distance = Math.max(1, camera.position.z);
     this.terraceWidth = Math.max(220, 2 * distance * Math.tan(camera.fov * Math.PI / 360) * camera.aspect * 1.20);
@@ -281,7 +297,7 @@ export class NightEnvironment {
     // Preserve texture allocation when authored scenery finishes loading.
     const canvas = this.skyTexture.image as HTMLCanvasElement;
     const context = canvas.getContext('2d')!;
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    paintNightPanorama(context, image);
     context.drawImage(this.celestialArt.stars, 0, 0, canvas.width, canvas.height);
     this.skyTexture.needsUpdate = true;
     this.authoredSky.value = 1;
@@ -340,8 +356,9 @@ export class NightEnvironment {
   setPortraitHorizon(phone: boolean, waterline: number, aspect: number) {
     this.phone = phone;
     this.skyWaterline.value = Math.max(.08, waterline);
-    // Crop the panorama on phones instead of squeezing distant hills horizontally.
-    this.skyCrop.value = Math.min(1.35, Math.max(.26, aspect / 2));
+    // Crop on portrait phones. Wide views use the entire bank without smearing
+    // the last texels against both screen edges.
+    this.skyCrop.value = Math.min(1, Math.max(.26, aspect / 2));
     // Keep the land close to each water plane's far edge. A near shore at
     // desktop scale covers the reflected water and reads as a black band.
     const height = phone ? .12 : .55;
@@ -392,6 +409,7 @@ export class NightEnvironment {
     this.waterInteraction.update(sim.time, this.waterFrame.motionAllowed);
     this.waterFrame.impulses = this.waterInteraction.impulses;
     this.river.update(sim, visible, motionAllowed, this.waterFrame);
+    if (this.quay) this.quay.group.visible = visible && foreground;
     this.floor.visible = visible && foreground;
     this.wetEdge.visible = visible && foreground && Boolean(this.terrace);
     if (this.terrace) this.terrace.visible = visible && foreground;
@@ -418,8 +436,9 @@ export class NightEnvironment {
     const c = canvas.getContext('2d');
     if (!c) throw new Error('The night sky texture could not be created.');
     const gradient = c.createLinearGradient(0, 0, 0, 1024);
-    gradient.addColorStop(0, '#040812'); gradient.addColorStop(.36, '#081321');
-    gradient.addColorStop(.53, '#1b2e43'); gradient.addColorStop(.64, '#111c2c');
+    gradient.addColorStop(0, '#0b1025'); gradient.addColorStop(.36, '#141c3b');
+    gradient.addColorStop(.68, '#223866'); gradient.addColorStop(.80, '#524762');
+    gradient.addColorStop(.87, '#10182b');
     gradient.addColorStop(1, '#050a12'); c.fillStyle = gradient; c.fillRect(0, 0, 2048, 1024);
     const rand = randomStream(823841);
     for (let i = 0; i < 60; i++) {
@@ -496,6 +515,7 @@ export class NightEnvironment {
     const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
   dispose() {
+    this.quay?.dispose();
     this.city?.dispose();
     this.wetEdge.geometry.dispose(); this.wetEdgeMaterial.dispose();
     this.river.dispose(); this.moonTexture.dispose(); if (this.moonNode.value !== this.moonTexture) this.moonNode.value.dispose();

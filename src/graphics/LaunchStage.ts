@@ -8,13 +8,13 @@ export class LaunchStage {
   private readonly contactTexture: THREE.CanvasTexture;
   constructor() {
     this.group.name = 'Grounded steel launch support';
-    const steel = new THREE.MeshStandardMaterial({ color: '#343b40', roughness: .76, metalness: .48 });
-    const brass = new THREE.MeshStandardMaterial({ color: '#81704b', roughness: .65, metalness: .52 });
+    const steel = new THREE.MeshStandardMaterial({ color: '#49576a', roughness: .54, metalness: .48 });
+    const brass = new THREE.MeshStandardMaterial({ color: '#d1b37a', roughness: .46, metalness: .52, emissive: '#775536', emissiveIntensity: .37 });
     const lower = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.08, .42, 48), steel);
     lower.position.y = -.21;
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(.86, .94, .14, 48), steel);
     plate.position.y = .07;
-    const edge = new THREE.Mesh(new THREE.TorusGeometry(.86, .018, 6, 64), brass);
+    const edge = new THREE.Mesh(new THREE.TorusGeometry(.86, .028, 6, 64), brass);
     edge.rotation.x = -Math.PI / 2; edge.position.y = .145;
     const socket = new THREE.Mesh(new THREE.CylinderGeometry(.08, .10, .25, 16, 1, true), brass);
     socket.position.y = .24;

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent } from 'react';
-import { FAMILIES } from '../engine/catalog';
+import { FAMILIES, familyIndex } from '../engine/catalog';
 import type { FamilyId } from '../engine/catalog';
 import collectionArt from './collection-art.svg?url';
 import '../styles/collection.css';
@@ -42,6 +42,7 @@ export function BottomCollection({ selectedId, available, canLaunchFamily, onLau
       window.visualViewport?.removeEventListener('resize', measure);
     };
   }, []);
+  const active = FAMILIES[familyIndex(selectedId)];
   return <>
     <span ref={space} className='collection-space-measure' aria-hidden='true'/>
     <div className='bottom-collection chrome' data-family-tray data-collection-columns={columns}
@@ -50,6 +51,7 @@ export function BottomCollection({ selectedId, available, canLaunchFamily, onLau
         const selected = family.id === selectedId;
         const launchable = canLaunchFamily(family.id);
         return <div className='bottom-collection-item' key={family.id} data-selected={selected}
+          style={{ '--shell-tint': family.color, '--to-edge': (columns - index % columns - 1) * 48 + 'px' } as CSSProperties}
           data-family-shelf={index < 5 ? 'classics' : index < 10 ? 'grand' : 'signature'}>
           <button type='button' className='bottom-collection-icon' data-family-icon={family.id} data-stage-control
             data-launchable={launchable} aria-label={`Launch ${family.name}`} aria-pressed={selected}
@@ -60,11 +62,17 @@ export function BottomCollection({ selectedId, available, canLaunchFamily, onLau
             <svg className="world-effect-token" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
               <use href={`${collectionArt}#${family.id}`}/>
             </svg>
-            <span className='bottom-collection-name' aria-hidden='true'>{family.name}</span>
+            <span className='bottom-collection-name' aria-hidden='true'>
+              {family.name}{index < 10 && <kbd>{(index + 1) % 10}</kbd>}
+            </span>
           </button>
           {(noticeFamilyId ?? selectedId) === family.id && notice && <span className='bottom-collection-notice' role='status'>{notice}</span>}
         </div>;
       })}
+    </div>
+    <div className="active-shell" aria-hidden="true" style={{ '--shell-tint': active.color } as CSSProperties}>
+      <span>Selected firework</span>
+      <strong>{active.name}</strong>
     </div>
   </>;
 }

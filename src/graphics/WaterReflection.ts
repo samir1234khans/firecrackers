@@ -3,6 +3,7 @@ import type { MoonFrame } from './MoonComposition.js';
 import { WATER_Y, WATER_NEAR_Z, WATER_WAVES, waterDisplacementBound, WATER_FAR_FADE_MAX, WATER_FAR_FADE_FRACTION, WATER_NEAR_FADE_MAX, WATER_NEAR_FADE_FRACTION, WATER_IMPULSE_LIMITS } from './WaterWaves.js';
 import type { WaterFrame } from './WaterWaves.js';
 import { fitWaterSurfaceGrid } from './WaterSurfaceGeometry.js';
+import { SHORE_LIGHTS, shoreLightU } from './ShorelineModel.js';
 import { PlanarReflection } from './PlanarReflection.js';
 import * as THREE from 'three/webgpu';
 import { Fn, If, Loop, cameraPosition, float, int, inverseSqrt, modelWorldMatrix, positionLocal, positionWorld, reflect, smoothstep, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from 'three/tsl';
@@ -10,6 +11,29 @@ import type { Simulation } from '../engine/Simulation.js';
 import type { Quality } from '../engine/catalog.js';
 
 type OrientPass = (camera: THREE.PerspectiveCamera, reflecting?: boolean) => void;
+
+/** Bake the fixed lamp bearings into a single 4 KiB linear lookup. The
+ * surface samples it once instead of looping over every lamp per pixel. */
+function makeQuayLights() {
+  const resolution = 1024, pixels = new Uint8Array(resolution * 4);
+  const tint = new THREE.Color();
+  for (const light of SHORE_LIGHTS) {
+    tint.set(light.tone).multiplyScalar(light.strength);
+    const center = shoreLightU(light.x, false) * resolution;
+    for (let x = Math.max(0, Math.floor(center) - 24); x <= Math.min(resolution - 1, center + 24); x++) {
+      const d = x + .5 - center;
+      const weight = 255 * (.76 * Math.exp(-d * d / 16) + .24 * Math.exp(-d * d / 145));
+      pixels[x * 4] = Math.round(tint.r * weight);
+      pixels[x * 4 + 1] = Math.round(tint.g * weight);
+      pixels[x * 4 + 2] = Math.round(tint.b * weight);
+      pixels[x * 4 + 3] = 255;
+    }
+  }
+  const lights = new THREE.DataTexture(pixels, resolution, 1);
+  lights.minFilter = lights.magFilter = THREE.LinearFilter;
+  lights.needsUpdate = true;
+  return lights;
+}
 
 /** Shared displaced height field and one explicitly scheduled planar pass.
  * Fresnel and crossing normals adapt Three.js r180 WaterMesh (MIT, copyright
@@ -32,6 +56,8 @@ export class WaterReflection {
   private readonly normalNode = texture(this.normalTexture);
   private readonly shoreNode = texture(this.shoreTexture);
   private readonly reflectionNode = texture(this.neutralReflection);
+  private readonly quayLights = makeQuayLights();
+  private readonly quayProjection = uniform(new THREE.Vector2());
   private readonly shoreCrop = uniform(1);
   private readonly shoreActive = uniform(0);
   private readonly phase = uniform(0);
@@ -130,7 +156,7 @@ export class WaterReflection {
     const fine = Fn(() => {
       const result = vec2(0).toVar();
       If(this.detailTier.greaterThan(.75), () => {
-        result.assign(this.normalNode.sample(positionWorld.xz.mul(.0613).add(vec2(this.phase.mul(.0031), this.phase.mul(-.0023)))).rg.sub(.5));
+        result.assign(this.normalNode.sample(positionWorld.xz.mul(vec2(.0185, .057)).add(vec2(this.phase.mul(.0031), this.phase.mul(-.0023)))).rg.sub(.5));
       });
       return result;
     })();
@@ -152,31 +178,50 @@ export class WaterReflection {
       skyScreen.y.mul(.872).div(this.waterline.max(.08)).clamp(0, .88).oneMinus());
     const skyTexture = this.shoreNode.sample(skyUV.clamp(.015, .985)).rgb;
     const skyElevation = skyDirection.y.max(0).clamp(0, 1);
-    const skyColor = vec3(.010, .022, .037).mul(skyElevation.mul(.5).add(.75))
+    const skyColor = vec3(.015, .031, .081).mul(skyElevation.mul(.5).add(.75))
       .add(skyTexture.mul(this.shoreActive).mul(.32));
     // Low-frequency slope contrasts reveal crossing swell faces throughout the
     // unlit surface. Their wavelengths are geometric, not an aliased albedo grid.
     const broadLight = broad.x.mul(.19).add(broad.y.mul(.12)).add(waterSlope.y.mul(.34)).add(waterSlope.x.mul(.22)).add(.014).clamp(.002, .030);
-    const body = vec3(.0025, .0055, .010).add(vec3(.25, .48, .78).mul(broadLight).mul(fresnel.oneMinus().mul(.75).add(.25)));
+    const body = vec3(.003, .006, .016).add(vec3(.27, .54, 1.23).mul(broadLight).mul(fresnel.oneMinus().mul(.75).add(.25)));
     const facets = smoothstep(-.08, .13, middle.y.add(broad.x.mul(.45)).add(waterSlope.y.mul(2.6)));
-    const skyFacets = smoothstep(.005, .15, middle.y.add(fine.x.mul(.30)).add(broad.y.mul(.65)))
-      .pow(2).mul(foreground.mul(.65).add(.20)).mul(vec3(.0024, .005, .009));
+    // The same ripples break up every reflected light. Broad wave crests
+    // steer the highlight, the smaller crossing ripples reveal silver flecks.
+    const ripple = middle.y.add(fine.y.mul(.86)).add(broad.x.mul(.28))
+      .add(broad.y.mul(foreground.oneMinus()).mul(.94)).add(waterSlope.y.mul(.55));
+    const glitter = smoothstep(.008, .070, ripple);
+    const sparkle = glitter.mul(glitter);
+    const skyFacets = vec3(.005, .011, .023).mul(glitter).mul(foreground.mul(.58).add(.42));
+    const drift = totalSlope.x.mul(.52).add(middle.x.mul(.13)).add(fine.x.mul(.13));
 
-    // A rough lobe and a narrower grazing lobe create interrupted lunar facets,
-    // rather than a screen-painted strip or a second moon disc.
+    // Long angular scattering tails from surface roughness extend the
+    // reflection on both sides of the main, physically aligned moon glint.
     const halfVector = this.moonDirection.add(eye).normalize();
     const alignment = normal.dot(halfVector).max(0);
-    const lunarLobe = alignment.pow(220).mul(.055).add(alignment.pow(950).mul(.32));
-    const lunarPatch = smoothstep(-.018, .030, broad.y.add(broad.x.mul(.50)).add(waterSlope.x.mul(1.4)).add(waterSlope.y.mul(.7)));
-    const moon = vec3(.43, .53, .68).mul(lunarLobe).mul(facets.mul(.85).add(.15))
-      .mul(lunarPatch.mul(.75).add(.25)).mul(fresnel.sqrt().mul(.6).add(.4)).mul(this.moonActive).mul(this.moonIllumination);
+    const lunarLobe = alignment.pow(220).mul(.09).add(alignment.pow(950).mul(.46));
+    const moonBearing = eye.x.mul(this.moonDirection.z).sub(eye.z.mul(this.moonDirection.x)).add(drift);
+    const moonWidth = foreground.mul(.019).add(.014);
+    const moonOffset = moonBearing.div(moonWidth);
+    const moonPath = float(1).div(moonOffset.mul(moonOffset).add(1));
+    const moon = vec3(.52, .68, .96).mul(lunarLobe.add(moonPath.mul(.28)))
+      .mul(sparkle.mul(1.62).add(facets.mul(.12)).add(.034))
+      .mul(fresnel.sqrt().mul(.55).add(.45)).mul(this.moonActive).mul(this.moonIllumination);
+
+    // Trace the viewing ray to the actual far bank, including the cropped
+    // portrait town. Angular distance below each lamp limits its reach.
+    const farSpan = cameraPosition.z.sub(this.farZ).max(1);
+    const bankX = cameraPosition.x.sub(eye.x.mul(farSpan).div(eye.z.max(.01)));
+    const bankU = bankX.mul(this.quayProjection.x).add(this.quayProjection.y).add(drift.mul(.36));
+    const bankDrop = eye.y.sub(cameraPosition.y.sub(WATER_Y).mul(eye.z).div(farSpan)).max(0);
+    const bankGlow = texture(this.quayLights, vec2(bankU, .5)).rgb
+      .mul(bankDrop.mul(-24).exp()).mul(sparkle.mul(.87).add(glitter.mul(.24)).add(.025));
 
     // Mean-plane projective coordinates preserve actual reflected positions.
     // Shared slopes fragment the image; there is no vertical screen remapping.
     // Interpolate homogeneous coordinates, then divide in the fragment stage.
     const projected = varying(this.reflectionMatrix.mul(vec4(positionWorld.x, WATER_Y, positionWorld.z, 1)));
     const uv = projected.xy.div(projected.w.max(.0001));
-    const distortion = totalSlope.mul(.018).mul(foreground.mul(.65).add(.35));
+    const distortion = totalSlope.mul(vec2(.034, .106)).mul(foreground.mul(.65).add(.35));
     const reflectionUV = uv.add(distortion);
     const inside = smoothstep(0, .012, reflectionUV.x).mul(smoothstep(0, .012, reflectionUV.y))
       .mul(smoothstep(.988, 1, reflectionUV.x).oneMinus()).mul(smoothstep(.988, 1, reflectionUV.y).oneMinus());
@@ -193,7 +238,7 @@ export class WaterReflection {
     // The bounded target is bilinearly enlarged into the main view. Its softer
     // silhouettes use one lookup on Low/Standard. Ultra adds two narrow taps
     // for a distance-dependent rough lobe, not a sharper duplicate reflection.
-    const dynamic = reflected.mul(facets.mul(.72).add(.28))
+    const dynamic = reflected.mul(facets.mul(.56).add(.28).add(glitter.mul(.86)))
       .mul(fresnel.mul(.7).add(.30)).mul(this.strength).mul(this.enabled).mul(inside);
     // Rough glints follow the reflected eye ray and local wave normals. Near
     // bursts can mirror behind the quay, so a weaker wash falls around the
@@ -209,16 +254,24 @@ export class WaterReflection {
         const lightDirection = delta.mul(inverseSqrt(distanceSquared)).toVar();
         const grazing = swellNormal.dot(lightDirection).max(0);
         const footprint = smoothstep(0, 1, delta.x.mul(profile.w).abs()).oneMinus();
-        const fill = grazing.mul(footprint).mul(footprint).mul(broadLight.mul(15).add(.22));
+        const fill = grazing.mul(footprint).mul(footprint).mul(broadLight.mul(9).add(.065));
+        // Project the source bearing into the local facet. Near shells often
+        // have a mirror point hidden by the terrace, but ripples above it can
+        // still catch their colour. Keep the lobe narrow and source-local.
+        const bearing = light.xyz.sub(cameraPosition);
+        const cross = eye.x.mul(bearing.z).sub(eye.z.mul(bearing.x))
+          .mul(inverseSqrt(bearing.xz.dot(bearing.xz).max(1))).add(drift);
+        const streak = float(1).div(cross.mul(cross).mul(196).add(1));
+        const flecks = streak.mul(streak).mul(sparkle.mul(4.4).add(glitter.mul(.27)).add(.024));
         const glint = smoothstep(.92, .997, skyDirection.dot(lightDirection));
         const reflectedLight = glint.mul(glint).mul(facets.mul(.65).add(.35)).mul(fresnel.mul(.80).add(.45));
         const attenuation = float(1).div(distanceSquared.mul(1 / 72_000).add(1));
-        result.addAssign(profile.rgb.mul(light.w).mul(attenuation).mul(fill.add(reflectedLight)));
+        result.addAssign(profile.rgb.mul(light.w).mul(attenuation).mul(fill.add(reflectedLight).add(flecks)));
       });
       const peak = result.r.max(result.g).max(result.b);
       return result.div(float(1).add(peak.div(this.strength.mul(this.burstRadianceLimit))));
     })();
-    material.colorNode = body.add(skyColor.mul(fresnel).mul(.64)).add(skyFacets).add(moon).add(dynamic).add(burstLight)
+    material.colorNode = body.add(skyColor.mul(fresnel).mul(.64)).add(skyFacets).add(bankGlow).add(moon).add(dynamic).add(burstLight)
       .mul(smoothstep(this.farZ, this.farZ.add(8), positionWorld.z).mul(.2).add(.8)).mul(this.invitationReveal);
     this.mesh = new THREE.Mesh(this.wideSurface, material);
     this.mesh.name = 'Displaced moonlit waterfront'; this.mesh.rotation.x = -Math.PI / 2;
@@ -235,6 +288,7 @@ export class WaterReflection {
     this.farSide.set(1, this.projectedEdge.y, .5).unproject(camera);
     const distance = (WATER_Y - camera.position.y) / (this.farSide.y - camera.position.y);
     const farX = camera.position.x + (this.farSide.x - camera.position.x) * distance;
+    this.quayProjection.value.set((phone ? .48 : 1) / (2 * Math.max(1, Math.abs(farX))), phone ? .375 : .5);
     this.mesh.scale.x = Math.max(1, (Math.abs(farX) + 40) / 700);
     this.baseCoverage = this.mesh.scale.x;
     const farHalfWidth = Math.abs(farX) + 40;
@@ -392,7 +446,7 @@ export class WaterReflection {
       moonDirection: { x: this.moonDirection.value.x, y: this.moonDirection.value.y, z: this.moonDirection.value.z } };
   }
   dispose() {
-    this.target?.dispose(); this.target = null; this.neutralReflection.dispose(); this.normalTexture.dispose(); this.shoreTexture.dispose();
+    this.target?.dispose(); this.target = null; this.neutralReflection.dispose(); this.normalTexture.dispose(); this.shoreTexture.dispose(); this.quayLights.dispose();
     this.wideSurface.dispose(); this.phoneSurface.dispose();
     (this.mesh.material as THREE.Material).dispose();
   }

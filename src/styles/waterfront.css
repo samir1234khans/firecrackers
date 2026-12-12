@@ -1,0 +1,488 @@
+/* The interface picks up the two practical lights in the scene: moon and brass lanterns. */
+.fireworks-app {
+  --moon-ink: #f3f6ff;
+  --quiet-ink: #c2cde2;
+  --brass: #ffd79a;
+  --hairline: rgb(208 225 255 / 17%);
+  --rim: inset 0 1px 0 rgb(226 238 255 / 12%), inset 0 0 0 1px rgb(182 210 255 / 13%);
+  --glass-shadow: var(--rim), 0 5px 18px #01051142;
+  --night-glass: linear-gradient(145deg, rgb(23 35 62 / 78%), rgb(5 12 27 / 75%));
+  --title-face: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --panel-accent: var(--brass);
+  --panel-line: rgb(196 215 254 / 14%);
+  --panel-selected: rgb(251 203 125 / 13%);
+  --panel-muted: var(--quiet-ink);
+  --panel-text: var(--moon-ink);
+  --panel-surface: rgb(6 14 31 / 79%);
+  --accent: var(--brass);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+.fireworks-app :is(.experience-actions,.world-tools,.launch-position-control,.control-rail,
+    .bottom-collection,.show-mode-knob,.show-progress,.immersive-toggle,.startup-ready-note) {
+  background: var(--night-glass);
+  box-shadow: var(--glass-shadow);
+  border: 0;
+  border-radius: 22px;
+}
+.burst-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--brass);
+  filter: drop-shadow(0 0 6px #ffac4d7d);
+}
+.fireworks-app .world-tools {
+  z-index: 16;
+  top: calc(16px + var(--safe-top));
+  left: calc(16px + var(--safe-left));
+  right: auto;
+  bottom: auto;
+  width: auto;
+  max-width: 310px;
+  backdrop-filter: none;
+  color: var(--moon-ink);
+  font-size: 13px;
+}
+.fireworks-app .world-tools > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 15px 8px 12px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 22px;
+}
+.fireworks-app .world-tools .world-tools-label { display: grid; gap: 2px; min-width: 0; }
+.night-title { font: 400 21px/1.05 var(--title-face); letter-spacing: -.45px; }
+.waterfront-label { font-size: 10px; letter-spacing: .12em; color: var(--brass); text-transform: uppercase; }
+.world-tools > button .lucide-chevron-down { margin-left: auto; color: var(--brass); flex-shrink: 0; }
+.world-tools.expanded > button .lucide-chevron-down { transform: rotate(180deg); }
+.fireworks-app .world-tools.expanded {
+  width: auto;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+.world-tool-content { padding: 10px 14px 16px; gap: 10px; }
+.world-tool-content .world-tabs button { flex: 1; font-size: 13px; line-height: 1.3; padding-inline: 8px; }
+.world-tool-content .world-tabs button,.world-tool-content .boats-button { background: #bfdaff0b; }
+.world-tool-content .boats-button { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--brass); }
+.world-tools .world-tool-content button[aria-pressed=true] { background: var(--panel-selected); color: var(--brass); }
+.world-tools .world-tool-content select { max-width: 100%; width: 100%; background: #040916a6; border-color: var(--hairline); }
+.world-tool-content input { accent-color: var(--brass); }
+.world-tool-content .world-check { padding-inline: 3px; border-bottom: 1px solid var(--panel-line); }
+.world-tool-content p { color: var(--quiet-ink); }
+
+.fireworks-app .experience-actions {
+  top: calc(16px + var(--safe-top));
+  right: calc(16px + var(--safe-right));
+  gap: 0;
+  padding: 2px;
+}
+.fireworks-app:has(.immersive-toggle) .experience-actions { right: calc(76px + var(--safe-right)); }
+.experience-actions button {
+  position: relative;
+  color: var(--moon-ink);
+  background: none;
+  border-radius: 20px;
+  font-size: 13px;
+  padding-inline: 16px;
+  justify-content: center;
+}
+.experience-actions button + button::before {
+  content: '';
+  position: absolute;
+  height: 15px;
+  left: 0;
+  width: 1px;
+  background: var(--hairline);
+}
+.experience-actions svg { color: var(--brass); stroke-width: 1.65; }
+.fireworks-app .immersive-toggle { top: calc(18px + var(--safe-top)); }
+.fireworks-app .startup-ready-note {
+  display: flex;
+  align-items: center;
+  top: calc(16px + var(--safe-top));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  padding: 4px 5px 4px 16px;
+  gap: 12px;
+  max-width: calc(100vw - 36px);
+  text-align: left;
+  color: var(--moon-ink);
+  font-size: 13px;
+}
+.fireworks-app .startup-ready-note .watch-now {
+  flex-shrink: 0;
+  padding-inline: 13px;
+  margin: 0;
+  border-radius: 18px;
+  color: var(--brass);
+  background: var(--panel-selected);
+  font-size: 13px;
+  font-weight: 550;
+}
+.fireworks-app .startup-ready-note .watch-now:hover { background: #ffce843b; }
+.fireworks-app:has(.show-progress, .recording-control, .shared-night-notice) .startup-ready-note { display: none; }
+
+/* Keep the 48px grid and the open drop area. The light belongs to the selected shell. */
+.fireworks-app .bottom-collection {
+  left: max(16px,var(--safe-left));
+  background: linear-gradient(160deg, #101b34ad, #02091899);
+  border-radius: 23px;
+}
+.bottom-collection-item::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--shell-tint) 36%, transparent), transparent 76%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shell-tint) 74%, transparent);
+}
+.bottom-collection-item[data-selected=true]::before { opacity: 1; }
+.bottom-collection-item[data-selected=true]::after {
+  left: 2px;
+  top: 21px;
+  width: 6px;
+  height: 6px;
+  background: var(--shell-tint);
+  box-shadow: 0 0 9px var(--shell-tint);
+}
+.bottom-collection-icon .world-effect-token {
+  width: 41px;
+  height: 41px;
+  filter: brightness(1.33) saturate(1.3);
+  pointer-events: none;
+}
+.bottom-collection-icon[aria-pressed=true] .world-effect-token { filter: brightness(1.55) saturate(1.35); }
+.fireworks-app .bottom-collection-icon:is(:focus-visible,:hover),.fireworks-app .control-rail button:is(:hover,:focus-visible) {
+  background: transparent;
+  border-radius: 50%;
+}
+.bottom-collection-item:has(button:focus-visible)::before { opacity: .65; }
+.bottom-collection-icon:active .world-effect-token { transform: scale(.92); }
+.bottom-collection .bottom-collection-name, .bottom-collection .bottom-collection-notice,
+.bottom-collection[data-collection-columns='1'] .bottom-collection-item:first-child :is(.bottom-collection-name,.bottom-collection-notice) {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + var(--to-edge) + 10px);
+  max-width: min(200px, calc(100vw - 48px * var(--collection-columns) - 32px));
+  transform: translateY(-50%);
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: #070f20f5;
+  color: var(--moon-ink);
+  font-size: 13px;
+  box-shadow: var(--glass-shadow);
+  z-index: 5;
+}
+.bottom-collection-name kbd {
+  display: inline-block;
+  padding: 2px 5px;
+  background: #b7cdff12;
+  border-radius: 4px;
+  margin-left: 8px;
+  font: 11px/1.2 system-ui;
+  color: var(--brass);
+}
+[data-drag-active=true] .bottom-collection .bottom-collection-name { display: none; }
+.fireworks-app .active-shell {
+  position: absolute;
+  left: max(23px, var(--safe-left));
+  bottom: calc(19px + var(--safe-bottom));
+  color: var(--moon-ink);
+  padding: 0 0 0 13px;
+  text-shadow: 0 2px 5px #000, 0 0 13px #000;
+  pointer-events: none;
+}
+.active-shell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  inset-block: 3px;
+  width: 2px;
+  background: var(--shell-tint);
+  box-shadow: 0 0 10px var(--shell-tint);
+}
+.active-shell span { display: block; font-size: 10px; font-weight: 550; letter-spacing: .15em; text-transform: uppercase; color: var(--shell-tint); }
+.active-shell strong { display: block; margin-top: 3px; font: 400 21px/1.15 var(--title-face); }
+.fireworks-app .control-rail { color: var(--moon-ink); }
+.control-rail button svg { stroke-width: 1.7; }
+.control-rail button + button::before {
+  position: absolute;
+  content: '';
+  height: 1px;
+  width: 18px;
+  top: -1px;
+  background: var(--hairline);
+}
+.control-rail button:focus-visible::after {
+  position: absolute;
+  right: 56px;
+  content: attr(aria-label);
+  white-space: nowrap;
+  padding: 7px 10px;
+  border-radius: 10px;
+  color: var(--moon-ink);
+  font-size: 13px;
+  background: #060e1ff5;
+}
+.fireworks-app .show-mode-knob {
+  grid-template-rows: 25px 14px;
+  gap: 3px;
+  align-content: center;
+  color: var(--brass);
+  box-shadow: inset 0 0 0 1px #ffd79a65, 0 2px 16px #0006;
+  border-radius: 50%;
+}
+.mode-label { font-size: 11px; line-height: 1; font-weight: 500; }
+.fireworks-app .launch-position-control { border-radius: 24px; }
+.position-track-line {
+  height: 1px;
+  top: 24px;
+  background: linear-gradient(90deg, #bfcded55, #f7d091, #bfcded55);
+}
+.position-track-line::before {
+  content: '';
+  position: absolute;
+  height: 9px;
+  inset: -4px 0;
+  background: repeating-linear-gradient(90deg, #dfebff6e 0 1px, transparent 1px 10%);
+}
+.position-track-handle { color: var(--brass); }
+.position-track-handle svg { background: #101a30; border-radius: 50%; box-shadow: 0 0 12px #ffd68840; }
+.position-shuffle { position: relative; border-radius: 50%; }
+.position-shuffle::before { content: ''; position: absolute; width: 1px; height: 22px; background: var(--hairline); left: -4px; }
+.position-shuffle[aria-pressed=true] { background: var(--panel-selected); color: var(--brass); }
+
+/* Short screens and portrait devices keep both rows of actions out of the moon's path. */
+@media (max-width: 1120px) {
+  .fireworks-app .startup-ready-note { top: calc(84px + var(--safe-top)); }
+}
+@media (max-width: 935px) {
+  .fireworks-app .active-shell { display: none; }
+}
+@media (max-height: 780px) and (min-width: 680px) {
+  .fireworks-app .world-tools { left: calc(76px + var(--safe-left)); }
+}
+@media (max-width: 760px) {
+  .fireworks-app .experience-actions { right: calc(12px + var(--safe-right)); top: calc(12px + var(--safe-top)); }
+  .experience-actions button { min-width: 44px; min-height: 44px; padding: 9px; flex-direction: column; gap: 3px; }
+  .experience-actions button span { display: none; }
+  .fireworks-app .world-tools { top: calc(12px + var(--safe-top)); }
+  .fireworks-app .world-tools > button { min-height: 48px; gap: 7px; padding: 6px 12px; }
+  .night-title { font-size: 18px; }
+  .waterfront-label { font-size: 9px; }
+  .burst-mark { width: 26px; height: 26px; }
+  .fireworks-app .immersive-toggle { top: calc(12px + var(--safe-top)); right: calc(12px + var(--safe-right)); }
+  .fireworks-app:has(.immersive-toggle) .experience-actions { right: calc(66px + var(--safe-right)); }
+  .fireworks-app .bottom-collection { left: max(8px,var(--safe-left)); }
+  .fireworks-app .startup-ready-note {
+    top: calc(80px + var(--safe-top));
+    left: calc(14px + var(--safe-left));
+    transform: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    width: min(200px, 59vw);
+    padding: 12px 12px 8px;
+    line-height: 1.5;
+    background: linear-gradient(140deg, #101b35a6, #101b351f);
+    box-shadow: none;
+  }
+}
+@media (max-width: 679px) {
+  .fireworks-app .world-tools { left: calc(10px + var(--safe-left)); }
+  .fireworks-app .launch-position-control { left: calc(12px + var(--safe-left)); width: min(320px, calc(100vw - 100px - var(--safe-left) - var(--safe-right))); }
+}
+@media (max-width: 370px) {
+  .fireworks-app .world-tools:not(.expanded) .night-title { display: none; }
+  .fireworks-app .world-tools:not(.expanded) > button { gap: 4px; padding-inline: 9px; }
+  .fireworks-app .world-tools:not(.expanded) .waterfront-label { letter-spacing: .04em; }
+}
+@media (max-height: 600px) {
+  .fireworks-app .world-tools { left: calc(12px + var(--safe-left)); }
+  .fireworks-app .world-tools:not(.expanded) { max-width: none; width: auto; }
+  .fireworks-app .startup-ready-note {
+    top: calc(74px + var(--safe-top));
+    left: auto;
+    right: calc(12px + var(--safe-right));
+    max-width: calc(100vw - 174px - var(--safe-left) - var(--safe-right));
+    transform: none;
+    font-size: 12px;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+}
+@media (max-height: 406px) {
+  .fireworks-app .world-tools { left: calc(166px + var(--safe-left)); }
+  .fireworks-app .startup-ready-note { display: none; }
+}
+@media (hover:hover) {
+  .bottom-collection-item:hover::before { opacity: .72; }
+  .bottom-collection-icon:hover .world-effect-token { transform: scale(1.09); }
+  .control-rail button:hover::after {
+    content: attr(aria-label);
+    position: absolute;
+    right: 56px;
+    padding: 7px 10px;
+    font-size: 13px;
+    background: #060e1ff5;
+    color: var(--moon-ink);
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .fireworks-app:not(.reduced-motion) .bottom-collection-item::before,
+  .fireworks-app:not(.reduced-motion) :is(.world-effect-token,.experience-actions button,.world-tools button,.position-shuffle,.show-mode-knob,.lucide-chevron-down) {
+    transition: transform 180ms ease, opacity 180ms ease, background-color 180ms ease, color 180ms ease;
+  }
+}
+
+/* The popover opens beside the launch grid. Leave each button exposed even
+   when changing distance or returning from a boat on the smallest phone. */
+.world-tools.expanded .world-tool-content {
+  --shelf-end: 76px;
+  --tool-start: calc(var(--safe-top) + 82px);
+  position: fixed;
+  z-index: 2;
+  top: var(--tool-start);
+  left: calc(var(--safe-left) + var(--shelf-end));
+  width: min(302px, calc(100vw - var(--safe-left) - var(--safe-right) - var(--shelf-end) - 12px));
+  max-height: calc(100dvh - var(--tool-start) - 80px - var(--safe-bottom));
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8194b677 transparent;
+  border-radius: 20px;
+  background: linear-gradient(150deg,#192947f7,#050c1cf5 70%);
+  box-shadow: var(--glass-shadow);
+  padding: 12px;
+}
+.world-check,.world-tool-content label,.world-tool-content select { min-width: 0; }
+.world-check input { flex: none; }
+.fireworks-app:has([data-collection-columns="2"]) .world-tool-content { --shelf-end: 120px; }
+.fireworks-app:has([data-collection-columns="3"]) .world-tool-content { --shelf-end: 168px; }
+@media(max-width: 420px) {
+  .world-tools.expanded .world-tool-content {
+    --tool-start: calc(var(--safe-top) + 68px);
+    max-height: max(120px, calc(100dvh - var(--tool-start) - 242px - var(--safe-bottom)));
+  }
+  .world-tools .world-tool-content button { font-size: 12px; padding: 7px 5px; }
+  .world-tools .world-tool-content label { font-size: 12px; }
+}
+@media (max-width: 400px) {
+  .fireworks-app:has(.immersive-toggle) .world-tools .night-title { display: none; }
+  .fireworks-app:has(.immersive-toggle) .world-tools > button { gap: 4px; padding-inline: 8px; }
+  .fireworks-app:has(.immersive-toggle) .waterfront-label { letter-spacing: .03em; }
+}
+@media(max-width: 359px) {
+  .fireworks-app:has(.immersive-toggle) .world-tools .world-tools-label { display: none; }
+}
+@media (max-height: 406px) and (max-width: 624px) {
+  .fireworks-app .world-tools .world-tools-label { display: none; }
+}
+
+/* The same restrained frame is used for the catalogue, editor and playback controls. */
+.fireworks-app .sheet.edge-panel, .fireworks-app .mode-selector {
+  border-radius: 20px;
+  background-image: linear-gradient(158deg, rgb(39 60 101 / 38%), transparent 38%, rgb(3 8 20 / 33%));
+  box-shadow: var(--rim), 0 18px 56px #0006;
+  scrollbar-color: #96add277 transparent;
+  scrollbar-width: thin;
+}
+.fireworks-app .sheet.edge-panel .panel-title {
+  font: 400 clamp(21px, 5.4vw, 27px)/1.2 var(--title-face);
+  letter-spacing: -.025em;
+}
+.fireworks-app .sheet.edge-panel .panel-header { padding-inline: 16px 6px; }
+.sheet.edge-panel .panel-header .panel-close { border-radius: 50%; color: var(--quiet-ink); }
+.fireworks-app .sheet.edge-panel .panel-body { scrollbar-width: thin; }
+.fireworks-app .sheet.edge-panel :is(.primary-button,.secondary-button,.text-button,.settings-tab,.studio-tabs button) { border-radius: 12px; }
+.fireworks-app .sheet.edge-panel .primary-button,
+.fireworks-app .sheet.edge-panel .controls-menu button:first-child,
+.fireworks-app .mode-selector .always-action {
+  background: linear-gradient(165deg, #ffe1ab, #ecb973);
+  color: #251b0f;
+  font-weight: 600;
+}
+.fireworks-app .sheet.edge-panel .primary-button:hover,
+.fireworks-app .mode-selector .always-action:hover { background: #ffe2b6; color: #291a08; }
+.fireworks-app .sheet.edge-panel .secondary-button { background: #c3d8ff10; box-shadow: inset 0 0 0 1px #d2dfff12; }
+.fireworks-app .sheet.edge-panel .secondary-button:hover { background: #d7e7ff22; }
+.sheet.edge-panel .controls-menu button svg { color: var(--brass); }
+.sheet.edge-panel .controls-menu button:first-child svg { color: inherit; }
+.sheet.edge-panel .controls-menu button { border-radius: 12px; }
+.sheet.edge-panel .sheet-drag-handle { background: transparent; min-height: 44px; }
+.sheet.edge-panel .sheet-drag-handle span { width: 40px; background: #b7cbee66; }
+.sheet.edge-panel .studio-tabs { gap: 2px; margin-bottom: 6px; border: none; }
+.sheet.edge-panel .studio-tabs button { padding-inline: 4px; font-size: 13px; }
+.sheet.edge-panel .studio-tabs button[aria-pressed=true], .sheet.edge-panel .settings-tab[aria-selected=true] {
+  box-shadow: inset 0 0 0 1px #edbe753d;
+  color: var(--brass);
+}
+.sheet.edge-panel .studio-tabs button[aria-pressed=true] { background: var(--panel-selected); }
+.sheet.edge-panel .effect-card { padding-block: 17px; }
+.effect-card-heading .effect-thumbnail {
+  background: radial-gradient(circle, color-mix(in srgb, var(--shell-tint) 23%, transparent), transparent 72%);
+  filter: brightness(1.2) saturate(1.25);
+}
+.effect-card-heading h3 { font-weight: 600; font-size: 16px; margin-top: 0; }
+.effect-card-heading .selected-label { font-size: 12px; color: var(--shell-tint); }
+.effect-card-heading .studio-icon { border-radius: 50%; }
+.effect-card-heading .studio-icon[aria-pressed=true] { color: var(--brass); background: #eac17a12; }
+.fireworks-app .sheet.edge-panel .effect-actions button { font-size: 13px; padding-inline: 4px; gap: 4px; }
+.sheet.edge-panel .composer-cue { border-radius: 14px; padding: 13px; background: #9ebfff09; }
+.sheet.edge-panel .creative-tools { border-radius: 14px; background: #ffc36505; }
+.creative-tools summary { align-content: center; }
+.sheet.edge-panel .studio-field :is(input,select,textarea) { background: #04091566; border-radius: 10px; }
+.sheet.edge-panel .studio-field { font-size: 13px; }
+.fireworks-app .mode-selector { width: min(370px, calc(100vw - 16px - var(--safe-left) - var(--safe-right))); padding: 12px; background-color: #071125ef; }
+.fireworks-app .mode-selector[open] { column-gap: 4px; }
+.fireworks-app .mode-selector button { border-radius: 13px; font: 550 13px/1.3 system-ui; }
+.fireworks-app .mode-selector button[data-direction] { background: #c1d7ff08; gap: 5px; }
+.fireworks-app .mode-selector button[data-direction] svg { color: var(--brass); }
+.fireworks-app .mode-selector .mode-detail { font-size: 11px; line-height: 1.35; }
+.fireworks-app .mode-selector button[data-direction]:hover { background: #c1d7ff1a; }
+.fireworks-app .mode-selector button[aria-pressed=true] { background: var(--panel-selected); box-shadow: inset 0 0 0 1px #ffd69842; }
+.fireworks-app .mode-selector .mode-selector-close { background: #d8ebff10; border-radius: 50%; color: var(--brass); }
+.mode-selector .show-styles select { max-width: none; padding-inline: 12px; border-radius: 10px; font-size: 14px; }
+.mode-selector .show-styles :is(label,p) { font-size: 12px; }
+.mode-selector .show-styles label { gap: 6px; margin-bottom: 10px; }
+.fireworks-app .show-progress { background-color: #061123cf; }
+.fireworks-app .show-progress-heading strong { font: 400 20px/1.25 var(--title-face); color: var(--brass); }
+@media(max-width: 375px) {
+  .sheet.edge-panel .studio-tabs button { min-width: 0; font-size: 12px; }
+  .sheet.edge-panel .effect-card-heading { gap: 6px; }
+  .sheet.edge-panel .effect-card-heading h3 { font-size: 15px; }
+}
+@media (forced-colors:active) {
+  .fireworks-app :is(.bottom-collection,.experience-actions,.control-rail,.world-tools,.world-tool-content,.mode-selector,.launch-position-control,.show-mode-knob,.sheet.edge-panel) {
+    box-shadow: none;
+    background: Canvas;
+    color: CanvasText;
+    outline: 1px solid ButtonText;
+  }
+  .bottom-collection-item[data-selected=true]::before { outline: 2px solid Highlight; }
+  .bottom-collection-item svg { forced-color-adjust: none; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .fireworks-app :is(.experience-actions,.world-tools,.world-tool-content,.control-rail,.sheet.edge-panel,.bottom-collection,.mode-selector,.launch-position-control,.show-mode-knob,.show-progress,.startup-ready-note) {
+    background: #0a1429;
+  }
+}
+.fireworks-app .experience-actions[inert] { opacity: .4; }
+@media(max-width: 760px) {
+  .world-tools:not(.expanded) .waterfront-label { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fireworks-app .world-tools.expanded .waterfront-label { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media(max-height: 540px) {
+  .bottom-collection-item:nth-child(-n+3) .bottom-collection-notice { top: 0; transform: none; }
+}

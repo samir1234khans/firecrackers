@@ -20,7 +20,7 @@ export class RocketProp {
     private readonly solids: THREE.Material[] = [];
     constructor(paperTexture: THREE.Texture) {
         this.paper = new THREE.MeshStandardMaterial({ map: paperTexture, bumpMap: paperTexture, bumpScale: .012, color: 0xffffff, roughness: .78, metalness: .02 });
-        this.capMaterial = new THREE.MeshStandardMaterial({ color: 0xb19a74, roughness: .58, metalness: .42 });
+        this.capMaterial = new THREE.MeshStandardMaterial({ color: 0xb19a74, roughness: .4, metalness: .38, emissiveIntensity: .21 });
         this.body = new THREE.Mesh(new THREE.CylinderGeometry(.50, .51, 3.25, 48, 1), this.paper);
         this.body.position.y = 3.25;
         this.cap = new THREE.Mesh(new THREE.ConeGeometry(.61, 1.22, 48), this.capMaterial);
@@ -30,7 +30,7 @@ export class RocketProp {
         const bottom = new THREE.Mesh(new THREE.CylinderGeometry(.51, .50, .11, 24), new THREE.MeshStandardMaterial({ color: 0x3b3024, roughness: 1 }));
         bottom.position.y = 1.57;
         this.stripes = new THREE.Group();
-        const bandMaterial = new THREE.MeshStandardMaterial({ color: 0xa0865b, roughness: .64, metalness: .48 });
+        const bandMaterial = new THREE.MeshStandardMaterial({ color: 0xe1bb78, roughness: .44, metalness: .51, emissive: 0x76532f, emissiveIntensity: .46 });
         for (const y of [1.88, 2.03, 4.40, 4.55]) {
             const band = new THREE.Mesh(new THREE.CylinderGeometry(.512, .512, .14, 24), bandMaterial);
             band.position.y = y;
@@ -76,7 +76,10 @@ export class RocketProp {
         if (family !== this.lastFamily) {
             this.lastFamily = family;
             this.paper.color.set(['#c5ae81', '#203654', '#64272c'][family - 10] ?? '#e6edf5');
-            this.capMaterial.color.set(FAMILIES[family].color).multiplyScalar(.76);
+            this.capMaterial.color.set(FAMILIES[family].color);
+            this.capMaterial.emissive.copy(this.capMaterial.color);
+            // A subtle pigment lift keeps the printed paper legible in the blue shadow.
+            this.paper.emissive.copy(this.capMaterial.color);
             const [radius, height] = ROCKET_PROFILES[family] ?? ROCKET_PROFILES[0];
             this.body.scale.set(radius, height, radius);
             this.cap.scale.set(radius, family === 4 ? 1.16 : 1, radius);
@@ -95,8 +98,7 @@ export class RocketProp {
         this.flame.rotation.z = -wind * .10;
         this.lamp.position.copy(point).add(new THREE.Vector3(0, .2, .9));
         this.lamp.intensity = glowing ? (burnProgress >= 0 ? 4.0 : contact * 3.0) : 0;
-        this.paper.emissive.set(0x281403);
-        this.paper.emissiveIntensity = glowing ? .11 : 0;
+        this.paper.emissiveIntensity = glowing ? .125 : .055;
     }
 }
 

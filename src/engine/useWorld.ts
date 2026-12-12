@@ -493,7 +493,7 @@ export function useWorld(host: React.RefObject<HTMLDivElement | null>, preferenc
             layoutFrame = requestAnimationFrame(updateLayout);
         };
         const layoutChanges = new MutationObserver(updateLayout);
-        if (host.current?.parentElement) layoutChanges.observe(host.current.parentElement, { attributes: true, attributeFilter: ['data-overlay', 'data-drag-active', 'data-immersive'] });
+        if (host.current?.parentElement) layoutChanges.observe(host.current.parentElement, { attributes: true, attributeFilter: ['data-overlay', 'data-drag-active', 'data-immersive', 'data-presented'] });
         for (const dock of host.current?.parentElement?.querySelectorAll('[data-family-dock]') || [])
             layoutChanges.observe(dock, { attributes: true, attributeFilter: ['data-open'] });
         // CSS hover/focus reveals quick actions without changing the edge group
