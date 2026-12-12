@@ -1,0 +1,1021 @@
+{
+  "app": "Firecrackers",
+  "release": "2026-12-12.1",
+  "main": "498ee5514a16c480ece677129d3b98265ff29966",
+  "sourceTree": "ca29e3373043b9f83dbf03591275e5dff7a1e768",
+  "reviewedHead": "abc787f24305a7eeb874345b6e8ca86072c8b2fe",
+  "sha256": "0c166a4f241838e08f68021846fb11b4e4f6ce3f7a301e5865d3c176c7006ad8",
+  "inputCount": 206,
+  "deployment": {
+    "worker": "firecrackers",
+    "id": "b50a3430-26d5-4e4a-a976-5302a54588a8",
+    "created": "2026-12-12T16:26:14.327805Z",
+    "versions": [
+      {
+        "version_id": "31ea8c98-7cdf-4a93-bd57-530a1d9202bd",
+        "percentage": 100
+      }
+    ],
+    "previousVersion": "f378e256-e76d-45f1-b58c-ef89f33f535d"
+  },
+  "ci": {
+    "pullRequest": [
+      [
+        48987662480,
+        "Documentation validation",
+        "success"
+      ],
+      [
+        48987662417,
+        "Richer night experience regression",
+        "success"
+      ],
+      [
+        48987662467,
+        "Runtime validation",
+        "success"
+      ],
+      [
+        48987662423,
+        "Cinematic integration regression",
+        "success"
+      ],
+      [
+        48987662452,
+        "Capture continuity regression",
+        "success"
+      ],
+      [
+        48987662453,
+        "Cinematic V4 regression",
+        "success"
+      ],
+      [
+        48987662528,
+        "Full night regression",
+        "success"
+      ]
+    ],
+    "main": [
+      [
+        48994340093,
+        "Documentation validation",
+        "success"
+      ],
+      [
+        48994340079,
+        "Runtime validation",
+        "success"
+      ]
+    ],
+    "mainRuntimeJobs": [
+      [
+        150695885778,
+        "verify / engine",
+        "success"
+      ],
+      [
+        150696920689,
+        "verify / browser (desktop)",
+        "success"
+      ],
+      [
+        150696920701,
+        "verify / browser (mobile)",
+        "success"
+      ],
+      [
+        150696920702,
+        "verify / recovery",
+        "success"
+      ],
+      [
+        150696920714,
+        "verify / original-platform (desktop)",
+        "success"
+      ],
+      [
+        150696920727,
+        "verify / upstream-world",
+        "success"
+      ],
+      [
+        150696920730,
+        "verify / controls",
+        "success"
+      ],
+      [
+        150696920731,
+        "verify / original-platform (mobile)",
+        "success"
+      ],
+      [
+        150696920851,
+        "verify / legacy-realism (320, 320)",
+        "success"
+      ],
+      [
+        150696920856,
+        "verify / legacy-realism (1280, 1280-canvas-grand, canvas, aurora-crown,ruby-dahlia,sapphire-saturn,phoenix...",
+        "success"
+      ],
+      [
+        150696920869,
+        "verify / legacy-realism (1280, 1280-canvas-classics, canvas, gold-willow,multicolor-peony,chrysanthemum,si...",
+        "success"
+      ],
+      [
+        150696920870,
+        "verify / legacy-realism (1280, 1280-webgl-classics, webgl, gold-willow,multicolor-peony,chrysanthemum,silv...",
+        "success"
+      ],
+      [
+        150696920878,
+        "verify / legacy-realism (844, 844)",
+        "success"
+      ],
+      [
+        150696920880,
+        "verify / legacy-realism (393, 393)",
+        "success"
+      ],
+      [
+        150696920884,
+        "verify / legacy-realism (1280, 1280-webgl-grand, webgl, aurora-crown,ruby-dahlia,sapphire-saturn,phoenix-p...",
+        "success"
+      ],
+      [
+        150696920889,
+        "verify / legacy-realism (1280, 1280-webgl-signature, webgl, imperial-crown,celestial-aurora,royal-phoenix)",
+        "success"
+      ],
+      [
+        150696920899,
+        "verify / legacy-realism (1280, 1280-canvas-signature, canvas, imperial-crown,celestial-aurora,royal-phoenix)",
+        "success"
+      ]
+    ],
+    "testsPassed": 470,
+    "unitFailures": 0,
+    "vulnerabilities": 0
+  },
+  "artifacts": [
+    {
+      "run": 48994340079,
+      "id": 16624943433,
+      "zipSHA256": "97383c37531c33c377e1d134a509e83bee6d1131a96158cb3b13cd1f3f6430c3"
+    },
+    {
+      "run": 48987662467,
+      "id": 16622667210,
+      "zipSHA256": "ae1772221cb911b1250024276351473537cf8c919ad9fcf96bf5b7f9e11a07c2"
+    }
+  ],
+  "matchingFiles": 71,
+  "preview": {
+    "downloadedSHA256Matches": 70,
+    "alsoComparedRoot": true,
+    "finished": "2026-12-12T16:07:58.376462+00:00",
+    "firstAttempt": "Desktop selected Low under software rendering, failing the Standard assertion. Both viewports passed on repeat.",
+    "checks": [
+      {
+        "width": 390,
+        "height": 844,
+        "backend": "Canvas 2D · compatibility",
+        "quality": "standard",
+        "assets": {},
+        "assetErrors": {},
+        "boats": 10,
+        "occupants": 33,
+        "targets": 13,
+        "blocked": [],
+        "burst": {
+          "family": "imperial-crown",
+          "bursts": 3,
+          "launched": 1,
+          "particles": 20899
+        },
+        "errors": []
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "backend": "WebGL 2",
+        "quality": "standard",
+        "assets": {
+          "smoke": "active",
+          "paper": "active",
+          "normal": "active",
+          "flame": "active",
+          "rocket": "active",
+          "terrace": "active",
+          "sky": "active",
+          "river": "active",
+          "moon": "active"
+        },
+        "assetErrors": {},
+        "boats": 10,
+        "occupants": 33,
+        "targets": 13,
+        "blocked": [],
+        "burst": {
+          "family": "imperial-crown",
+          "bursts": 3,
+          "launched": 1,
+          "particles": 20875
+        },
+        "errors": []
+      }
+    ]
+  },
+  "public": {
+    "origin": "https://firecrackers.mainandmany.com/",
+    "started": "2026-12-12T16:26:57.391198+00:00",
+    "finished": "2026-12-12T16:28:17.694647+00:00",
+    "sha256Matches": 70,
+    "alsoComparedRoot": true,
+    "changedFiles": 13,
+    "etagMatches": 69,
+    "noEtag": [
+      "index.html"
+    ],
+    "downloads": [
+      {
+        "path": "/",
+        "size": 5938,
+        "sha256": "740b4412e100762ab06ca1cdbd5e54f62a18c210d27c5db640a9a5e620c7d238",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "THIRD_PARTY_NOTICES.txt",
+        "size": 26639,
+        "sha256": "7faf9b726be10eb299d865b0572c743f9b4b579eccf235da1a62332dbb5ff75c",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/ignition-flame.png",
+        "size": 42893,
+        "sha256": "ac9b0410ed87f2e6350e400185bbde68cfb3a2d902ae385de097899ee4c2387e",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/moon-lro-v001.png",
+        "size": 319502,
+        "sha256": "85b7c95f2c6b788107acd1a02c5f97765221fb02c465d097ead91d81e88cb7c8",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/paper-color.png",
+        "size": 188989,
+        "sha256": "bda5713353c1910e6cf33ea1dabc5458de4d7aa2bcf38830d005852b86d8f97a",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-canoe-v008-color-2k.png",
+        "size": 1318835,
+        "sha256": "e8b4807a656394b06a352e7811ae5aa5f2013afdfe8f102d0f83b0df66976a01",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-canoe-v008-normal-2k.png",
+        "size": 3002267,
+        "sha256": "1fd2459ac26d80f42ff8d778e907f71ac5973a9f72659bf6184073de48e839ef",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-canoe-v008-roughness-2k.png",
+        "size": 2753798,
+        "sha256": "47af80c5c191f65d56933d0f018007ae5f81af0251f1b1c43c94983ae3c81c34",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-life-v007.glb",
+        "size": 7620280,
+        "sha256": "c63facc3e14b410da196a3b148ca10886b0aa75f1af02656d64ba09e6c72d258",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-life-v008.glb",
+        "size": 8006212,
+        "sha256": "0b0dc5a585747a2effe6bce778d7b3b8287a72eacd573eddf9babd0f4a7afcb5",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/river-life-v009-wide.glb",
+        "size": 1580944,
+        "sha256": "dc67816cfd6d24c5d4ef10fe99594d76605e50a79b624c75c3961b6425809cec",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/rocket.glb",
+        "size": 240240,
+        "sha256": "394501863f1769b9dfcc3dde4bd10acfc0976ba1a4f0c3310d84f3b3cad5e3f3",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/smoke-density-light-v005.png",
+        "size": 555389,
+        "sha256": "96a471124e5aaae42b20f9abe8e7fa8736f8b4b4a5c41296bc7d941714456af8",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/smoke-density-light.png",
+        "size": 862060,
+        "sha256": "932a7a8ce3d96c2de55b14590c878e315ae1cc3b586d0e1dafb4284f4ef65c1f",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/terrace-v004.glb",
+        "size": 547136,
+        "sha256": "100d52ef558f98aca31c920ec72491c510a9259fcef1f6f712716f1750678a48",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/terrace-v008.glb",
+        "size": 2229768,
+        "sha256": "5e230ddfa0d74729c096e47023483b68f4a1abd8b25c67bece9c4f485ff9ca0f",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/water-normal-v005.png",
+        "size": 230518,
+        "sha256": "fdbbfd9f0bfde57d6333a54d57e997ebc71e48badac8f45dada92ea321bdf4bb",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/water-normal.png",
+        "size": 98053,
+        "sha256": "be5715d5cefb2881e8132483f2836e34159fee575600a5725eb030dc233439a2",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "art/waterfront-night-v005.webp",
+        "size": 36060,
+        "sha256": "de054144a6dcf495851d710659fe4e2b782d6c1af5abeb1d64387b9f28dba784",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "assets/App-BttUpTe2.css",
+        "size": 119057,
+        "sha256": "f08b3445f7aec4d7efd7324594e7064d1db69b2acf6dcc478b5d8a978c9af6b8",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/App-DtCK5uvc.js",
+        "size": 356300,
+        "sha256": "3f86a470f6c673e0864beba07d31d89f65ee6598d63244cc648e811ed531fdc2",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/CapturePanel-CStkvQl9.js",
+        "size": 3981,
+        "sha256": "339e8db39d636fbcdfd182e286076b1b8f10cc388c5262bc0525a50913a29187",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/FireworkBrowser-B25xtKs2.js",
+        "size": 5281,
+        "sha256": "60d06b602e681c4514ef2be21cde6a757e7204613c16fb35e3717f8070e214d5",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/NightStudio-DEZc_H3w.js",
+        "size": 21467,
+        "sha256": "f58d26656970acb0d725c6e1394294df7aeccf3a4bb46f2aec1663e775a3d067",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/Renderer-D2po8Y0q.js",
+        "size": 1025163,
+        "sha256": "1f0b17022b72e30030e1d02ff9e93ece928ae364ce07bf1dcb674cda909f3936",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/collection-art-D4TxQcen.svg",
+        "size": 185823,
+        "sha256": "fb3301e64a8870bf1ce448aa5b282d01e44a02c05b262d2fcb9a62432c1de12e",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/index-D9nOlPCX.js",
+        "size": 2770,
+        "sha256": "7427046ce4645c6fed281a8c8ddc651e58b75c86dc87d7f130ac29409730ab86",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/main-BDP2gHCF.css",
+        "size": 3834,
+        "sha256": "452510f89c0ea98b96f0df18af8be0080432833dc9e3a58d411e367e803b8fcf",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/main-MkZvtpGy.js",
+        "size": 194344,
+        "sha256": "6a866418642eeaf677400375dd379b23e89af99886a1d27aeec0e9ac13460b35",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/share-2-LgzwGPfn.js",
+        "size": 519,
+        "sha256": "23b99028e2956ae35a47f262bff13ef27351b50b6d6abd7ad2dc32f3b1d0fbb5",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "assets/workbox-window.prod.es5-BBnX5xw4.js",
+        "size": 5748,
+        "sha256": "cadd21be4a88598a4dec91a26a025df0a5790ff6baec54a884e401c3f5c95557",
+        "cacheControl": "public, max-age=31536000, immutable"
+      },
+      {
+        "path": "audio/report-01.wav",
+        "size": 53612,
+        "sha256": "d272ec29073534bc62553f8c5a168508bc0f1dd38ef8f8b54a879e96528f860e",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "audio/report-02.wav",
+        "size": 49026,
+        "sha256": "d8187a4e81005e9a33c949382bc810522bfcc7ac459bfb778db92ee2b052633c",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "audio/report-03.wav",
+        "size": 59256,
+        "sha256": "10e182848879b64dd5a4c9a28d959f5138a431720547bd65edb9e755346c672e",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "audio/sea-audience-v002-LICENSE.txt",
+        "size": 354,
+        "sha256": "ed695788be39c28e29b03681206dc16760c1e193f1215d4e08a28e86b0f326bd",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "audio/sea-audience-v002-cheer.mp3",
+        "size": 100800,
+        "sha256": "cb0a42fbf74edea7ec969fc69797d57e18e86d2eacf223650a8b0374b751cd71",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "cache-lifecycle.js",
+        "size": 629,
+        "sha256": "480df54c4764c872dc9dbfb3ceae743b30cf77b1bb293493f786e34baa29d7f9",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "icon.svg",
+        "size": 505,
+        "sha256": "7cdb58c3cf72b7b731d4983f2d82f4c0ca3c89b03dccf7d50fb759f24779cd7f",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "icons/icon-192.png",
+        "size": 1029,
+        "sha256": "b131db8470526082476710c00af26c4ea745968fefdc43b1d04861c268a9c513",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "icons/icon-512.png",
+        "size": 3700,
+        "sha256": "bb5d0d5da7a19af5f0006b0aa030d99b811c8c37fbb1024bd7b638153c3f7d73",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "index.html",
+        "size": 5938,
+        "sha256": "740b4412e100762ab06ca1cdbd5e54f62a18c210d27c5db640a9a5e620c7d238",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "size": 434,
+        "sha256": "d165b107228a7e84a5bceba3f50fd94fb73495e07dd2ed3fbd06077ccc49a2dd",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "music/golden-0.flac",
+        "size": 272935,
+        "sha256": "0800614e95d609a13b539418c7ed6f2ff6bcb90e1804fae33c8d7db0251b7d08",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/golden-1.flac",
+        "size": 304478,
+        "sha256": "80514931ab1c800381051bbfc773368063059683088f5b43bbfd65df3366f533",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/golden-2.flac",
+        "size": 312130,
+        "sha256": "77a154efd0434f79050ace49349673e8ac43849b8dcd802496c3267b60e629d9",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/golden-3.flac",
+        "size": 312513,
+        "sha256": "59434559103605dbe31e8a9e22dac75383652ad43579e6351ee96c27097d8401",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/golden-4.flac",
+        "size": 325036,
+        "sha256": "0bc4e2cb9d052cc0aaa61be56bf78ec969c6105cd613bd6a0fbfc9d8e202fea2",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/golden-5.flac",
+        "size": 268925,
+        "sha256": "f24dd7e2bfc0ec8e32ff9b128be74b4b70397894c722e9f7a1441c8d8ab5b509",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-0.flac",
+        "size": 266200,
+        "sha256": "fa1ec9a9bf61417da475bb514c7cec70d1c29864857077553bc94e5dea71df2b",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-1.flac",
+        "size": 294893,
+        "sha256": "923d7ada7d37c3b8cc2ec0c57b4c711741cb8991b4df512cbab3855fcd15ac05",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-2.flac",
+        "size": 301250,
+        "sha256": "8fff6d3763c35f54b2d5d590cf7bbafccb7798da894e80f8b1b908a50f312a60",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-3.flac",
+        "size": 304012,
+        "sha256": "619dc841d87144ed7af5ba5ee44f70fe5177c85c22504f7831d42aeec60cfa50",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-4.flac",
+        "size": 311392,
+        "sha256": "0ed2dd49ae7192ec565d2b08f498b7c736aa2e9b002e6051610c4235edb623a4",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-5.flac",
+        "size": 263620,
+        "sha256": "247658f57495da55231e5ff2b479b2ae41153c0e7e74551980108150931865d6",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/moonlit-promise.wav",
+        "size": 3840044,
+        "sha256": "befbc04dc82ce1e8973784efea625d60889fcc46398e79498eb73e26a8ecacbf",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-0.flac",
+        "size": 263284,
+        "sha256": "b3dd84dc60e9905b6300b63dac6334e4b7bca297a5deacf9632766af30e586f5",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-1.flac",
+        "size": 290124,
+        "sha256": "aff99d1466a0fce8debb95c8161f0f5607311fdb0820a202631e001926009fed",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-2.flac",
+        "size": 296159,
+        "sha256": "e61cc3cd9860b23f2931270f84ad0b320465105e1d242b4acde66b981e506b0d",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-3.flac",
+        "size": 329395,
+        "sha256": "9e8e6c11f884b9dea251b15fdf0cfa81470f471f1fe253650d224a690998dce5",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-4.flac",
+        "size": 342921,
+        "sha256": "1d283640c7cfeba34fe60027ba12294a1855e1b49ee81b1fb8c95e6140052b76",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "music/prismatic-5.flac",
+        "size": 259897,
+        "sha256": "c82213f3156d584e8ed82225d36c35353be64ae82069459c6580d485270a8a26",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "release.json",
+        "size": 54283,
+        "sha256": "15d6a0b560732bf0234c276a1d985540f7ff18883a2da3042223d1c2d8a29a83",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "scene/sea-boat-hulls-v002.glb",
+        "size": 37644,
+        "sha256": "794c89ec1cc4f21a5c4e3484a42ffa73f7ec153e00a6b9dc85d4080ec8582ad2",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "sw.js",
+        "size": 2998,
+        "sha256": "a69af44c4e3db14070fb4b40f76ed914ed25146f3277a697cd21468d8a8f51a2",
+        "cacheControl": "no-store"
+      },
+      {
+        "path": "welcome/native-celebration-mobile.mp4",
+        "size": 300989,
+        "sha256": "30cfc505752821bc2d9059af415b8163a27dda1159da8c60f3acb84f5d6009e2",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "welcome/native-celebration-mobile.webm",
+        "size": 435477,
+        "sha256": "3b90d38c441a158b03c9e7e5c3c97f8ea3a4890e4cbdde90b712c38bd08d4760",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "welcome/native-celebration-mobile.webp",
+        "size": 19430,
+        "sha256": "3ec5f2f4fc886dc43bcabe6dcb4b48973a9a47ff5e4ad80602cd820cd2ba5409",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "welcome/native-celebration.mp4",
+        "size": 424646,
+        "sha256": "1672a12676bb7f47278e834afc0ab7917f52c0ebd16d8ad831d0b4fd48d0ef3b",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "welcome/native-celebration.webm",
+        "size": 455182,
+        "sha256": "193d5c27229837112c5f9bdcfa7d97eef8255b6537e49b5ea1076766767eed08",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "welcome/native-celebration.webp",
+        "size": 41374,
+        "sha256": "95c3eff385627ac8c5bb604d86af4181799bf7f921073a1887f37d54d3d9bd84",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      },
+      {
+        "path": "workbox-835c8c05.js",
+        "size": 21863,
+        "sha256": "09fac2e643b2b4eb60ec4b0a4281c196c5942051e2229aec09fb99df59424315",
+        "cacheControl": "public, max-age=0, must-revalidate"
+      }
+    ],
+    "smoke": {
+      "origin": "https://firecrackers.mainandmany.com/",
+      "reducedMotion": false,
+      "version": "2026-12-12.1",
+      "fingerprint": "0c166a4f241838e08f68021846fb11b4e4f6ce3f7a301e5865d3c176c7006ad8",
+      "entries": 206,
+      "started": "2026-12-12T16:26:56.384Z",
+      "browser": "Playwright Chromium, software graphics",
+      "seed": 42,
+      "checks": [
+        {
+          "width": 390,
+          "height": 844,
+          "backend": "Canvas 2D · compatibility",
+          "quality": "standard",
+          "assets": {},
+          "assetErrors": {},
+          "boats": 10,
+          "occupants": 33,
+          "targets": 13,
+          "blocked": [],
+          "burst": {
+            "family": "imperial-crown",
+            "bursts": 3,
+            "launched": 1,
+            "particles": 20899
+          },
+          "errors": []
+        },
+        {
+          "width": 1280,
+          "height": 800,
+          "backend": "WebGL 2",
+          "quality": "standard",
+          "assets": {
+            "smoke": "active",
+            "paper": "active",
+            "normal": "active",
+            "flame": "active",
+            "rocket": "active",
+            "terrace": "active",
+            "sky": "active",
+            "river": "active",
+            "moon": "active"
+          },
+          "assetErrors": {},
+          "boats": 10,
+          "occupants": 33,
+          "targets": 13,
+          "blocked": [],
+          "burst": {
+            "family": "imperial-crown",
+            "bursts": 3,
+            "launched": 1,
+            "particles": 20875
+          },
+          "errors": []
+        }
+      ],
+      "errors": [],
+      "failed": null,
+      "browserVersion": "140.0.7339.186",
+      "completed": "2026-12-12T16:28:42.372Z"
+    },
+    "touch": {
+      "origin": "https://firecrackers.mainandmany.com/?backend=canvas",
+      "viewport": [
+        680,
+        800
+      ],
+      "actualTouchInput": "Chromium emulation with no QA interface, unmodified clock and no preset preferences",
+      "at": "2026-12-12T16:27:35.523Z",
+      "errors": [],
+      "failure": null,
+      "before": {
+        "qa": false,
+        "version": "2026-12-12.1",
+        "renderer": "Canvas 2D · compatibility",
+        "columns": "1",
+        "hintLeft": 76,
+        "trayRight": 56,
+        "targets": 13,
+        "blocked": []
+      },
+      "launch": {
+        "launched": 1,
+        "bursts": 1,
+        "selected": "multicolor-peony",
+        "hintStillPresent": false
+      },
+      "handle": {
+        "x": 348,
+        "y": 248,
+        "width": 260,
+        "height": 48
+      }
+    },
+    "upgrade": {
+      "type": "public",
+      "started": "2026-12-12T15:57:09.303Z",
+      "baseline": {
+        "version": "2026-12-11.1",
+        "sha256": "c29d8f2ee71584f2d24bb758be95e343c3f176bbd976d1666f0d7b8a33f29f67"
+      },
+      "candidate": {
+        "version": "2026-12-12.1",
+        "sha256": "0c166a4f241838e08f68021846fb11b4e4f6ce3f7a301e5865d3c176c7006ad8"
+      },
+      "checks": [
+        "Baseline installed and controlled on 2026-12-11.1",
+        "New worker waits for an explicit Update app and restart action while the previous tab remains open",
+        "Activation removed obsolete app caches while preserving settings, unrelated local data and unrelated cache values",
+        "Offline reload on 2026-12-12.1 presents 13 launch targets, ten boats, 33 occupants and a visible Imperial Crown burst"
+      ],
+      "errors": [],
+      "failed": null,
+      "origin": "https://firecrackers.mainandmany.com/",
+      "browser": "140.0.7339.186",
+      "cacheKeys": [
+        "workbox-precache-v2-https://firecrackers.mainandmany.com/",
+        "unrelated-release-qa",
+        "firecrackers-art-2026-12-12.1"
+      ],
+      "effect": {
+        "bursts": 3,
+        "launched": 1,
+        "particles": 10418,
+        "backend": "Canvas 2D · compatibility"
+      },
+      "completed": "2026-12-12T16:26:53.107Z"
+    }
+  },
+  "hostedBrowserSuites": [
+    {
+      "run": "live-flow-mobile",
+      "completed": "2026-12-12T22:01:53+05:30",
+      "exitCode": 1,
+      "reportSHA256": "116a2f6a9f3afcaa314bb1c7a4f61a67739c98bb9e1065f5e73ec33a396af2ca",
+      "passedChecks": [
+        "mobile: correct build, meaningful UI and actual canvas",
+        "mobile: bottom collection, clear scene, reachable catalog and launch",
+        "mobile: real launch, duplicate guard and immutable active family",
+        "mobile: visible burst after real-time input and ready-again state",
+        "mobile: second selected family launches after first burst",
+        "mobile: no duplicate staged rocket; continuous body-to-shell handoff and burst",
+        "mobile: all five families produce rendered effects",
+        "mobile: pause freezes exact state, settings preserves pause, same rocket resumes",
+        "mobile: auto show and manual takeover preserve committed effects"
+      ],
+      "warningCount": 24,
+      "distinctWarnings": [
+        "mobile: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ],
+      "failures": [
+        "locator.getAttribute: Timeout 30000ms exceeded."
+      ]
+    },
+    {
+      "run": "live-viewability-fallback",
+      "completed": "2026-12-12T22:02:06+05:30",
+      "exitCode": 0,
+      "reportSHA256": "57869a8483e3bd7eb9dac6ebc7d599b52eef79271ddd752b8fb5ec3eb13f2136",
+      "passedChecks": [
+        "canvas-complete-launch",
+        "canvas-five-effects",
+        "gpu-unavailable",
+        "gpu-module-unavailable",
+        "blocked-entry-keeps-visible-page",
+        "react-error-keeps-recovery-page"
+      ]
+    },
+    {
+      "run": "live-grand-desktop",
+      "completed": "2026-12-12T22:10:49+05:30",
+      "exitCode": 0,
+      "reportSHA256": "edf01f2daf87ecbdd20fba18e5680ce026ca0304e8e3a399b7ab0cdd2fbfa4af",
+      "passedChecks": [
+        "desktop-webgl: grand collection visible and launch reachable: bottom collection, clear scene, reachable catalog and launch",
+        "desktop-webgl: real launch, duplicate guard and unchanged committed family",
+        "desktop-webgl: Aurora Crown complete and cleaned",
+        "desktop-webgl: Ruby Dahlia complete and cleaned",
+        "desktop-webgl: Sapphire Saturn complete and cleaned",
+        "desktop-webgl: Phoenix Palm complete and cleaned",
+        "desktop-webgl: Opal Supernova complete and cleaned",
+        "desktop-webgl: composite pause and settings preserve pending children",
+        "desktop-webgl: noncommitting collection browsing, ten keyboard shortcuts and saved new family",
+        "desktop-canvas: grand collection visible and launch reachable: bottom collection, clear scene, reachable catalog and launch",
+        "desktop-canvas: real launch, duplicate guard and unchanged committed family",
+        "desktop-canvas: Aurora Crown complete and cleaned",
+        "desktop-canvas: Ruby Dahlia complete and cleaned",
+        "desktop-canvas: Sapphire Saturn complete and cleaned",
+        "desktop-canvas: Phoenix Palm complete and cleaned",
+        "desktop-canvas: Opal Supernova complete and cleaned",
+        "desktop-canvas: composite pause and settings preserve pending children",
+        "desktop-canvas: noncommitting collection browsing, ten keyboard shortcuts and saved new family",
+        "No unexpected application errors in the expanded collection"
+      ],
+      "warningCount": 16,
+      "distinctWarnings": [
+        "desktop-webgl: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ]
+    },
+    {
+      "run": "live-flow-desktop",
+      "completed": "2026-12-12T22:11:21+05:30",
+      "exitCode": 1,
+      "reportSHA256": "4ead6a99a9e3daf340ba3c5df578eb9bf3304a3043410be4af1f5c889d208ccf",
+      "passedChecks": [
+        "desktop: correct build, meaningful UI and actual canvas",
+        "desktop: bottom collection, clear scene, reachable catalog and launch",
+        "desktop: real launch, duplicate guard and immutable active family",
+        "desktop: visible burst after real-time input and ready-again state",
+        "desktop: second selected family launches after first burst",
+        "desktop: no duplicate staged rocket; continuous body-to-shell handoff and burst",
+        "desktop: all five families produce rendered effects",
+        "desktop: pause freezes exact state, settings preserves pause, same rocket resumes",
+        "desktop: auto show and manual takeover preserve committed effects"
+      ],
+      "warningCount": 24,
+      "distinctWarnings": [
+        "desktop: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ],
+      "failures": [
+        "locator.getAttribute: Timeout 30000ms exceeded."
+      ]
+    },
+    {
+      "run": "live-viewability-layout",
+      "completed": "2026-12-12T22:13:46+05:30",
+      "exitCode": 1,
+      "reportSHA256": "ad9f65944ef3c320cdf4ce9050d450bef3e41d8637c95e2e668f1ba136f88c13",
+      "passedChecks": [
+        "desktop",
+        "portrait",
+        "small-phone",
+        "short-phone",
+        "landscape",
+        "context-loss-recovery",
+        "default-backend-launch"
+      ],
+      "failures": [
+        {
+          "name": "tablet",
+          "reason": "page.waitForFunction: Timeout 20000ms exceeded."
+        },
+        {
+          "name": "narrow-landscape",
+          "reason": "page.goto: Timeout 20000ms exceeded."
+        }
+      ]
+    },
+    {
+      "run": "live-grand-mobile",
+      "completed": "2026-12-12T22:15:57+05:30",
+      "exitCode": 0,
+      "reportSHA256": "adbf2b965728db3dba2ec56779a9d54b1793c9eeb0eda074d041112bcdd7e6c5",
+      "passedChecks": [
+        "mobile-webgl: grand collection visible and launch reachable: bottom collection, clear scene, reachable catalog and launch",
+        "mobile-webgl: real launch, duplicate guard and unchanged committed family",
+        "mobile-webgl: Aurora Crown complete and cleaned",
+        "mobile-webgl: Ruby Dahlia complete and cleaned",
+        "mobile-webgl: Sapphire Saturn complete and cleaned",
+        "mobile-webgl: Phoenix Palm complete and cleaned",
+        "mobile-webgl: Opal Supernova complete and cleaned",
+        "mobile-webgl: composite pause and settings preserve pending children",
+        "mobile-webgl: noncommitting collection browsing, ten keyboard shortcuts and saved new family",
+        "mobile-canvas: grand collection visible and launch reachable: bottom collection, clear scene, reachable catalog and launch",
+        "mobile-canvas: real launch, duplicate guard and unchanged committed family",
+        "mobile-canvas: Aurora Crown complete and cleaned",
+        "mobile-canvas: Ruby Dahlia complete and cleaned",
+        "mobile-canvas: Sapphire Saturn complete and cleaned",
+        "mobile-canvas: Phoenix Palm complete and cleaned",
+        "mobile-canvas: Opal Supernova complete and cleaned",
+        "mobile-canvas: composite pause and settings preserve pending children",
+        "mobile-canvas: noncommitting collection browsing, ten keyboard shortcuts and saved new family",
+        "375x667: grand collection layout: bottom collection, clear scene, reachable catalog and launch",
+        "320x568: grand collection layout: bottom collection, clear scene, reachable catalog and launch",
+        "320x480: grand collection layout: bottom collection, clear scene, reachable catalog and launch",
+        "844x390: grand collection layout: bottom collection, clear scene, reachable catalog and launch",
+        "640x360: grand collection layout: bottom collection, clear scene, reachable catalog and launch",
+        "No unexpected application errors in the expanded collection"
+      ],
+      "warningCount": 16,
+      "distinctWarnings": [
+        "mobile-webgl: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ]
+    },
+    {
+      "run": "retry-flow-mobile",
+      "completed": "2026-12-12T22:17:33+05:30",
+      "exitCode": 0,
+      "reportSHA256": "ba09505dfca58f79222c8ffd9679c7768b66a7229a8743349d049d2d335660d2",
+      "passedChecks": [
+        "mobile: correct build, meaningful UI and actual canvas",
+        "mobile: bottom collection, clear scene, reachable catalog and launch",
+        "mobile: real launch, duplicate guard and immutable active family",
+        "mobile: visible burst after real-time input and ready-again state",
+        "mobile: second selected family launches after first burst",
+        "mobile: no duplicate staged rocket; continuous body-to-shell handoff and burst",
+        "mobile: all five families produce rendered effects",
+        "mobile: pause freezes exact state, settings preserves pause, same rocket resumes",
+        "mobile: auto show and manual takeover preserve committed effects",
+        "mobile: graphics persistence, silent reload and reset cancellation",
+        "mobile360: bottom collection, clear scene, reachable catalog and launch",
+        "mobile393: bottom collection, clear scene, reachable catalog and launch",
+        "landscape: bottom collection, clear scene, reachable catalog and launch",
+        "short landscape: settings and return remain reachable",
+        "mobile: protected transparent display returns to manual controls",
+        "No unexpected page, framework or console errors; separately recorded host-only offline requests"
+      ],
+      "warningCount": 30,
+      "distinctWarnings": [
+        "mobile: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ]
+    },
+    {
+      "run": "retry-viewability-layout",
+      "completed": "2026-12-12T22:19:38+05:30",
+      "exitCode": 0,
+      "reportSHA256": "a839269981c3dacc9faeaf9a8265b3d56d4594e5ee9d3056b9ed09ac0bd39cf0",
+      "passedChecks": [
+        "tablet",
+        "narrow-landscape"
+      ]
+    },
+    {
+      "run": "retry-flow-desktop",
+      "completed": "2026-12-12T22:23:29+05:30",
+      "exitCode": 0,
+      "reportSHA256": "f1efc58e63930dc638b9fe1973e51d4c902e1923cfcdfbf631e3530c68dd2e77",
+      "passedChecks": [
+        "desktop: correct build, meaningful UI and actual canvas",
+        "desktop: bottom collection, clear scene, reachable catalog and launch",
+        "desktop: real launch, duplicate guard and immutable active family",
+        "desktop: visible burst after real-time input and ready-again state",
+        "desktop: second selected family launches after first burst",
+        "desktop: no duplicate staged rocket; continuous body-to-shell handoff and burst",
+        "desktop: all five families produce rendered effects",
+        "desktop: pause freezes exact state, settings preserves pause, same rocket resumes",
+        "desktop: auto show and manual takeover preserve committed effects",
+        "desktop: graphics persistence, silent reload and reset cancellation",
+        "desktop: production offline package cold reload",
+        "desktop: protected transparent display returns to manual controls",
+        "No unexpected page, framework or console errors; separately recorded host-only offline requests"
+      ],
+      "warningCount": 38,
+      "distinctWarnings": [
+        "desktop: THREE.TSL: Vertex attribute \"normal\" not found on geometry."
+      ]
+    }
+  ]
+}
